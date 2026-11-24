@@ -636,3 +636,339 @@ class macp_customGivingMenu
 		};
 	};
 };
+
+class macp_campaignManagerDropdownPopup
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		//Background controls
+
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 53 * GRID_W;
+			h = 21 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 5340;
+			text = "MACP...";
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 53 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + 19 * GRID_H;
+			w = 53 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		//Controls
+
+		class Text: ctrlStatic
+		{
+			idc = 5341;
+			text = "Changing a Value";
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 51 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Value: ctrlCombo
+		{
+			idc = 5342;
+			x = CENTER_X - 0.5 * 52 * GRID_W;
+			y = WINDOW_TOPAbs + 13 * GRID_H;
+			w = 51 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 26) * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 52) * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class macp_campaignManagerConfirmPropagate
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		//Background controls
+
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 53 * GRID_W;
+			h = 21 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 5340;
+			text = "MACP Propagate Changes";
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 53 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + 19 * GRID_H;
+			w = 53 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		//Controls
+
+		class Text: ctrlStaticMulti
+		{
+			idc = 5341;
+			text = "Propagate this change to all player profiles?";
+			x = CENTER_X - 0.5 * 53 * GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 51 * GRID_W;
+			h = 2 * CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			text = "No";
+			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 26) * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			text = "Yes";
+			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 52) * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class macp_campaignManagerNewCustomValue
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		//Background controls
+
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 70 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 70 * GRID_W;
+			h = 62 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 5340;
+			text = "MACP New Custom Value";
+			x = CENTER_X - 0.5 * 70 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 70 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 70 * GRID_W;
+			y = WINDOW_TOPAbs + 60 * GRID_H;
+			w = 70 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		//Controls
+
+		class TypeLabel: ctrlStatic
+		{
+			text = "Type:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class TypeCombo: ctrlCombo
+		{
+			idc = 5341;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 42 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class NameLabel: ctrlStatic
+		{
+			text = "Name:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 12 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class NameEdit: ctrlEdit
+		{
+			idc = 5342;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 12 * GRID_H;
+			w = 42 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class DisplayFormatLabel: ctrlStatic
+		{
+			idc = 5343;
+			text = "Display Format:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 18 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class DisplayFormatEdit: ctrlEdit
+		{
+			idc = 5344;
+			text = "%1";
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 18 * GRID_H;
+			w = 42 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class DefaultValueLabel: ctrlStatic
+		{
+			idc = 5345;
+			text = "Default Value:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 24 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class DefaultValueEdit: ctrlEdit
+		{
+			idc = 5346;
+			text = "0";
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 24 * GRID_H;
+			w = 42 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class ParentFolderLabel: ctrlStatic
+		{
+			idc = 5347;
+			text = "Parent Folder:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 30 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class ParentFolderCombo: ctrlCombo
+		{
+			idc = 5348;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 30 * GRID_H;
+			w = 42 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class VisibleLabel: ctrlStatic
+		{
+			idc = 5349;
+			text = "Visible:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 36 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class VisibleCheckbox: ctrlCheckbox
+		{
+			idc = 5350;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 36 * GRID_H;
+			w = CTRL_DEFAULT_H;
+			h = CTRL_DEFAULT_H;
+		};
+		class TransferableLabel: ctrlStatic
+		{
+			idc = 5351;
+			text = "Transferable:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 42 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class TransferableCheckbox: ctrlCheckbox
+		{
+			idc = 5352;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 42 * GRID_H;
+			w = CTRL_DEFAULT_H;
+			h = CTRL_DEFAULT_H;
+		};
+		class PropagateLabel: ctrlStatic
+		{
+			idc = 5353;
+			text = "Propagate to Players:";
+			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 48 * GRID_H;
+			w = 24 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class PropagateCheckbox: ctrlCheckbox
+		{
+			idc = 5354;
+			x = CENTER_X - 0.5 * 70 * GRID_W + 26 * GRID_W;
+			y = WINDOW_TOPAbs + 48 * GRID_H;
+			w = CTRL_DEFAULT_H;
+			h = CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			x = CENTER_X - 0.5 * 70 * GRID_W + (70 - 26) * GRID_W;
+			y = WINDOW_TOPAbs + 61 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			text = "Create";
+			x = CENTER_X - 0.5 * 70 * GRID_W + (70 - 69) * GRID_W;
+			y = WINDOW_TOPAbs + 61 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};

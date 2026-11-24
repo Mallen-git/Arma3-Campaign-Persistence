@@ -27,6 +27,7 @@ _displayNames = createHashMapFromArray [
 	["defaultEngineerLevel", "Default ACE Engineer Level"],
 	["defaultMedicalLevel", "Default ACE Medic Level"],
 	["defaultEODStatus", "Default EOD specialist status"],
+	["defaultCustomValues", "Default Custom Values"],
 	["ver", "Save Version"],
 	["previousInventorys", "Previous Inventorys"],
 	["previousInventory", "Previous Inventory"],
@@ -37,7 +38,15 @@ _displayNames = createHashMapFromArray [
 	["playerEngineerLevel", "ACE Engineer Level"],
 	["playerMedicalLevel", "ACE Medic Level"],
 	["playerEODStatus", "EOD specialist status"],
-	["medicalStatus", "Medical Status"]
+	["medicalStatus", "Medical Status"],
+	["customValues", "Custom Values"],
+	["folderTransferable", "Folder Transferable"],
+	["displayFormat", "Display Format"],
+	["valueVisible", "Visible"],
+	["valueTransferable", "Transferable"],
+	["valueParentFolder", "Parent Folder"],
+	["value", "Value"],
+	["customValueKey", "Name (Key)"]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
@@ -48,6 +57,7 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["defaultEngineerLevel", [false, false, true]],
 	["defaultMedicalLevel", [false, false, true]],
 	["defaultEODStatus", [false, false, true]],
+	["defaultCustomValues", [false, false, true]],
 	["ver", [false, false, false]],
 	["previousInventorys", [false, false, true]],
 	["previousInventory", [false, false, true]],
@@ -58,14 +68,24 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["playerEngineerLevel", [false, false, true]],
 	["playerMedicalLevel", [false, false, true]],
 	["playerEODStatus", [false, false, true]],
-	["medicalStatus", [false, true, false]]
+	["medicalStatus", [false, true, false]],
+	["customValues", [false, false, true]],
+	["customValueKey", [false, false, true]],
+	["folderTransferable", [false, false, true]],
+	["displayFormat", [false, false, true]],
+	["valueVisible", [false, false, true]],
+	["valueTransferable", [false, false, true]],
+	["valueParentFolder", [false, false, true]],
+	["value", [false, false, true]]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names
 _availableOptionsPerFolder = createHashMapFromArray [
 	["root", [true, true, true]],
 	["players", [false, true, true]],
-	["previousInventorys", [false, true, true]]
+	["previousInventorys", [false, true, true]],
+	["defaultCustomValues", [true, true, true]],
+	["customValues", [true, true, true]]
 ];
 
 _listBox = _display displayCtrl 1500;
@@ -122,7 +142,13 @@ if ((lbCurSel _listBox) isNotEqualTo -1) then
 {
 	_selectedDataKey = _listBox lbData (lbCurSel _listBox);
 
-	_data = _workingHashMap getOrDefault [_selectedDataKey, "No Data Found"];
+	//if the synthetic key item is selected, show the entrys key name from the file path
+	if (_selectedDataKey isEqualTo "customValueKey") then
+	{
+		_data = _filePath select -1;
+	} else {
+		_data = _workingHashMap getOrDefault [_selectedDataKey, "No Data Found"];
+	};
 };
 
 //if the data is a hashmap dont show anything

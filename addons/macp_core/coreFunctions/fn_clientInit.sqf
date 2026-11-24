@@ -44,6 +44,9 @@ mcap_initialRespawn = false;
 //init personal vault
 [[getPlayerUID player], macp_core_fnc_initPersonalVault] remoteExec ["call", 2];
 
+//init custom values
+[[getPlayerUID player], macp_core_fnc_initCustomValues] remoteExec ["call", 2];
+
 //if admin, show admin menu
 if (((call BIS_fnc_admin) > 0) or isServer) then
 {

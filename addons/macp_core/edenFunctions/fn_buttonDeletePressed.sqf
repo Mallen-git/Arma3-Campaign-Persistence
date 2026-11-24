@@ -53,16 +53,30 @@ _popUpDisplay displayAddEventHandler ["Unload",
 }];
 
 //cannot use CBA in UI, wait in this spawn instead
-[_selData, _workingHashmap, _display] spawn {
-	params ["_selData", "_workingHashmap", "_display"];
+[_selData, _workingHashmap, _display, _filePath, _allCampaignData] spawn {
+	params ["_selData", "_workingHashmap", "_display", "_filePath", "_allCampaignData"];
 
 	waitUntil {macp_globalExitCode isNotEqualTo "NOTSET";};
 
+	_exitCode = macp_globalExitCode;
+	macp_globalExitCode = nil;
+
 	//if exit code is not ok then leave
-	if (macp_globalExitCode isNotEqualTo 1) exitWith {};
+	if (_exitCode isNotEqualTo 1) exitWith {};
 
 	//these options dont delete the item, just the stuff in the item
 	_itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus"];
+
+	//track whether we are deleting an entry inside defaultCustomValues or customValues
+	_deletedCustomValueData = createHashMap;
+	_isCustomValuesFolder = false;
+	if (count _filePath >= 2) then
+	{
+		if ((_filePath select -1) in ["defaultCustomValues", "customValues"]) then
+		{
+			_isCustomValuesFolder = true;
+		};
+	};
 
 	//delete data
 	if (_selData in _itemDeleteOptions) then
@@ -86,11 +100,39 @@ _popUpDisplay displayAddEventHandler ["Unload",
 			};
 		};
 	} else {
+		//keep a copy of the entry before deletion so propagation knows whether it was a folder
+		if (_isCustomValuesFolder) then
+		{
+			_deletedCustomValueData = _workingHashmap get _selData;
+		};
 		_workingHashmap deleteAt _selData;
+
+		//if a custom value folder was deleted, clear any child values referencing it
+		if (_isCustomValuesFolder and (not ("displayFormat" in _deletedCustomValueData))) then
+		{
+			{
+				if ("displayFormat" in _y) then
+				{
+					if ((_y get "valueParentFolder") isEqualTo _selData) then
+					{
+						_y set ["valueParentFolder", ""];
+					};
+				};
+			} forEach _workingHashmap;
+		};
 	};
-	macp_globalExitCode = nil;
 	saveProfileNamespace;
 
 	//update the folder view
 	[_display] call macp_core_fnc_updateFileBrowser;
+
+	//offer to propagate deletion to all player profiles when deleting from defaultCustomValues
+	if (count _filePath >= 2) then
+	{
+		if ((_filePath select -1) isEqualTo "defaultCustomValues") then
+		{
+			_campaignHashmap = _allCampaignData get (_filePath select 0);
+			[_display, _campaignHashmap, "DELETE", _selData, _deletedCustomValueData] call macp_core_fnc_propagateCustomValue;
+		};
+	};
 };

@@ -24,6 +24,7 @@ _correctDataChecking = createHashMapFromArray [
 	["defaultEngineerLevel", ["SCALAR"]],
 	["defaultMedicalLevel", ["SCALAR"]],
 	["defaultEODStatus", ["BOOL"]],
+	["defaultCustomValues", ["HASHMAP"]],
 	["previousInventorys", ["HASHMAP"]],
 	["previousInventory", ["ARRAY", 10, "KIT"]],
 	["storageReason", ["STRING"]],
@@ -33,22 +34,35 @@ _correctDataChecking = createHashMapFromArray [
 	["playerEngineerLevel", ["SCALAR"]],
 	["playerMedicalLevel", ["SCALAR"]],
 	["playerEODStatus", ["BOOL"]],
-	["medicalStatus", ["STRING"]]
+	["medicalStatus", ["STRING"]],
+	["customValues", ["HASHMAP"]],
+	["folderTransferable", ["BOOL"]],
+	["displayFormat", ["STRING"]],
+	["valueVisible", ["BOOL"]],
+	["valueTransferable", ["BOOL"]],
+	["valueParentFolder", ["STRING"]],
+	["value", ["SCALAR"]]
 ];
 
 //used to make sure each hashmap has the correct items in it
 _correctDataLocation = createHashMapFromArray [
-	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus"]],
+	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues"]],
 	["players", ["ALLHASHMAPS", "playerProfile"]],
-	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus"]],
+	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus", "customValues"]],
 	["previousInventorys", ["ALLHASHMAPS", "prevInv"]],
-	["prevInv", ["previousInventory", "storageReason"]]
+	["prevInv", ["previousInventory", "storageReason"]],
+	["defaultCustomValues", ["ALLHASHMAPS", "customValueItem"]],
+	["customValues", ["ALLHASHMAPS", "customValueItem"]],
+	["customValueFolder", ["folderTransferable"]],
+	["customValue", ["displayFormat", "valueVisible", "valueTransferable", "valueParentFolder", "value"]]
 ];
 
 //used to identify which keys are full of only hashmaps regardless of name
 _hashmapIdentifiers = createHashMapFromArray [
 	["players", true],
-	["previousInventorys", true]
+	["previousInventorys", true],
+	["defaultCustomValues", true],
+	["customValues", true]
 ];
 
 //setup variables for string checking
@@ -58,6 +72,8 @@ _firstBracketHit = false;
 _bracketBudget = 1;
 _inString = false;
 _inNumber = false;
+_numberHasDecimal = false;
+_expectingDigit = false;
 _expectingItem = true;
 _expectingComma = false;
 _inTruth = false;
@@ -124,12 +140,24 @@ _errorFound = "None";
 	{
 		if (_x in ["0","1","2","3","4","5","6","7","8","9"]) then
 		{
+			_expectingDigit = false;
 			continue;
-		} else {
-			_inNumber = false;
-			_expectingComma = true;
-			_expectingItem = false;
 		};
+		if ((_x isEqualTo ".") and (not _numberHasDecimal) and (not _expectingDigit)) then
+		{
+			_numberHasDecimal = true;
+			_expectingDigit = true;
+			continue;
+		};
+		if (_expectingDigit) then
+		{
+			_errorFound = "Number expected at character " + str(_forEachIndex + 1) + ", found """ + _x + """ instead";
+			break;
+		};
+		_inNumber = false;
+		_numberHasDecimal = false;
+		_expectingComma = true;
+		_expectingItem = false;
 	};
 
 	//we are expecting a comma or an end bracket as the item in the array is finished
@@ -182,6 +210,17 @@ _errorFound = "None";
 		if (_x in ["0","1","2","3","4","5","6","7","8","9"]) then
 		{
 			_inNumber = true;
+			_numberHasDecimal = false;
+			_expectingDigit = false;
+			continue;
+		};
+
+		//its a negative number, start tracking that
+		if (_x isEqualTo "-") then
+		{
+			_inNumber = true;
+			_numberHasDecimal = false;
+			_expectingDigit = true;
 			continue;
 		};
 
@@ -300,6 +339,15 @@ _checkHashCorrect = {
 
 			//next working level is stored in the expected items variable, grab it
 			_workingLevelName = _expectedItems select 1;
+			if (_workingLevelName isEqualTo "customValueItem") then
+			{
+				if ("displayFormat" in _y) then
+				{
+					_workingLevelName = "customValue";
+				} else {
+					_workingLevelName = "customValueFolder";
+				};
+			};
 			_result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _workingLevelName] call _checkHashCorrect;
 
 			//if recursion found an error also throw an error and end early

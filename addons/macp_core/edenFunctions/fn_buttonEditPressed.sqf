@@ -104,7 +104,12 @@ if (_selData in _arsenalItems) then
 
 //selected data is NOT an aresenal item
 } else {
+	//get the current value, or the entry key name if editing the synthetic customValueKey item
 	_value = _workingHashmap get _selData;
+	if (_selData isEqualTo "customValueKey") then
+	{
+		_value = _filePath select -1;
+	};
 
 	//if its a hashmap we just want to go to its folder structure, not actually edit it
 	if (typeName _value isEqualTo "HASHMAP") exitWith
@@ -215,6 +220,227 @@ if (_selData in _arsenalItems) then
 
 			//update the folder view
 			[_display] call macp_core_fnc_updateFileBrowser;
+		};
+	};
+
+	//handle editing custom value or folder properties inside defaultCustomValues or a players customValues
+	if (count _filePath >= 3) then
+	{
+		if ((_filePath select -2) in ["defaultCustomValues", "customValues"]) then
+		{
+			_isDefaultCustomValue = (_filePath select -2) isEqualTo "defaultCustomValues";
+			_campaignHashmap = _allCampaignData get (_filePath select 0);
+
+			//get the parent customValues/defaultCustomValues hashmap for key renames and folder listings
+			_parentCustomValues = _allCampaignData;
+			{
+				_parentCustomValues = _parentCustomValues get _x;
+			} forEach (_filePath select [0, (count _filePath) - 1]);
+
+			//determine whether this field uses a dropdown popup or text input popup
+			_isDropdown = _selData in ["valueVisible", "valueTransferable", "folderTransferable", "valueParentFolder"];
+			_dialogClass = "macp_campaignManagerSingleValuePopup";
+			if (_isDropdown) then
+			{
+				_dialogClass = "macp_campaignManagerDropdownPopup";
+			};
+
+			//open the popup and grab its controls
+			_popUpDisplay = _display createDisplay _dialogClass;
+			_title = _popUpDisplay displayCtrl 5340;
+			_text = _popUpDisplay displayCtrl 5341;
+			_inputCtrl = _popUpDisplay displayCtrl 5342;
+
+			//populate popup title, prompt, and current value based on the field being edited
+			switch (_selData) do
+			{
+				case "customValueKey":
+				{
+					_title ctrlSetText "MACP Edit Custom Value Name";
+					_text ctrlSetText "New name?";
+					_inputCtrl ctrlSetText _value;
+				};
+				case "displayFormat":
+				{
+					_title ctrlSetText "MACP Edit Display Format";
+					_text ctrlSetText "New display format? (use %1 for value)";
+					_inputCtrl ctrlSetText _value;
+				};
+				case "value":
+				{
+					_title ctrlSetText "MACP Edit Custom Value";
+					_text ctrlSetText "New numeric value?";
+					_inputCtrl ctrlSetText (str _value);
+				};
+				case "valueVisible";
+				case "valueTransferable";
+				case "folderTransferable":
+				{
+					_boolTitles = createHashMapFromArray [
+						["valueVisible", "MACP Edit Value Visible"],
+						["valueTransferable", "MACP Edit Value Transferable"],
+						["folderTransferable", "MACP Edit Folder Transferable"]
+					];
+					_title ctrlSetText (_boolTitles get _selData);
+					_text ctrlSetText "Select new value:";
+
+					//populate true/false options and select current state
+					_trueIdx = _inputCtrl lbAdd "true";
+					_inputCtrl lbSetData [_trueIdx, "true"];
+					_falseIdx = _inputCtrl lbAdd "false";
+					_inputCtrl lbSetData [_falseIdx, "false"];
+
+					_selIndex = 1;
+					if (_value) then
+					{
+						_selIndex = 0;
+					};
+					_inputCtrl lbSetCurSel _selIndex;
+				};
+				case "valueParentFolder":
+				{
+					_title ctrlSetText "MACP Edit Parent Folder";
+					_text ctrlSetText "Select parent folder:";
+
+					//populate root option plus all folders in this customValues hashmap
+					_noneIdx = _inputCtrl lbAdd "None (Root)";
+					_inputCtrl lbSetData [_noneIdx, ""];
+					_selectedIndex = 0;
+
+					{
+						if (not ("displayFormat" in _y)) then
+						{
+							_idx = _inputCtrl lbAdd _x;
+							_inputCtrl lbSetData [_idx, _x];
+							if (_x isEqualTo _value) then
+							{
+								_selectedIndex = _idx;
+							};
+						};
+					} forEach _parentCustomValues;
+					_inputCtrl lbSetCurSel _selectedIndex;
+				};
+			};
+
+			//used to preserve locality, get the new value and exit code when pop-up closes
+			macp_globalExitCode = "NOTSET";
+			macp_globalValue = "";
+			if (_isDropdown) then
+			{
+				_popUpDisplay displayAddEventHandler ["Unload",
+				{
+					params ["_display", "_exitCode"];
+					_combo = _display displayCtrl 5342;
+					macp_globalExitCode = _exitCode;
+					macp_globalValue = _combo lbData (lbCurSel _combo);
+				}];
+			} else {
+				_popUpDisplay displayAddEventHandler ["Unload",
+				{
+					params ["_display", "_exitCode"];
+					_txtValue = _display displayCtrl 5342;
+					macp_globalExitCode = _exitCode;
+					macp_globalValue = ctrlText _txtValue;
+				}];
+			};
+
+			[_selData, _value, _workingHashmap, _parentCustomValues, _filePath, _display, _isDefaultCustomValue, _campaignHashmap] spawn {
+				params ["_selData", "_oldValue", "_workingHashmap", "_parentCustomValues", "_filePath", "_display", "_isDefaultCustomValue", "_campaignHashmap"];
+
+				//wait until popup closes
+				waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
+
+				_exitCode = macp_globalExitCode;
+				_newValue = macp_globalValue;
+
+				//cleanup global variables
+				macp_globalExitCode = nil;
+				macp_globalValue = nil;
+
+				//if we didnt confirm then leave
+				if (_exitCode isNotEqualTo 1) exitWith {};
+
+				_propagateMode = "EDIT";
+				_entryKey = _filePath select -1;
+				_changed = false;
+
+				//validate and apply the new value based on which field was edited
+				switch (_selData) do
+				{
+					case "customValueKey":
+					{
+						if ((_newValue isNotEqualTo "") and (_newValue isNotEqualTo _oldValue)) then
+						{
+							//move entry to the new key in the parent hashmap
+							_parentCustomValues set [_newValue, _workingHashmap];
+							_parentCustomValues deleteAt _oldValue;
+
+							//if a folder was renamed, update any child values pointing to the old folder name
+							if (not ("displayFormat" in _workingHashmap)) then
+							{
+								{
+									if ("displayFormat" in _y) then
+									{
+										if ((_y get "valueParentFolder") isEqualTo _oldValue) then
+										{
+											_y set ["valueParentFolder", _newValue];
+										};
+									};
+								} forEach _parentCustomValues;
+							};
+
+							//update file path so browser stays inside the renamed entry
+							_filePath set [(count _filePath) - 1, _newValue];
+							_display setVariable ["macp_filePath", _filePath];
+							_propagateMode = "RENAME";
+							_entryKey = _newValue;
+							_changed = true;
+						};
+					};
+					case "displayFormat":
+					{
+						if (_newValue isNotEqualTo "") then
+						{
+							_workingHashmap set [_selData, _newValue];
+							_changed = true;
+						};
+					};
+					case "value":
+					{
+						//make sure input is a valid number (supports negatives and decimals)
+						if (_newValue regexMatch "^\s*-?[0-9]+(\.[0-9]+)?\s*$") then
+						{
+							_workingHashmap set [_selData, parseNumber _newValue];
+							_changed = true;
+						};
+					};
+					case "valueVisible";
+					case "valueTransferable";
+					case "folderTransferable":
+					{
+						_workingHashmap set [_selData, (_newValue isEqualTo "true")];
+						_changed = true;
+					};
+					case "valueParentFolder":
+					{
+						_workingHashmap set [_selData, _newValue];
+						_changed = true;
+					};
+				};
+
+				if (not _changed) exitWith {};
+
+				saveProfileNamespace;
+
+				//update the folder view
+				[_display] call macp_core_fnc_updateFileBrowser;
+
+				//offer to propagate change to all player profiles if editing defaultCustomValues
+				if (_isDefaultCustomValue) then
+				{
+					[_display, _campaignHashmap, _propagateMode, _entryKey, _workingHashmap, _oldValue] call macp_core_fnc_propagateCustomValue;
+				};
+			};
 		};
 	};
 };

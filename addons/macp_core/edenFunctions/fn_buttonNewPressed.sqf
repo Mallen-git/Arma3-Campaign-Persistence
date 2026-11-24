@@ -33,7 +33,7 @@ if (_filePath isNotEqualTo []) then
 	_workingDirName = _filePath select -1;
 };
 
-//there are only 3 areas where we should be putting in new shit, root, players, and previous inventorys
+//there are only a few areas where we should be putting in new shit, root, players, previous inventorys, and custom values
 switch (_workingDirName) do
 {
 	case "root":
@@ -65,13 +65,29 @@ switch (_workingDirName) do
 			_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 			profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
 			_currentSaveFileVersion = [1,3,0];
-			_allCampaignData set [_text, createHashMapFromArray [["key", _text], ["players", createHashMap], ["defaultKit", [[],[],[],[],[],[],"","",[],["","","","","",""]]], ["ver", _currentSaveFileVersion]]];
+			_allCampaignData set [_text, createHashMapFromArray [
+				["key", _text],
+				["players", createHashMap],
+				["defaultKit", [[],[],[],[],[],[],"","",[],["","","","","",""]]],
+				["defaultEngineerLevel", 0],
+				["defaultMedicalLevel", 0],
+				["defaultEODStatus", false],
+				["defaultCustomValues", createHashMap],
+				["ver", _currentSaveFileVersion]
+			]];
 			saveProfileNamespace;
 
 			//update the folder view
 			_displayParent = displayParent _display;
 			[_displayParent] call macp_core_fnc_updateFileBrowser;
 		}]
+	};
+	case "defaultCustomValues";
+	case "customValues":
+	{
+		//open the popup to create a new custom value or folder in the current directory
+		_campaignHashmap = _allCampaignData get (_filePath select 0);
+		[_display, _workingHashmap, _workingDirName, _campaignHashmap] call macp_core_fnc_newCustomValue;
 	};
 	case "players":
 	{

@@ -58,6 +58,8 @@ class CfgFunctions
 			class buttonImportActualPressed {};
 			class restrictPersonalVaultModule {};
 			class updateModuleAttributes {};
+			class newCustomValue {};
+			class propagateCustomValue {};
 		};
 		class adminMenu
 		{

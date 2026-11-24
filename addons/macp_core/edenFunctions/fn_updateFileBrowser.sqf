@@ -26,6 +26,7 @@ _displayNames = createHashMapFromArray [
 	["defaultEngineerLevel", "Default ACE Engineer Level"],
 	["defaultMedicalLevel", "Default ACE Medic Level"],
 	["defaultEODStatus", "Default EOD specialist status"],
+	["defaultCustomValues", "Default Custom Values"],
 	["ver", "Save Version"],
 	["previousInventorys", "Previous Inventorys"],
 	["previousInventory", "Previous Inventory"],
@@ -36,7 +37,15 @@ _displayNames = createHashMapFromArray [
 	["playerEngineerLevel", "ACE Engineer Level"],
 	["playerMedicalLevel", "ACE Medic Level"],
 	["playerEODStatus", "EOD specialist status"],
-	["medicalStatus", "Medical Status"]
+	["medicalStatus", "Medical Status"],
+	["customValues", "Custom Values"],
+	["folderTransferable", "Folder Transferable"],
+	["displayFormat", "Display Format"],
+	["valueVisible", "Visible"],
+	["valueTransferable", "Transferable"],
+	["valueParentFolder", "Parent Folder"],
+	["value", "Value"],
+	["customValueKey", "Name (Key)"]
 ];
 
 _listBox = _display displayCtrl 1500;
@@ -55,6 +64,12 @@ _playerUIDNext = false;
 
 //for each step in the file path
 {
+	//stop traversal if the synthetic key item was double-clicked so it gets popped back off
+	if (_x isEqualTo "customValueKey") exitWith
+	{
+		_workingHashmap = "";
+	};
+
 	//update the new folder we are working in
 	_data = _workingHashmap get _x;
 	_workingHashmap = _data;
@@ -87,6 +102,16 @@ _filePathText ctrlSetText _outputText;
 //clear everything in the folder
 lbClear _listBox;
 
+//if inside a custom value or folder entry, add an editable Name (Key) item
+if (count _filePath >= 3) then
+{
+	if ((_filePath select -2) in ["defaultCustomValues", "customValues"]) then
+	{
+		_added = _listBox lbAdd "Name (Key)";
+		_listBox lbSetData [_added, "customValueKey"];
+	};
+};
+
 //add everything in the new folder with display names to look pretty and "..." for folders
 {
 	_displayName = _displayNames getOrDefault [_x, _x];
@@ -108,11 +133,16 @@ lbClear _listBox;
 //make sure nothing is selected
 _listBox lbSetCurSel -1;
 
-//if we are at the root then make sure the new button is allowed
+//if we are at the root or a custom values folder then make sure the new button is allowed
 _allowNew = false;
 if (_filePath isEqualTo []) then
 {
 	_allowNew = true;
+} else {
+	if ((_filePath select -1) in ["defaultCustomValues", "customValues"]) then
+	{
+		_allowNew = true;
+	};
 };
 
 //disable all buttons until something is selected
