@@ -33,7 +33,7 @@ if (isServer) then
 	_valueHashmap = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues" get _valueName;
 	if (_addToExisting) then
 	{
-		_currentValue = _valueHashmap getOrDefault ["value", 0];
+		_currentValue = _valueHashmap get "value";
 		_valueHashmap set ["value", (_currentValue + _newValue)];
 	} else {
 		_valueHashmap set ["value", _newValue];
@@ -45,8 +45,10 @@ if (hasInterface) then
 	_valueHashmap = macp_currentCampaignDataClient get "players" get _requestedUID get "customValues" get _valueName;
 	if (_addToExisting) then
 	{
-		_currentValue = _valueHashmap getOrDefault ["value", 0];
+		_currentValue = _valueHashmap get "value";
+		_format = _valueHashmap get "displayFormat";
 		_valueHashmap set ["value", (_currentValue + _newValue)];
+		hint (format["Recieved %1 %2", format[_format, (_currentValue + _newValue)], _valueName])
 	} else {
 		_valueHashmap set ["value", _newValue];
 	};
