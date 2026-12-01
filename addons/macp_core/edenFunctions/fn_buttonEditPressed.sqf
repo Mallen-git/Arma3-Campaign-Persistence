@@ -171,17 +171,29 @@ if (_selData in _arsenalItems) then
 		};
 	};
 
-	if (_selData in ["defaultEngineerLevel", "defaultMedicalLevel", "playerEngineerLevel", "playerMedicalLevel"]) then
+	if (_selData in ["playerEODStatus", "defaultEODStatus"]) then
 	{
 		//open the display to change a single value and fill in the needed text and default values
-		_popUpDisplay = _display createDisplay "macp_campaignManagerSingleValuePopup";
+		_popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
 		_title = _popUpDisplay displayCtrl 5340;
 		_text = _popUpDisplay displayCtrl 5341;
-		_txtValue = _popUpDisplay displayCtrl 5342;
+		_lb = _popUpDisplay displayCtrl 5342;
 
 		_title ctrlSetText "MACP Edit Engineer or Medical Value";
-		_text ctrlSetText "New value? (must be 0, 1, or 2)";
-		_txtValue ctrlSetText (str _value);
+		_text ctrlSetText "New value?";
+
+		_rowTrue = _lb lbAdd "True";
+		_lb lbSetValue [_rowTrue, 1];
+		_rowFalse = _lb lbAdd "False";
+		_lb lbSetValue [_rowFalse, 0];
+
+		if (_value) then
+		{
+			_lb lbSetCurSel _rowTrue;
+		} else {
+			_lb lbSetCurSel _rowFalse;
+		};
+
 
 		//used to preserve locality, get the new value and exit code when pop-up closes
 		macp_globalExitCode = "NOTSET";
@@ -189,8 +201,8 @@ if (_selData in _arsenalItems) then
 		_popUpDisplay displayAddEventHandler ["Unload",
 		{
 			params ["_display", "_exitCode"];
-			_txtValue = _display displayCtrl 5342;
-			_value = ctrlText _txtValue;
+			_lb = _display displayCtrl 5342;
+			_value = _lb lbValue (lbCurSel _lb);
 			macp_globalExitCode = _exitCode;
 			macp_globalValue = _value;
 		}];
@@ -203,12 +215,83 @@ if (_selData in _arsenalItems) then
 			//if we didnt confirm them leave
 			if (macp_globalExitCode isNotEqualTo 1) exitWith {};
 
-			//make sure number is either 0, 1, or 2 with nothing else in string
-			_valid = macp_globalValue regexMatch "^\s*[0-2]\s*$";
-			if (not _valid) exitWith {};
+			//parse new value
+			_usableValue = false;
+			if (macp_globalValue isEqualTo 1) then
+			{
+				_usableValue = true;
+			};
+
+			//set new data
+			_workingHashmap set [_selData, _usableValue];
+
+			//cleanup global variables
+			macp_globalExitCode = nil;
+			macp_globalValue = nil;
+			saveProfileNamespace;
+
+			//update the folder view
+			[_display] call macp_core_fnc_updateFileBrowser;
+		};
+	};
+
+	if (_selData in ["defaultEngineerLevel", "defaultMedicalLevel", "playerEngineerLevel", "playerMedicalLevel"]) then
+	{
+		//open the display to change a single value and fill in the needed text and default values
+		_popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
+		_title = _popUpDisplay displayCtrl 5340;
+		_text = _popUpDisplay displayCtrl 5341;
+		_lb = _popUpDisplay displayCtrl 5342;
+
+		_title ctrlSetText "MACP Edit Engineer or Medical Value";
+		_text ctrlSetText "New value?";
+
+		_row0 = _lb lbAdd "0";
+		_lb lbSetValue [_row0, 0];
+		_row1 = _lb lbAdd "1";
+		_lb lbSetValue [_row1, 1];
+		_row2 = _lb lbAdd "2";
+		_lb lbSetValue [_row2, 2];
+
+		switch (_value) do
+		{
+			case 0:
+			{
+				_lb lbSetCurSel _row0;
+			};
+			case 1:
+			{
+				_lb lbSetCurSel _row1;
+			};
+			case 2:
+			{
+				_lb lbSetCurSel _row2;
+			};
+		};
+
+
+		//used to preserve locality, get the new value and exit code when pop-up closes
+		macp_globalExitCode = "NOTSET";
+		macp_globalValue = "";
+		_popUpDisplay displayAddEventHandler ["Unload",
+		{
+			params ["_display", "_exitCode"];
+			_lb = _display displayCtrl 5342;
+			_value = _lb lbValue (lbCurSel _lb);
+			macp_globalExitCode = _exitCode;
+			macp_globalValue = _value;
+		}];
+
+		[_selData, _workingHashmap, _display] spawn {
+			params ["_selData", "_workingHashmap", "_display"];
+
+			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
+
+			//if we didnt confirm them leave
+			if (macp_globalExitCode isNotEqualTo 1) exitWith {};
 
 			//parse new value
-			_usableValue = parseNumber macp_globalValue;
+			_usableValue = macp_globalValue;
 
 			//set new data
 			_workingHashmap set [_selData, _usableValue];
@@ -285,9 +368,9 @@ if (_selData in _arsenalItems) then
 					_text ctrlSetText "Select new value:";
 
 					//populate true/false options and select current state
-					_trueIdx = _inputCtrl lbAdd "true";
+					_trueIdx = _inputCtrl lbAdd "True";
 					_inputCtrl lbSetData [_trueIdx, "true"];
-					_falseIdx = _inputCtrl lbAdd "false";
+					_falseIdx = _inputCtrl lbAdd "False";
 					_inputCtrl lbSetData [_falseIdx, "false"];
 
 					_selIndex = 1;
