@@ -48,7 +48,7 @@ if (hasInterface) then
 		_currentValue = _valueHashmap get "value";
 		_format = _valueHashmap get "displayFormat";
 		_valueHashmap set ["value", (_currentValue + _newValue)];
-		hint (format["Recieved %1 %2", format[_format, (_currentValue + _newValue)], _valueName])
+		hint (format["Recieved %1 %2", format[_format, _newValue], _valueName])
 	} else {
 		_valueHashmap set ["value", _newValue];
 	};
