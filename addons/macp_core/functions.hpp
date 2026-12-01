@@ -69,8 +69,10 @@ class CfgFunctions
 			class hideAdminMenu {};
 			class buttonRestoreInvPressed {};
 			class buttonOpenVaultPressed {};
+			class buttonEditCustomValuePressed {};
 			class updatePlayerList {};
 			class updatePrevInvList {};
+			class updateCustomValuesList {};
 		};
 		class versionUpgrading
 		{

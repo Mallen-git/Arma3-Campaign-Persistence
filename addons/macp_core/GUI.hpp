@@ -492,7 +492,7 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + 3 * CTRL_DEFAULT_H + 3 * GRID_H;
 			w = 0.5 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = 0.5 * WINDOW_HAbs - 3 * CTRL_DEFAULT_H - 3 * GRID_H;
-			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePrevInvList;";
+			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePrevInvList; [_display] call macp_core_fnc_updateCustomValuesList;";
 			onLoad = "params ['_control', '_newText']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
 			class Items
 			{
@@ -522,15 +522,21 @@ class macp_adminMenu
 		};
 
 
-		class PreviewCam: ctrlStaticPicture
+		class CustomValuesTitle: ctrlStatic
 		{
-			idc = 1200;
-			//text = "#(argb,512,512,1)r2t(macprttforunit,1.0)";
-			text = "#(rgb,8,8,3)color(0.5,0.5,0.5,0.5)";
+			text = "Custom Values:";
 			x = CENTER_X;
 			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
 			w = 0.5 * WINDOW_W_WIDE * GRID_W - GRID_W;
-			h = 0.5 * WINDOW_HAbs - CTRL_DEFAULT_H - GRID_H;
+			h = CTRL_DEFAULT_H;
+		};
+		class CustomValuesListBox: ctrlListbox
+		{
+			idc = 1502;
+			x = CENTER_X;
+			y = WINDOW_TOPAbs + 2 * CTRL_DEFAULT_H + GRID_H;
+			w = 0.5 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.5 * WINDOW_HAbs - 2 * CTRL_DEFAULT_H - GRID_H;
 		};
 		class ButtonRestoreInventory: ctrlButton
 		{
@@ -549,6 +555,26 @@ class macp_adminMenu
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
 			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonOpenVaultPressed;";
+		};
+		class ButtonEditCustomValue: ctrlButton
+		{
+			text = "Edit Custom Value";
+			x = CENTER_X;
+			y = WINDOW_TOPAbs + 2 * GRID_H + CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonEditCustomValuePressed;";
+		};
+		class EditCustomValueInput: ctrlEdit
+		{
+			idc = 1022;
+			text = "New Value...";
+			x = CENTER_X + 0.25 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + 2 * GRID_H + CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			onSetFocus = "params ['_control']; if ((ctrlText _control) isEqualTo 'New Value...') then {_control ctrlSetText '';};";
+			onKillFocus = "params ['_control']; if ((ctrlText _control) isEqualTo '') then {_control ctrlSetText 'New Value...';};";
 		};
 
 
@@ -577,7 +603,7 @@ class macp_customGivingMenu
 			x = CENTER_X - 0.5 * 53 * GRID_W;
 			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
 			w = 53 * GRID_W;
-			h = 21 * GRID_H;
+			h = 26 * GRID_H;
 		};
 
 		class Header: ctrlStaticTitle
@@ -593,7 +619,7 @@ class macp_customGivingMenu
 		class Footer: ctrlStaticFooter
 		{
 			x = CENTER_X - 0.5 * 53 * GRID_W;
-			y = WINDOW_TOPAbs + 19 * GRID_H;
+			y = WINDOW_TOPAbs + 24 * GRID_H;
 			w = 53 * GRID_W;
 			h = CTRL_DEFAULT_H + 2 * GRID_H;
 		};
@@ -602,27 +628,27 @@ class macp_customGivingMenu
 	{
 		//Controls
 
-		class Text: ctrlStatic
+		class Text: ctrlStaticMulti
 		{
 			idc = 5341;
 			text = "How much would you like to give?";
 			x = CENTER_X - 0.5 * 53 * GRID_W;
 			y = WINDOW_TOPAbs + 6 * GRID_H;
 			w = 51 * GRID_W;
-			h = CTRL_DEFAULT_H;
+			h = 2 * CTRL_DEFAULT_H;
 		};
 		class Value: ctrlEdit
 		{
 			idc = 5342;
 			x = CENTER_X - 0.5 * 52 * GRID_W;
-			y = WINDOW_TOPAbs + 13 * GRID_H;
+			y = WINDOW_TOPAbs + 17 * GRID_H;
 			w = 51 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
 		class Cancel: ctrlButtonCancel
 		{
 			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 26) * GRID_W;
-			y = WINDOW_TOPAbs + 20 * GRID_H;
+			y = WINDOW_TOPAbs + 25 * GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
@@ -630,7 +656,7 @@ class macp_customGivingMenu
 		{
 			text = "Give";
 			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 52) * GRID_W;
-			y = WINDOW_TOPAbs + 20 * GRID_H;
+			y = WINDOW_TOPAbs + 25 * GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
@@ -938,14 +964,14 @@ class macp_campaignManagerNewCustomValue
 			w = CTRL_DEFAULT_H;
 			h = CTRL_DEFAULT_H;
 		};
-		class PropagateLabel: ctrlStatic
+		class PropagateLabel: ctrlStaticMulti
 		{
 			idc = 5353;
 			text = "Propagate to Players:";
 			x = CENTER_X - 0.5 * 70 * GRID_W + GRID_W;
 			y = WINDOW_TOPAbs + 48 * GRID_H;
 			w = 24 * GRID_W;
-			h = CTRL_DEFAULT_H;
+			h = 2 * CTRL_DEFAULT_H;
 		};
 		class PropagateCheckbox: ctrlCheckbox
 		{

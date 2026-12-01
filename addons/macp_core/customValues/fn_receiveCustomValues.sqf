@@ -16,7 +16,7 @@
 params [["_actionsToCreate", [], [[]]]];
 
 //only on client
-if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_clientToldToOpenPersonalVault ran on server, not client")};
+if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_receiveCustomValues ran on server, not client")};
 
 //if no actions just leave
 if (_actionsToCreate isEqualTo []) exitWith {};
@@ -35,7 +35,7 @@ _folderLookup = createHashMap;
 		_folderLookup set [_displayName, ["ACE_SelfActions", _actionName]];
 
 		//create empty action to act as a fodler for further actions
-		_action = [_actionName, _displayName, "", {}, {true;}] call ace_interact_menu_fnc_createAction;
+		_action = [_actionName, _displayName, "", {true;}, {true;}] call ace_interact_menu_fnc_createAction;
 		[player, 1, ["ACE_SelfActions"], _action] call ace_interact_menu_fnc_addActionToObject;
 	} else {
 		_params params ["_actionName", "_visible", "_transferable", "_displayFormatChecker", "_parentFolder", "_value"];
@@ -45,7 +45,7 @@ _folderLookup = createHashMap;
 		//if not visible lets exit this action
 		if (not _visible) then {continue;};
 
-		_action = [_actionName, "?", "", {}, {true}, {}, [_displayName, _displayFormatChecker], [0,0,0], 2, [false,false,false,false,false],{
+		_action = [_actionName, "?", "", {true;}, {true;}, {}, [_displayName, _displayFormatChecker], [0,0,0], 2, [false,false,false,false,false],{
 			params ["_target", "_player", "_params", "_actionData"];
 			_params params ["_displayName", "_displayFormatChecker"];
 
@@ -53,7 +53,7 @@ _folderLookup = createHashMap;
 			_value = macp_currentCampaignDataClient get "players" get (getPlayerUID player) get "customValues" get _displayName get "value";
 			//this should be updated in tandem to server knowledge from anyone modifying the data, recieveing the data in the function is simply too network intensive
 
-			_actualDisplayName = format [_displayFormatChecker, _value];
+			_actualDisplayName = _displayName + ": " + (format [_displayFormatChecker, _value]);
 
 			// Modify the action - index 1 is the display name, 2 is the icon...
 			_actionData set [1, _actualDisplayName];
@@ -68,6 +68,8 @@ _folderLookup = createHashMap;
 
 	{
 		_externalPlayer = _x;
+
+		if (_externalPlayer isEqualTo player) then {continue;};
 
 		_actionsCreated = _externalPlayer getVariable ["macp_customValueActionsCreated", false];
 		if (_actionsCreated) then {continue;};
@@ -88,7 +90,7 @@ _folderLookup = createHashMap;
 				_folderLookup set [_displayName, ["ACE_MainActions", _actionName]];
 
 				//create empty action to act as a fodler for further actions
-				_action = [_actionName, _displayName, "", {}, {alive _target;}] call ace_interact_menu_fnc_createAction;
+				_action = [_actionName, _displayName, "", {true;}, {alive _target;}] call ace_interact_menu_fnc_createAction;
 				[_externalPlayer, 0, ["ACE_MainActions"], _action] call ace_interact_menu_fnc_addActionToObject;
 			} else {
 				_params params ["_actionName", "_visible", "_transferable", "_displayFormatChecker", "_parentFolder", "_value"];
@@ -100,7 +102,7 @@ _folderLookup = createHashMap;
 
 				if (not _transferable) then {continue;};
 
-				_action = [_actionName, _displayName, "", {}, {alive _target;}] call ace_interact_menu_fnc_createAction;
+				_action = [_actionName, _displayName, "", {true;}, {alive _target;}] call ace_interact_menu_fnc_createAction;
 				[_externalPlayer, 0, _parentFolder, _action] call ace_interact_menu_fnc_addActionToObject;
 
 				_parentFolder pushBack _actionName;
