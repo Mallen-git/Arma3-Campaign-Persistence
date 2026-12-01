@@ -90,7 +90,10 @@ _display displayAddEventHandler ["Unload",
 
 	//send new value for recipient through fn_receiveModifyCustomValue (adding to existing balance)
 	_targetUID = getPlayerUID _target;
-	[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", 2];
+	if (not isServer) then
+	{
+		[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", 2];
+	};
 	[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", _target];
 
 }, [_target, _valueName, _myCurrentValue, _playerUID]] call CBA_fnc_waitUntilAndExecute;
