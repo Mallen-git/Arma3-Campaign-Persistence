@@ -559,7 +559,7 @@ class macp_adminMenu
 		class ButtonEditCustomValue: ctrlButton
 		{
 			text = "Edit Custom Value";
-			x = CENTER_X;
+			x = CENTER_X + 0.25 * WINDOW_W_WIDE * GRID_W;
 			y = WINDOW_TOPAbs + 2 * GRID_H + CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
@@ -569,7 +569,7 @@ class macp_adminMenu
 		{
 			idc = 1022;
 			text = "New Value...";
-			x = CENTER_X + 0.25 * WINDOW_W_WIDE * GRID_W;
+			x = CENTER_X;
 			y = WINDOW_TOPAbs + 2 * GRID_H + CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
@@ -678,7 +678,7 @@ class macp_campaignManagerDropdownPopup
 			x = CENTER_X - 0.5 * 53 * GRID_W;
 			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
 			w = 53 * GRID_W;
-			h = 21 * GRID_H;
+			h = 20 * GRID_H;
 		};
 
 		class Header: ctrlStaticTitle
@@ -694,7 +694,7 @@ class macp_campaignManagerDropdownPopup
 		class Footer: ctrlStaticFooter
 		{
 			x = CENTER_X - 0.5 * 53 * GRID_W;
-			y = WINDOW_TOPAbs + 19 * GRID_H;
+			y = WINDOW_TOPAbs + 18 * GRID_H;
 			w = 53 * GRID_W;
 			h = CTRL_DEFAULT_H + 2 * GRID_H;
 		};
@@ -715,22 +715,22 @@ class macp_campaignManagerDropdownPopup
 		class Value: ctrlCombo
 		{
 			idc = 5342;
-			x = CENTER_X - 0.5 * 52 * GRID_W;
-			y = WINDOW_TOPAbs + 13 * GRID_H;
+			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 26) * GRID_W;
+			y = WINDOW_TOPAbs + 12 * GRID_H;
 			w = 51 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
 		class Cancel: ctrlButtonCancel
 		{
 			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 26) * GRID_W;
-			y = WINDOW_TOPAbs + 20 * GRID_H;
+			y = WINDOW_TOPAbs + 19 * GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
 		class Save: ctrlButtonOK
 		{
 			x = CENTER_X - 0.5 * 53 * GRID_W + (53 - 52) * GRID_W;
-			y = WINDOW_TOPAbs + 20 * GRID_H;
+			y = WINDOW_TOPAbs + 19 * GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
 		};
