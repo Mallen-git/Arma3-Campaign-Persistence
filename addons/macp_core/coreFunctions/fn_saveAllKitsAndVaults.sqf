@@ -41,12 +41,14 @@ _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	_medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
 	_eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
 	_medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
+	_rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 
 	//save misc player statuses and trainings
 	_playerProfile set ["playerEngineerLevel", _engineerLevel];
 	_playerProfile set ["playerMedicalLevel", _engineerLevel];
 	_playerProfile set ["playerEODStatus", _eodStatus];
 	_playerProfile set ["medicalStatus", _medicalStatus];
+	_playerProfile set ["rationValues", _rationValues];
 
 } forEach _allPlayerProfiles;
 

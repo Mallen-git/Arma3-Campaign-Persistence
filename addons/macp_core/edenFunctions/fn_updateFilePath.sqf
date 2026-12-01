@@ -46,7 +46,8 @@ _displayNames = createHashMapFromArray [
 	["valueTransferable", "Transferable"],
 	["valueParentFolder", "Parent Folder"],
 	["value", "Value"],
-	["customValueKey", "Name (Key)"]
+	["customValueKey", "Name (Key)"],
+	["rationValues", "Ration Values (Thirst and Hunger)"]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
@@ -76,7 +77,8 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["valueVisible", [false, false, true]],
 	["valueTransferable", [false, false, true]],
 	["valueParentFolder", [false, false, true]],
-	["value", [false, false, true]]
+	["value", [false, false, true]],
+	["rationValues", [false, true, false]]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names

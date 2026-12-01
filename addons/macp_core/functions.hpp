@@ -17,6 +17,7 @@ class CfgFunctions
 			class provideCurrentEODStatus {};
 			class provideDefaultEODStatus {};
 			class provideCurrentMedicalStatus {};
+			class provideCurrentRationValues {};
 			class saveAllKitsAndVaults {};
 			class saveToPreviousInventorys {};
 			class saveToCurrentInventory {};

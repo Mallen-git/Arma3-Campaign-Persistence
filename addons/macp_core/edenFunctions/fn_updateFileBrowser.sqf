@@ -45,7 +45,8 @@ _displayNames = createHashMapFromArray [
 	["valueTransferable", "Transferable"],
 	["valueParentFolder", "Parent Folder"],
 	["value", "Value"],
-	["customValueKey", "Name (Key)"]
+	["customValueKey", "Name (Key)"],
+	["rationValues", "Ration Values (Thirst and Hunger)"]
 ];
 
 _listBox = _display displayCtrl 1500;

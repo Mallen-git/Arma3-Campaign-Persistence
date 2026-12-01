@@ -41,6 +41,9 @@ mcap_initialRespawn = false;
 //request server to give me medical status from last Op
 [[getPlayerUID player], macp_core_fnc_provideCurrentMedicalStatus] remoteExec ["call", 2];
 
+//request server to give me ration values from last Op
+[[getPlayerUID player], macp_core_fnc_provideCurrentRationValues] remoteExec ["call", 2];
+
 //init personal vault
 [[getPlayerUID player], macp_core_fnc_initPersonalVault] remoteExec ["call", 2];
 
