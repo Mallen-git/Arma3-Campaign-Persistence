@@ -29,7 +29,7 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	//no save version found? get outta here
 	if (_currentVersion isEqualTo "NONEFOUND") exitWith {diag_log (text "MACP - ERROR: Save file upgrade requested but save file has no version")};
 
-	_currentSaveFileVersion = [1,3,0];
+	_currentSaveFileVersion = [1,4,0];
 
 	//the hashmap is up to date, we can leave
 	if (_currentVersion isEqualTo _currentSaveFileVersion) exitWith {};
@@ -72,5 +72,9 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	if (_currentVersion isEqualTo [1,0,1]) then {_currentVersion = [1,3,0]; [_workingSave] call macp_core_fnc_upgrade101To130;};
 	_changedVersion = _workingSave get "ver";
 	if (_currentVersion isNotEqualTo _changedVersion) exitWith {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.0.1 to 1.3.0")};
+
+	if (_currentVersion isEqualTo [1,3,0]) then {_currentVersion = [1,4,0]; [_workingSave] call macp_core_fnc_upgrade130To140;};
+	_changedVersion = _workingSave get "ver";
+	if (_currentVersion isNotEqualTo _changedVersion) exitWith {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.3.0 to 1.4.0")};
 
 } forEach _workingSaves;

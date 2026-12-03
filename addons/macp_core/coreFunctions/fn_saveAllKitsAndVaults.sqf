@@ -26,6 +26,7 @@ _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
 	//save players vault (handles people not on server gracefully)
 	[_playerUID] call macp_core_fnc_savePersonalVault;
+	[] call macp_core_fnc_saveSharedVault;
 
 	_playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 

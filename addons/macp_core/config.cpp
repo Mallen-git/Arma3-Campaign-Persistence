@@ -13,7 +13,7 @@ class CfgPatches
 #include "\a3\ui_f\hpp\definecommongrids.inc"
 #include "customDefines.hpp"
 
-#include "modules.hpp"
+#include "vehicles.hpp"
 #include "functions.hpp"
 #include "GUI.hpp"
 #include "tools.hpp"

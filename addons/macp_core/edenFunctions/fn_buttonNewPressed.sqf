@@ -64,7 +64,7 @@ switch (_workingDirName) do
 			//create the blank campaign
 			_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 			profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
-			_currentSaveFileVersion = [1,3,0];
+			_currentSaveFileVersion = [1,4,0];
 			_allCampaignData set [_text, createHashMapFromArray [
 				["key", _text],
 				["players", createHashMap],
@@ -73,6 +73,7 @@ switch (_workingDirName) do
 				["defaultMedicalLevel", 0],
 				["defaultEODStatus", false],
 				["defaultCustomValues", createHashMap],
+				["sharedVault", createHashMap],
 				["ver", _currentSaveFileVersion]
 			]];
 			saveProfileNamespace;

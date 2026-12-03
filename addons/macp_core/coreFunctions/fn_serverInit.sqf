@@ -31,7 +31,7 @@ if (_rawCampaignData isEqualTo "NOCAMPAIGNSFOUNDRIP") exitWith {diag_log (text "
 
 //upgrade save if needed, if upgrade failed abort
 [_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
-_currentSaveFileVersion = [1,3,0];
+_currentSaveFileVersion = [1,4,0];
 _campaignVersion = _rawCampaignData get "ver";
 if (_currentSaveFileVersion isNotEqualTo _campaignVersion) exitWith {diag_log (text "MACP - ERROR: Raw campaign data cannot be updated to latest save version, persistance is not active");};
 
@@ -53,6 +53,8 @@ if (_autosavedCampaignData isNotEqualTo macp_currentCampaignDataServer) then
 _allCampaignData set [_key, macp_currentCampaignDataServer];
 
 macp_personalVaultLists = createHashMap;
+missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
+[] call macp_core_fnc_initSharedVault;
 
 //when mission is ended make sure all data is saved and distributed to clients
 addMissionEventHandler ["Ended", {

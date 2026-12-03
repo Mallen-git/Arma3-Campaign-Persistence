@@ -83,4 +83,36 @@ class CfgVehicles
 			isRectangle = 0;				// Sets if the default shape should be a rectangle or ellipse
 		};
 	};
+
+	class B_Slingload_01_Cargo_F;
+	class macp_sharedCampaignVault : B_Slingload_01_Cargo_F
+	{
+		displayName = "MACP - Shared Campaign Vault";
+		author = "Mallen";
+		ace_cargo_canLoad = 0;
+		ace_cargo_hasCargo = 0;
+
+		scope = 2;
+		scopeCurator = 2;
+
+		transportMaxBackpacks = 0;
+		transportMaxMagazines = 1;
+		transportMaxWeapons = 0;
+		init = "params ['_entity'];_entity addEventHandler ['ContainerOpened', { params ['_container', '_unit']; [_container] call macp_core_fnc_clientWantsSharedVault;}];";
+
+		class TransportBackpacks {};
+		class TransportItems {};
+		class TransportMagazines {};
+		class TransportWeapons {};
+	};
+
+	class VirtualReammoBox_F;
+	class macp_largeInventoryObject : VirtualReammoBox_F
+	{
+		displayName = "MACP - Large Inventory Object";
+		author = "Mallen";
+		model = "\A3\Supplies_F_Heli\Slingload\Slingload_01_Cargo_F.p3d";
+		supplyRadius = 40;
+		scope = 1;
+	};
 };

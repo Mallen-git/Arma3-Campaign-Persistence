@@ -47,7 +47,8 @@ _displayNames = createHashMapFromArray [
 	["valueParentFolder", "Parent Folder"],
 	["value", "Value"],
 	["customValueKey", "Name (Key)"],
-	["rationValues", "Ration Values (Thirst and Hunger)"]
+	["rationValues", "Ration Values (Thirst and Hunger)"],
+	["sharedVault", "Shared Vault"]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
@@ -65,7 +66,7 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["storageReason", [false, false, true]],
 	["currentInventory", [false, true, true]],
 	["lastUsedName", [false, false, false]],
-	["personalVault", [false, true, true]],
+	["personalVault", [false, true, false]],
 	["playerEngineerLevel", [false, false, true]],
 	["playerMedicalLevel", [false, false, true]],
 	["playerEODStatus", [false, false, true]],
@@ -78,7 +79,8 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["valueTransferable", [false, false, true]],
 	["valueParentFolder", [false, false, true]],
 	["value", [false, false, true]],
-	["rationValues", [false, true, false]]
+	["rationValues", [false, true, false]],
+	["sharedVault", [false, true, false]]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names

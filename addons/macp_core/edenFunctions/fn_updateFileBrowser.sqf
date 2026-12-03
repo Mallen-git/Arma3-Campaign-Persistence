@@ -46,7 +46,8 @@ _displayNames = createHashMapFromArray [
 	["valueParentFolder", "Parent Folder"],
 	["value", "Value"],
 	["customValueKey", "Name (Key)"],
-	["rationValues", "Ration Values (Thirst and Hunger)"]
+	["rationValues", "Ration Values (Thirst and Hunger)"],
+	["sharedVault", "Shared Vault"]
 ];
 
 _listBox = _display displayCtrl 1500;

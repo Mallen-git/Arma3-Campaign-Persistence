@@ -32,7 +32,7 @@ _personalVault = macp_currentCampaignDataServer get "players" get _requestedUID 
 _personalVault params ["_containers", "_weapons", "_mags", "_items"];
 
 //create the actual vault, hide it, and put it in storage
-_vault = createVehicle ["VirtualReammoBox_F", [10,0,0], [], 0, "CAN_COLLIDE"];
+_vault = createVehicle ["macp_largeInventoryObject", [10,0,0], [], 0, "CAN_COLLIDE"];
 _vault hideObjectGlobal true;
 _vault allowDamage false;
 
@@ -89,7 +89,7 @@ _containerObjects = everyContainer _vault;
 	_vault addItemCargoGlobal [_x, 1];
 } forEach _items;
 
-//disable its imulation to keep performance high
+//disable its simulation to keep performance high
 _vault enableSimulationGlobal false;
 
 //vault is full, set for later

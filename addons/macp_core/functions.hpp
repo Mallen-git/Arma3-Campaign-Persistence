@@ -43,6 +43,14 @@ class CfgFunctions
 			class clientToldToOpenPersonalVault {};
 			class accessPersonalVault {};
 		};
+		class sharedVault
+		{
+			file = "macp_core\sharedVaultFunctions";
+			class initSharedVault {};
+			class saveSharedVault {};
+			class clientWantsSharedVault {};
+			class serverBeenAskedForSharedVault {};
+		};
 		class eden
 		{
 			file = "macp_core\edenFunctions";
@@ -80,6 +88,7 @@ class CfgFunctions
 			file = "macp_core\versionUpgrading";
 			class checkAndUpgradeSave {};
 			class upgrade101To130 {};
+			class upgrade130To140 {};
 		};
 		class customValues
 		{

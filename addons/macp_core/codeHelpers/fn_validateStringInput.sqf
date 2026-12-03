@@ -42,12 +42,13 @@ _correctDataChecking = createHashMapFromArray [
 	["valueTransferable", ["BOOL"]],
 	["valueParentFolder", ["STRING"]],
 	["value", ["SCALAR"]],
-	["rationValues", ["ARRAY", 2, "SCALAR"]]
+	["rationValues", ["ARRAY", 2, "SCALAR"]],
+	["sharedVault", ["ARRAY", 4, "VAULT"]]
 ];
 
 //used to make sure each hashmap has the correct items in it
 _correctDataLocation = createHashMapFromArray [
-	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues"]],
+	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues", "sharedVault"]],
 	["players", ["ALLHASHMAPS", "playerProfile"]],
 	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus", "customValues", "rationValues"]],
 	["previousInventorys", ["ALLHASHMAPS", "prevInv"]],

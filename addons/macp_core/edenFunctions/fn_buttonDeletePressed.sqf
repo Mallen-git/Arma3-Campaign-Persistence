@@ -93,6 +93,11 @@ _popUpDisplay displayAddEventHandler ["Unload",
 				//set players vault to empty
 				_workingHashmap set [_selData, [[],[],[],[]]];
 			};
+			case "sharedVault":
+			{
+				//set shared vault to empty
+				_workingHashmap set [_selData, [[],[],[],[]]];
+			};
 			case "medicalStatus":
 			{
 				//set players status to optimal
