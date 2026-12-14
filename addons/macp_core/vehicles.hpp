@@ -98,7 +98,8 @@ class CfgVehicles
 		transportMaxBackpacks = 0;
 		transportMaxMagazines = 1;
 		transportMaxWeapons = 0;
-		init = "params ['_entity'];_entity addEventHandler ['ContainerOpened', { params ['_container', '_unit']; [_container] call macp_core_fnc_clientWantsSharedVault;}];";
+
+		class EventHandlers { init = "params ['_entity'];_entity addEventHandler ['ContainerOpened', { params ['_container', '_unit']; [_container] call macp_core_fnc_clientWantsSharedVault;}];"; };
 
 		class TransportBackpacks {};
 		class TransportItems {};
