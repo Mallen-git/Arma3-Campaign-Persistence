@@ -35,13 +35,18 @@ _vault allowDamage false;
 //fill vault with containers
 {
 	private _container = _x select 0;
-	//adds backpack if backpack, otherwise adds as item
-	_vault addBackpackCargoGlobal [_container, 1];
-	_vault addItemCargoGlobal [_container, 1];
+	//adds backpack if backpack (CfgVehicles), otherwise adds as item (CfgWeapons)
+	if (isClass (configFile >> "CfgVehicles" >> _container)) then
+	{
+		_vault addBackpackCargoGlobal [_container, 1];
+	} else {
+		_vault addItemCargoGlobal [_container, 1];
+	};
 } forEach _containers;
 
 //get every container just added to vault
 private _containerObjects = everyContainer _vault;
+private _remainingContainers = +_containers;
 
 {
 	private _classname = _x select 0;
@@ -52,10 +57,15 @@ private _containerObjects = everyContainer _vault;
 	clearMagazineCargoGlobal _containerObject;
 	clearWeaponCargoGlobal _containerObject;
 
-	//get the contents that should be in the container
-	private _containerInventory = _containers select _forEachIndex select 1;
+	//match the container object to its saved inventory by classname
+	private _matchIndex = _remainingContainers findIf { (_x select 0) == _classname };
+	if (_matchIndex isEqualTo -1) then {continue;};
+
+	private _containerInventory = _remainingContainers select _matchIndex select 1;
 
 	_containerInventory params ["_containerWeapons", "_containerMags", "_containerItems"];
+
+	_remainingContainers deleteAt _matchIndex;
 
 	//add weapons
 	{
@@ -64,13 +74,17 @@ private _containerObjects = everyContainer _vault;
 
 	//add mags
 	{
-		_containerObject addMagazineAmmoCargo [_x select 0, 1, _x select 1]
+		_containerObject addMagazineAmmoCargo [_x select 0, 1, _x select 1];
 	} forEach _containerMags;
 
 	//add general items or more backpacks (recursion limited to one just like inventorys)
 	{
-		_containerObject addItemCargoGlobal [_x, 1];
-		_containerObject addBackpackCargoGlobal [_x, 1];
+		if (isClass (configFile >> "CfgVehicles" >> _x)) then
+		{
+			_containerObject addBackpackCargoGlobal [_x, 1];
+		} else {
+			_containerObject addItemCargoGlobal [_x, 1];
+		};
 	} forEach _containerItems;
 
 } forEach _containerObjects;

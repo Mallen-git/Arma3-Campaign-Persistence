@@ -54,6 +54,7 @@ private _classnamesToRemove = [];
 	private _containerWeapons = weaponsItemsCargo _containerObject;
 	private _containerMags = magazinesAmmoCargo _containerObject;
 	private _containerItems = itemCargo _containerObject;
+	_containerItems append (backpackCargo _containerObject);
 
 	//same as the scope up, to remove duplicates
 	private _classnamesToRemoveContainer = [];
