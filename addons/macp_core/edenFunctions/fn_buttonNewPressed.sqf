@@ -61,8 +61,9 @@ switch (_workingDirName) do
 			//if key is empty dont save this
 			if (_text isEqualTo "") exitWith {};
 
-			//create the blank campaign
+			//create the blank campaign if a campaign with this key does not already exist
 			private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+			if (_text in _allCampaignData) exitWith {};
 			profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
 			private _currentSaveFileVersion = [1,4,0];
 			_allCampaignData set [_text, createHashMapFromArray [
