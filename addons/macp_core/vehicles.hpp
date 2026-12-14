@@ -64,7 +64,7 @@ class CfgVehicles
 		category = "macp_standardCategory";
 		displayName = "MACP - Restrict Personal Vault";
 		scope = 2;
-		scopeCurator = 2;
+		scopeCurator = 1;
 
 		function = "macp_core_fnc_restrictPersonalVaultModule";
 		functionPriority = 1;
