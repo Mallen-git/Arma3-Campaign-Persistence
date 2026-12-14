@@ -65,7 +65,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	if (_exitCode isNotEqualTo 1) exitWith {};
 
 	//these options dont delete the item, just the stuff in the item
-	_itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues"];
+	_itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues", "sharedVault"];
 
 	//track whether we are deleting an entry inside defaultCustomValues or customValues
 	_deletedCustomValueData = createHashMap;
