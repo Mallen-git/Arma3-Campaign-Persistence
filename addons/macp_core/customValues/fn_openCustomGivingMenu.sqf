@@ -82,22 +82,13 @@ _display displayAddEventHandler ["Unload",
 	_playerUID = getPlayerUID player;
 	private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
 
-	//make sure player has enough to give
+	//make sure player has enough to give based on current client knowledge (server re-validates authoritatively)
 	if (_amountToGive > _myCurrentValue) exitWith {
 		hint format ["You cannot give %1 %2, you only have %3.", _amountToGive, _valueName, _myCurrentValue];
 	};
 
-	//deduct from giver's balance and update locally and on server
-	private _myNewValue = _myCurrentValue - _amountToGive;
-	[_playerUID, _valueName, _myNewValue] call macp_core_fnc_receiveModifyCustomValue;
-	[_playerUID, _valueName, _myNewValue] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
-
-	//send new value for recipient through fn_receiveModifyCustomValue (adding to existing balance)
+	//request server to perform the transfer atomically and sync both clients
 	private _targetUID = getPlayerUID _target;
-	if (not isServer) then
-	{
-		[_targetUID, _valueName, _amountToGive, true] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
-	};
-	[_targetUID, _valueName, _amountToGive, true] remoteExec ["macp_core_fnc_receiveModifyCustomValue", _target];
+	[_playerUID, _targetUID, _valueName, _amountToGive] remoteExec ["macp_core_fnc_transferCustomValue", 2];
 
 }, [_target, _valueName, _playerUID]] call CBA_fnc_waitUntilAndExecute;

@@ -98,7 +98,7 @@ class CfgFunctions
 			file = "macp_core\customValues";
 			class initCustomValues {};
 			class receiveCustomValues {};
-			class receiveModifyCustomValue {};
+			class modifyCustomValue {};
 			class transferCustomValue {};
 			class openCustomGivingMenu {};
 		};

@@ -43,20 +43,13 @@ if (not _valid) exitWith {};
 private _ourPlayerProfile = macp_currentCampaignDataClient get "players" getOrDefault [_playerUID, "NONEFOUND"];
 if (_ourPlayerProfile isEqualTo "NONEFOUND") exitWith {};
 
-private _valueHashmap = _ourPlayerProfile get "customValues" get _valueName;
+private _customValues = _ourPlayerProfile getOrDefault ["customValues", createHashMap];
+if (not (_valueName in _customValues)) exitWith {};
 
 private _newValue = parseNumber _inputString;
 
-//update locally on admin client and on server
-[_playerUID, _valueName, _newValue] call macp_core_fnc_receiveModifyCustomValue;
+//update on server (which also saves and syncs remote target client)
 [_playerUID, _valueName, _newValue] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
-
-//if target player is online and not the admin client, update their client data too
-private _targetUnit = _playerUID call BIS_fnc_getUnitByUID;
-if ((not isNull _targetUnit) and (_targetUnit isNotEqualTo player)) then
-{
-	[_playerUID, _valueName, _newValue] remoteExec ["macp_core_fnc_receiveModifyCustomValue", _targetUnit];
-};
 
 //reset input and refresh custom values list in admin menu
 _txtValue ctrlSetText "New Value...";
