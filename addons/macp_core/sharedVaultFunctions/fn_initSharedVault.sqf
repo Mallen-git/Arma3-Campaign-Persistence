@@ -17,12 +17,12 @@
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_initSharedVault ran on client, not server")};
 
 //check if vault has already been created, if yes then exit
-_vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
+private _vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
 if (not (isNull _vault)) exitWith {diag_log (text "MACP - ERROR: Requested shared vault init but vault is already created")};
 
 
 //get vaults contents
-_sharedVault = macp_currentCampaignDataServer getOrDefault ["sharedVault", [[],[],[],[]]];
+private _sharedVault = macp_currentCampaignDataServer getOrDefault ["sharedVault", [[],[],[],[]]];
 
 //get item types in the vault
 _sharedVault params ["_containers", "_weapons", "_mags", "_items"];
@@ -34,18 +34,18 @@ _vault allowDamage false;
 
 //fill vault with containers
 {
-	_container = _x select 0;
+	private _container = _x select 0;
 	//adds backpack if backpack, otherwise adds as item
 	_vault addBackpackCargoGlobal [_container, 1];
 	_vault addItemCargoGlobal [_container, 1];
 } forEach _containers;
 
 //get every container just added to vault
-_containerObjects = everyContainer _vault;
+private _containerObjects = everyContainer _vault;
 
 {
-	_classname = _x select 0;
-	_containerObject = _x select 1;
+	private _classname = _x select 0;
+	private _containerObject = _x select 1;
 
 	//clear the container
 	clearItemCargoGlobal _containerObject;
@@ -53,7 +53,7 @@ _containerObjects = everyContainer _vault;
 	clearWeaponCargoGlobal _containerObject;
 
 	//get the contents that should be in the container
-	_containerInventory = _containers select _forEachIndex select 1;
+	private _containerInventory = _containers select _forEachIndex select 1;
 
 	_containerInventory params ["_containerWeapons", "_containerMags", "_containerItems"];
 

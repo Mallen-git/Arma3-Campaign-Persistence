@@ -18,32 +18,32 @@
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllKitsAndVaults ran on client, not server")};
 
 //get all current players profiles
-_allPlayerProfiles = macp_currentCampaignDataServer get "players";
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
 [] call macp_core_fnc_saveSharedVault;
 
 {
-	_playerUID = _x;
-	_playerProfile = _y;
+	private _playerUID = _x;
+	private _playerProfile = _y;
 
 	//save players vault (handles people not on server gracefully)
 	[_playerUID] call macp_core_fnc_savePersonalVault;
 
-	_playerUnit = _playerUID call BIS_fnc_getUnitByUID;
+	private _playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
 	//cannot save a units loadout if not on the server
 	if (isNull _playerUnit) then {continue;};
 
 	//get player inventory and save
-	_playerLoadout = getUnitLoadout _playerUnit;
+	private _playerLoadout = getUnitLoadout _playerUnit;
 	_playerProfile set ["currentInventory", _playerLoadout];
 
 	//get misc player statuses and trainings
-	_engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
-	_medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
-	_eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
-	_medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
-	_rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
+	private _engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
+	private _medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
+	private _eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
+	private _medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
+	private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 
 	//save misc player statuses and trainings
 	_playerProfile set ["playerEngineerLevel", _engineerLevel];

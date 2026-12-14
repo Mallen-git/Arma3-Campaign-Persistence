@@ -17,11 +17,11 @@
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveSharedVault ran on client, not server")};
 
 //get vault to save, if none found just exit
-_vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
+private _vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
 if (isNull _vault) exitWith {};
 
 //check if sim is enabled on the vault, if its not, then enable it for inventory reading
-_simAlreadyEnabled = false;
+private _simAlreadyEnabled = false;
 if (simulationEnabled _vault) then
 {
 	_simAlreadyEnabled = true;
@@ -30,24 +30,24 @@ if (simulationEnabled _vault) then
 };
 
 
-_containers = [];
-_weapons = weaponsItemsCargo _vault;
-_mags = magazinesAmmoCargo _vault;
-_items = itemCargo _vault;
+private _containers = [];
+private _weapons = weaponsItemsCargo _vault;
+private _mags = magazinesAmmoCargo _vault;
+private _items = itemCargo _vault;
 
 //containers, mags, and weapons show in _items as well as their own variables, this is used to track whats in the other variables and remove them from the _items
-_classnamesToRemove = [];
+private _classnamesToRemove = [];
 
 {
-	_classname = _x select 0;
-	_containerObject = _x select 1;
+	private _classname = _x select 0;
+	private _containerObject = _x select 1;
 
-	_containerWeapons = weaponsItemsCargo _containerObject;
-	_containerMags = magazinesAmmoCargo _containerObject;
-	_containerItems = itemCargo _containerObject;
+	private _containerWeapons = weaponsItemsCargo _containerObject;
+	private _containerMags = magazinesAmmoCargo _containerObject;
+	private _containerItems = itemCargo _containerObject;
 
 	//same as the scope up, to remove duplicates
-	_classnamesToRemoveContainer = [];
+	private _classnamesToRemoveContainer = [];
 	{
 		_classnamesToRemoveContainer pushBack (_x select 0);
 	} forEach _containerWeapons;
@@ -57,7 +57,7 @@ _classnamesToRemove = [];
 
 	//remove duplicate items
 	{
-		_index = _containerItems find _x;
+		private _index = _containerItems find _x;
 		if (_index != -1) then
 		{
 			_containerItems deleteAt _index;
@@ -79,7 +79,7 @@ _classnamesToRemove = [];
 
 //remove duplicates
 {
-	_index = _items find _x;
+	private _index = _items find _x;
 	if (_index != -1) then
 	{
 		_Items deleteAt _index;

@@ -19,10 +19,10 @@ params [["_display", displayNull, [displayNull]]];
 if (isNull _display) exitWith {};
 
 //get current folder
-_filePath = _display getVariable ["macp_filePath", []];
-_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-_workingHashmap = _allCampaignData;
-_workingDirName = "root";
+private _filePath = _display getVariable ["macp_filePath", []];
+private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+private _workingHashmap = _allCampaignData;
+private _workingDirName = "root";
 
 {
 	_workingHashmap = _workingHashmap get _x;
@@ -39,9 +39,9 @@ switch (_workingDirName) do
 	case "root":
 	{
 		//open the display to change a single value and fill in the needed text
-		_popUpDisplay = _display createDisplay "macp_campaignManagerSingleValuePopup";
-		_title = _popUpDisplay displayCtrl 5340;
-		_text = _popUpDisplay displayCtrl 5341;
+		private _popUpDisplay = _display createDisplay "macp_campaignManagerSingleValuePopup";
+		private _title = _popUpDisplay displayCtrl 5340;
+		private _text = _popUpDisplay displayCtrl 5341;
 
 		_title ctrlSetText "MACP New Campaign";
 		_text ctrlSetText "New campaign key?";
@@ -55,16 +55,16 @@ switch (_workingDirName) do
 			if (_exitCode isNotEqualTo 1) exitWith {};
 
 			//get inputted key
-			_text = _display displayCtrl 5342;
+			private _text = _display displayCtrl 5342;
 			_text = ctrlText _text;
 
 			//if key is empty dont save this
 			if (_text isEqualTo "") exitWith {};
 
 			//create the blank campaign
-			_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+			private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 			profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
-			_currentSaveFileVersion = [1,4,0];
+			private _currentSaveFileVersion = [1,4,0];
 			_allCampaignData set [_text, createHashMapFromArray [
 				["key", _text],
 				["players", createHashMap],
@@ -79,7 +79,7 @@ switch (_workingDirName) do
 			saveProfileNamespace;
 
 			//update the folder view
-			_displayParent = displayParent _display;
+			private _displayParent = displayParent _display;
 			[_displayParent] call macp_core_fnc_updateFileBrowser;
 		}]
 	};
@@ -87,7 +87,7 @@ switch (_workingDirName) do
 	case "customValues":
 	{
 		//open the popup to create a new custom value or folder in the current directory
-		_campaignHashmap = _allCampaignData get (_filePath select 0);
+		private _campaignHashmap = _allCampaignData get (_filePath select 0);
 		[_display, _workingHashmap, _workingDirName, _campaignHashmap] call macp_core_fnc_newCustomValue;
 	};
 	case "players":

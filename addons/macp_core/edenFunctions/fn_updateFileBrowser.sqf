@@ -19,7 +19,7 @@ params [["_display", displayNull, [displayNull]]];
 if (isNull _display) exitWith {};
 
 //used to translate key values to readable names, probably should be replaced by a string table...
-_displayNames = createHashMapFromArray [
+private _displayNames = createHashMapFromArray [
 	["key", "Campaign Key"],
 	["players", "Players"],
 	["defaultKit", "Default Kit"],
@@ -50,19 +50,19 @@ _displayNames = createHashMapFromArray [
 	["sharedVault", "Shared Vault"]
 ];
 
-_listBox = _display displayCtrl 1500;
-_filePathText = _display displayCtrl 1002;
+private _listBox = _display displayCtrl 1500;
+private _filePathText = _display displayCtrl 1002;
 
 //get the file path
-_filePath = _display getVariable ["macp_filePath", []];
+private _filePath = _display getVariable ["macp_filePath", []];
 
 //get all the campaign data to traverse through
-_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-_workingHashmap = _allCampaignData;
+private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+private _workingHashmap = _allCampaignData;
 
 //used for filling out file browser text
-_outputText = "    Home >> ";
-_playerUIDNext = false;
+private _outputText = "    Home >> ";
+private _playerUIDNext = false;
 
 //for each step in the file path
 {
@@ -73,11 +73,11 @@ _playerUIDNext = false;
 	};
 
 	//update the new folder we are working in
-	_data = _workingHashmap get _x;
+	private _data = _workingHashmap get _x;
 	_workingHashmap = _data;
 
 	//get display name of folder
-	_displayName = _displayNames getOrDefault [_x, _x];
+	private _displayName = _displayNames getOrDefault [_x, _x];
 
 	//if were expected the player UID make it look pretty to users organicaly
 	if (_playerUIDNext) then
@@ -109,14 +109,14 @@ if (count _filePath >= 3) then
 {
 	if ((_filePath select -2) in ["defaultCustomValues", "customValues"]) then
 	{
-		_added = _listBox lbAdd "Name (Key)";
+		private _added = _listBox lbAdd "Name (Key)";
 		_listBox lbSetData [_added, "customValueKey"];
 	};
 };
 
 //add everything in the new folder with display names to look pretty and "..." for folders
 {
-	_displayName = _displayNames getOrDefault [_x, _x];
+	private _displayName = _displayNames getOrDefault [_x, _x];
 
 	if (_playerUIDNext) then
 	{
@@ -128,7 +128,7 @@ if (count _filePath >= 3) then
 		_displayName = _displayName + "...";
 	};
 
-	_added = _listBox lbAdd _displayName;
+	private _added = _listBox lbAdd _displayName;
 	_listBox lbSetData [_added, _x];
 } forEach _workingHashmap;
 
@@ -136,7 +136,7 @@ if (count _filePath >= 3) then
 _listBox lbSetCurSel -1;
 
 //if we are at the root or a custom values folder then make sure the new button is allowed
-_allowNew = false;
+private _allowNew = false;
 if (_filePath isEqualTo []) then
 {
 	_allowNew = true;
@@ -148,10 +148,10 @@ if (_filePath isEqualTo []) then
 };
 
 //disable all buttons until something is selected
-_buttonDelete = _display displayCtrl 2402;
-_buttonNew = _display displayCtrl 2403;
-_buttonEdit = _display displayCtrl 2404;
-_buttonExport = _display displayCtrl 2406;
+private _buttonDelete = _display displayCtrl 2402;
+private _buttonNew = _display displayCtrl 2403;
+private _buttonEdit = _display displayCtrl 2404;
+private _buttonExport = _display displayCtrl 2406;
 
 _buttonDelete ctrlEnable false;
 _buttonNew ctrlEnable _allowNew;

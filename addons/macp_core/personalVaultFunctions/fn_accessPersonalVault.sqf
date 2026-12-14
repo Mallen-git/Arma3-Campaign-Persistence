@@ -23,7 +23,7 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_accessPe
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested personal vault access with no supplied UID")};
 
 //get the vault of the requested player
-_vault = macp_personalVaultLists getOrDefault [_requestedUID, objNull];
+private _vault = macp_personalVaultLists getOrDefault [_requestedUID, objNull];
 
 //if no vault then attempt to init it
 if (isNull _vault) then
@@ -33,8 +33,8 @@ if (isNull _vault) then
 };
 
 //get the unit trying to open the vault
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
-_requestedUIDUnitForError = _requestedUIDUnit;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnitForError = _requestedUIDUnit;
 
 //override if needed (ie admin checking vault)
 if (not isNull _overideUnit) then
@@ -65,7 +65,7 @@ _vault setVehiclePosition [getPos _requestedUIDUnit, [], 0, "CAN_COLLIDE"];
 _vault attachTo [_requestedUIDUnit];
 
 //tell player the vault is ready to open
-[[_vault], macp_core_fnc_clientToldToOpenPersonalVault] remoteExec ["call", _requestedUIDUnit];
+[_vault] remoteExec ["macp_core_fnc_clientToldToOpenPersonalVault", _requestedUIDUnit];
 
 //do checks to stop a personal vault being lost to time if player dies with vault open or crashes
 [{

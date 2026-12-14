@@ -23,35 +23,35 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_initCust
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested custom values init with no supplied UID")};
 
 //get the unit we are setting custom values for
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //need a unit to set custom values for
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested custom values init with UID that does not point to a unit")};
 
 //get players profile
-_rootCustomValues = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues";
+private _rootCustomValues = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues";
 
 //track seperatly so folders can be created before values
-_valuesToCreate = [];
-_foldersToCreate = [];
+private _valuesToCreate = [];
+private _foldersToCreate = [];
 
 {
 	//check if hashmap has a displayformat, if it doesn't its a folder
-	_displayFormatChecker = _y getOrDefault ["displayFormat", "NONEFOUND"];
+	private _displayFormatChecker = _y getOrDefault ["displayFormat", "NONEFOUND"];
 
 	//to make sure things are unique to mod
-	_actionName = ("macp_customValue_" + _x);
+	private _actionName = ("macp_customValue_" + _x);
 
 	if (_displayFormatChecker isEqualTo "NONEFOUND") then
 	{
 		//this is a folder
-		_transferable = _y get "folderTransferable";
+		private _transferable = _y get "folderTransferable";
 		_foldersToCreate pushBack [_x, "FOLDER", [_actionName, _transferable]];
 	} else {
 		//value found
-		_visible = _y get "valueVisible";
-		_transferable = _y get "valueTransferable";
-		_parentFolder = _y get "valueParentFolder";
+		private _visible = _y get "valueVisible";
+		private _transferable = _y get "valueTransferable";
+		private _parentFolder = _y get "valueParentFolder";
 
 		_valuesToCreate pushBack [_x, "VALUE", [_actionName, _visible, _transferable, _displayFormatChecker, _parentFolder]];
 	};
@@ -61,5 +61,5 @@ _foldersToCreate = [];
 _foldersToCreate append _valuesToCreate;
 
 //send to client to create
-[[_foldersToCreate], macp_core_fnc_receiveCustomValues] remoteExec ["call", _requestedUIDUnit];
+[_foldersToCreate] remoteExec ["macp_core_fnc_receiveCustomValues", _requestedUIDUnit];
 

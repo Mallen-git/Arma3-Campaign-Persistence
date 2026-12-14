@@ -27,28 +27,28 @@ params [
 if (isNull _display) exitWith {};
 
 //open the popup to create a new custom value or folder
-_popUpDisplay = _display createDisplay "macp_campaignManagerNewCustomValue";
-_typeCombo = _popUpDisplay displayCtrl 5341;
-_parentFolderCombo = _popUpDisplay displayCtrl 5348;
-_visibleCheckbox = _popUpDisplay displayCtrl 5350;
-_transferableCheckbox = _popUpDisplay displayCtrl 5352;
-_propagateLabel = _popUpDisplay displayCtrl 5353;
-_propagateCheckbox = _popUpDisplay displayCtrl 5354;
+private _popUpDisplay = _display createDisplay "macp_campaignManagerNewCustomValue";
+private _typeCombo = _popUpDisplay displayCtrl 5341;
+private _parentFolderCombo = _popUpDisplay displayCtrl 5348;
+private _visibleCheckbox = _popUpDisplay displayCtrl 5350;
+private _transferableCheckbox = _popUpDisplay displayCtrl 5352;
+private _propagateLabel = _popUpDisplay displayCtrl 5353;
+private _propagateCheckbox = _popUpDisplay displayCtrl 5354;
 
 //populate type dropdown
-_valueIdx = _typeCombo lbAdd "Value";
+private _valueIdx = _typeCombo lbAdd "Value";
 _typeCombo lbSetData [_valueIdx, "VALUE"];
-_folderIdx = _typeCombo lbAdd "Folder";
+private _folderIdx = _typeCombo lbAdd "Folder";
 _typeCombo lbSetData [_folderIdx, "FOLDER"];
 _typeCombo lbSetCurSel 0;
 
 //populate parent folder dropdown from existing folders
-_noneIdx = _parentFolderCombo lbAdd "None (Root)";
+private _noneIdx = _parentFolderCombo lbAdd "None (Root)";
 _parentFolderCombo lbSetData [_noneIdx, ""];
 {
 	if (not ("displayFormat" in _y)) then
 	{
-		_idx = _parentFolderCombo lbAdd _x;
+		private _idx = _parentFolderCombo lbAdd _x;
 		_parentFolderCombo lbSetData [_idx, _x];
 	};
 } forEach _workingHashmap;
@@ -69,8 +69,8 @@ if (_workingDirName isNotEqualTo "defaultCustomValues") then
 //hide value-only fields when Folder is selected
 _typeCombo ctrlAddEventHandler ["LBSelChanged", {
 	params ["_control", "_lbCurSel"];
-	_popUp = ctrlParent _control;
-	_isValue = (_control lbData _lbCurSel) isEqualTo "VALUE";
+	private _popUp = ctrlParent _control;
+	private _isValue = (_control lbData _lbCurSel) isEqualTo "VALUE";
 	{
 		(_popUp displayCtrl _x) ctrlShow _isValue;
 	} forEach [5343, 5344, 5345, 5346, 5347, 5348, 5349, 5350];
@@ -82,23 +82,23 @@ macp_globalNewCustomValueData = [];
 _popUpDisplay displayAddEventHandler ["Unload",
 {
 	params ["_display", "_exitCode"];
-	_typeCombo = _display displayCtrl 5341;
-	_nameEdit = _display displayCtrl 5342;
-	_displayFormatEdit = _display displayCtrl 5344;
-	_defaultValueEdit = _display displayCtrl 5346;
-	_parentFolderCombo = _display displayCtrl 5348;
-	_visibleCheckbox = _display displayCtrl 5350;
-	_transferableCheckbox = _display displayCtrl 5352;
-	_propagateCheckbox = _display displayCtrl 5354;
+	private _typeCombo = _display displayCtrl 5341;
+	private _nameEdit = _display displayCtrl 5342;
+	private _displayFormatEdit = _display displayCtrl 5344;
+	private _defaultValueEdit = _display displayCtrl 5346;
+	private _parentFolderCombo = _display displayCtrl 5348;
+	private _visibleCheckbox = _display displayCtrl 5350;
+	private _transferableCheckbox = _display displayCtrl 5352;
+	private _propagateCheckbox = _display displayCtrl 5354;
 
-	_type = _typeCombo lbData (lbCurSel _typeCombo);
-	_name = ctrlText _nameEdit;
-	_displayFormat = ctrlText _displayFormatEdit;
-	_defaultValueStr = ctrlText _defaultValueEdit;
-	_parentFolder = _parentFolderCombo lbData (lbCurSel _parentFolderCombo);
-	_visible = cbChecked _visibleCheckbox;
-	_transferable = cbChecked _transferableCheckbox;
-	_propagate = cbChecked _propagateCheckbox;
+	private _type = _typeCombo lbData (lbCurSel _typeCombo);
+	private _name = ctrlText _nameEdit;
+	private _displayFormat = ctrlText _displayFormatEdit;
+	private _defaultValueStr = ctrlText _defaultValueEdit;
+	private _parentFolder = _parentFolderCombo lbData (lbCurSel _parentFolderCombo);
+	private _visible = cbChecked _visibleCheckbox;
+	private _transferable = cbChecked _transferableCheckbox;
+	private _propagate = cbChecked _propagateCheckbox;
 
 	macp_globalExitCode = _exitCode;
 	macp_globalNewCustomValueData = [_type, _name, _displayFormat, _defaultValueStr, _parentFolder, _visible, _transferable, _propagate];
@@ -110,8 +110,8 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	//wait until popup closes and grab user input
 	waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-	_exitCode = macp_globalExitCode;
-	_formData = macp_globalNewCustomValueData;
+	private _exitCode = macp_globalExitCode;
+	private _formData = macp_globalNewCustomValueData;
 
 	//cleanup global variables
 	macp_globalExitCode = nil;
@@ -125,9 +125,9 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	//if name is empty dont save this
 	if (_name isEqualTo "") exitWith {};
 
-	_newEntry = "";
+	private _newEntry = "";
 
-	_valid = true;
+	private _valid = true;
 	if (_type isEqualTo "FOLDER") then
 	{
 		//folders only store whether they are transferable
@@ -145,7 +145,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 			_displayFormat = "%1";
 		};
 
-		_usableValue = parseNumber _defaultValueStr;
+		private _usableValue = parseNumber _defaultValueStr;
 
 		//build value entry hashmap
 		_newEntry = createHashMapFromArray [
@@ -165,7 +165,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	//propagate to all player profiles if requested
 	if ((_workingDirName isEqualTo "defaultCustomValues") and _propagate) then
 	{
-		_players = _campaignHashmap get "players";
+		private _players = _campaignHashmap get "players";
 		{
 			(_y get "customValues") set [_name, +_newEntry];
 		} forEach _players;

@@ -18,27 +18,27 @@ params [["_display", displayNull, [displayNull]]];
 //no display? how did we get here...
 if (isNull _display) exitWith {};
 
-_listBox = _display displayCtrl 1500;
+private _listBox = _display displayCtrl 1500;
 
 //get what was selected
-_selIndx = lbCurSel _listBox;
+private _selIndx = lbCurSel _listBox;
 
 //if nothing selected exit
 if (_selIndx isEqualTo -1) exitWith {};
 
-_selData = _listBox lbData _selIndx;
+private _selData = _listBox lbData _selIndx;
 
 //get current folder
-_filePath = _display getVariable ["macp_filePath", []];
-_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-_workingHashmap = _allCampaignData;
+private _filePath = _display getVariable ["macp_filePath", []];
+private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+private _workingHashmap = _allCampaignData;
 
 {
 	_workingHashmap = _workingHashmap get _x;
 } forEach _filePath;
 
 //these items can be opened in the ace arsenal for editing
-_arsenalItems = ["currentInventory", "defaultKit", "previousInventory"];
+private _arsenalItems = ["currentInventory", "defaultKit", "previousInventory"];
 
 //if the selected data is an aresnal item
 if (_selData in _arsenalItems) then
@@ -52,7 +52,7 @@ if (_selData in _arsenalItems) then
 	};
 
 	//get the current kit assigned to the key
-	_value = _workingHashmap get _selData;
+	private _value = _workingHashmap get _selData;
 
 	[_display, _value] spawn
 	{
@@ -76,7 +76,7 @@ if (_selData in _arsenalItems) then
 	};
 
 	//detect when the aresenal is closed
-	_ehID = ["ace_arsenal_displayClosed", {macp_arsenalClosed = true;}] call CBA_fnc_addEventHandler;
+	private _ehID = ["ace_arsenal_displayClosed", {macp_arsenalClosed = true;}] call CBA_fnc_addEventHandler;
 
 	[_ehID, _workingHashmap, _selData, _filePath] spawn
 	{
@@ -85,7 +85,7 @@ if (_selData in _arsenalItems) then
 		waitUntil {macp_arsenalClosed};
 
 		//get the loadout saved to the dummy and save it to the key
-		_unitLoadout = getUnitLoadout macp_dummy;
+		private _unitLoadout = getUnitLoadout macp_dummy;
 		_workingHashMap set [_selData, _unitLoadout];
 
 		saveProfileNamespace;
@@ -107,7 +107,7 @@ if (_selData in _arsenalItems) then
 //selected data is NOT an aresenal item
 } else {
 	//get the current value, or the entry key name if editing the synthetic customValueKey item
-	_value = _workingHashmap get _selData;
+	private _value = _workingHashmap get _selData;
 	if (_selData isEqualTo "customValueKey") then
 	{
 		_value = _filePath select -1;
@@ -125,10 +125,10 @@ if (_selData in _arsenalItems) then
 	if (_selData isEqualTo "key") then
 	{
 		//open the display to change a single value and fill in the needed text and default values
-		_popUpDisplay = _display createDisplay "macp_campaignManagerSingleValuePopup";
-		_title = _popUpDisplay displayCtrl 5340;
-		_text = _popUpDisplay displayCtrl 5341;
-		_txtValue = _popUpDisplay displayCtrl 5342;
+		private _popUpDisplay = _display createDisplay "macp_campaignManagerSingleValuePopup";
+		private _title = _popUpDisplay displayCtrl 5340;
+		private _text = _popUpDisplay displayCtrl 5341;
+		private _txtValue = _popUpDisplay displayCtrl 5342;
 
 		_title ctrlSetText "MACP Edit Campaign Key";
 		_text ctrlSetText "New campaign key?";
@@ -140,8 +140,8 @@ if (_selData in _arsenalItems) then
 		_popUpDisplay displayAddEventHandler ["Unload",
 		{
 			params ["_display", "_exitCode"];
-			_txtValue = _display displayCtrl 5342;
-			_value = ctrlText _txtValue;
+			private _txtValue = _display displayCtrl 5342;
+			private _value = ctrlText _txtValue;
 			macp_globalExitCode = _exitCode;
 			macp_globalValue = _value;
 		}];
@@ -151,8 +151,8 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-			_exitCode = macp_globalExitCode;
-			_newValue = macp_globalValue;
+			private _exitCode = macp_globalExitCode;
+			private _newValue = macp_globalValue;
 			macp_globalExitCode = nil;
 			macp_globalValue = nil;
 
@@ -166,9 +166,9 @@ if (_selData in _arsenalItems) then
 			if (_newValue isEqualTo "") exitWith {};
 
 			//get all campaign data
-			_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+			private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 
-			_existingItem = _allCampaignData getOrDefault [_newValue, false];
+			private _existingItem = _allCampaignData getOrDefault [_newValue, false];
 
 			//check for existing campaign
 			if (_existingItem isNotEqualTo false) exitWith {};
@@ -189,17 +189,17 @@ if (_selData in _arsenalItems) then
 	if (_selData in ["playerEODStatus", "defaultEODStatus"]) then
 	{
 		//open the display to change a single value and fill in the needed text and default values
-		_popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
-		_title = _popUpDisplay displayCtrl 5340;
-		_text = _popUpDisplay displayCtrl 5341;
-		_lb = _popUpDisplay displayCtrl 5342;
+		private _popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
+		private _title = _popUpDisplay displayCtrl 5340;
+		private _text = _popUpDisplay displayCtrl 5341;
+		private _lb = _popUpDisplay displayCtrl 5342;
 
 		_title ctrlSetText "MACP Edit EOD Status";
 		_text ctrlSetText "New value?";
 
-		_rowTrue = _lb lbAdd "True";
+		private _rowTrue = _lb lbAdd "True";
 		_lb lbSetValue [_rowTrue, 1];
-		_rowFalse = _lb lbAdd "False";
+		private _rowFalse = _lb lbAdd "False";
 		_lb lbSetValue [_rowFalse, 0];
 
 		if (_value) then
@@ -216,8 +216,8 @@ if (_selData in _arsenalItems) then
 		_popUpDisplay displayAddEventHandler ["Unload",
 		{
 			params ["_display", "_exitCode"];
-			_lb = _display displayCtrl 5342;
-			_value = _lb lbValue (lbCurSel _lb);
+			private _lb = _display displayCtrl 5342;
+			private _value = _lb lbValue (lbCurSel _lb);
 			macp_globalExitCode = _exitCode;
 			macp_globalValue = _value;
 		}];
@@ -227,8 +227,8 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-			_exitCode = macp_globalExitCode;
-			_value = macp_globalValue;
+			private _exitCode = macp_globalExitCode;
+			private _value = macp_globalValue;
 			macp_globalExitCode = nil;
 			macp_globalValue = nil;
 
@@ -236,7 +236,7 @@ if (_selData in _arsenalItems) then
 			if (_exitCode isNotEqualTo 1) exitWith {};
 
 			//parse new value
-			_usableValue = false;
+			private _usableValue = false;
 			if (_value isEqualTo 1) then
 			{
 				_usableValue = true;
@@ -255,19 +255,19 @@ if (_selData in _arsenalItems) then
 	if (_selData in ["defaultEngineerLevel", "defaultMedicalLevel", "playerEngineerLevel", "playerMedicalLevel"]) then
 	{
 		//open the display to change a single value and fill in the needed text and default values
-		_popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
-		_title = _popUpDisplay displayCtrl 5340;
-		_text = _popUpDisplay displayCtrl 5341;
-		_lb = _popUpDisplay displayCtrl 5342;
+		private _popUpDisplay = _display createDisplay "macp_campaignManagerDropdownPopup";
+		private _title = _popUpDisplay displayCtrl 5340;
+		private _text = _popUpDisplay displayCtrl 5341;
+		private _lb = _popUpDisplay displayCtrl 5342;
 
 		_title ctrlSetText "MACP Edit Engineer or Medical Value";
 		_text ctrlSetText "New value?";
 
-		_row0 = _lb lbAdd "0";
+		private _row0 = _lb lbAdd "0";
 		_lb lbSetValue [_row0, 0];
-		_row1 = _lb lbAdd "1";
+		private _row1 = _lb lbAdd "1";
 		_lb lbSetValue [_row1, 1];
-		_row2 = _lb lbAdd "2";
+		private _row2 = _lb lbAdd "2";
 		_lb lbSetValue [_row2, 2];
 
 		switch (_value) do
@@ -293,8 +293,8 @@ if (_selData in _arsenalItems) then
 		_popUpDisplay displayAddEventHandler ["Unload",
 		{
 			params ["_display", "_exitCode"];
-			_lb = _display displayCtrl 5342;
-			_value = _lb lbValue (lbCurSel _lb);
+			private _lb = _display displayCtrl 5342;
+			private _value = _lb lbValue (lbCurSel _lb);
 			macp_globalExitCode = _exitCode;
 			macp_globalValue = _value;
 		}];
@@ -304,8 +304,8 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-			_exitCode = macp_globalExitCode;
-			_usableValue = macp_globalValue;
+			private _exitCode = macp_globalExitCode;
+			private _usableValue = macp_globalValue;
 			macp_globalExitCode = nil;
 			macp_globalValue = nil;
 
@@ -327,28 +327,28 @@ if (_selData in _arsenalItems) then
 	{
 		if ((_filePath select -2) in ["defaultCustomValues", "customValues"]) then
 		{
-			_isDefaultCustomValue = (_filePath select -2) isEqualTo "defaultCustomValues";
-			_campaignHashmap = _allCampaignData get (_filePath select 0);
+			private _isDefaultCustomValue = (_filePath select -2) isEqualTo "defaultCustomValues";
+			private _campaignHashmap = _allCampaignData get (_filePath select 0);
 
 			//get the parent customValues/defaultCustomValues hashmap for key renames and folder listings
-			_parentCustomValues = _allCampaignData;
+			private _parentCustomValues = _allCampaignData;
 			{
 				_parentCustomValues = _parentCustomValues get _x;
 			} forEach (_filePath select [0, (count _filePath) - 1]);
 
 			//determine whether this field uses a dropdown popup or text input popup
-			_isDropdown = _selData in ["valueVisible", "valueTransferable", "folderTransferable", "valueParentFolder"];
-			_dialogClass = "macp_campaignManagerSingleValuePopup";
+			private _isDropdown = _selData in ["valueVisible", "valueTransferable", "folderTransferable", "valueParentFolder"];
+			private _dialogClass = "macp_campaignManagerSingleValuePopup";
 			if (_isDropdown) then
 			{
 				_dialogClass = "macp_campaignManagerDropdownPopup";
 			};
 
 			//open the popup and grab its controls
-			_popUpDisplay = _display createDisplay _dialogClass;
-			_title = _popUpDisplay displayCtrl 5340;
-			_text = _popUpDisplay displayCtrl 5341;
-			_inputCtrl = _popUpDisplay displayCtrl 5342;
+			private _popUpDisplay = _display createDisplay _dialogClass;
+			private _title = _popUpDisplay displayCtrl 5340;
+			private _text = _popUpDisplay displayCtrl 5341;
+			private _inputCtrl = _popUpDisplay displayCtrl 5342;
 
 			//populate popup title, prompt, and current value based on the field being edited
 			switch (_selData) do
@@ -375,7 +375,7 @@ if (_selData in _arsenalItems) then
 				case "valueTransferable";
 				case "folderTransferable":
 				{
-					_boolTitles = createHashMapFromArray [
+					private _boolTitles = createHashMapFromArray [
 						["valueVisible", "MACP Edit Value Visible"],
 						["valueTransferable", "MACP Edit Value Transferable"],
 						["folderTransferable", "MACP Edit Folder Transferable"]
@@ -384,12 +384,12 @@ if (_selData in _arsenalItems) then
 					_text ctrlSetText "Select new value:";
 
 					//populate true/false options and select current state
-					_trueIdx = _inputCtrl lbAdd "True";
+					private _trueIdx = _inputCtrl lbAdd "True";
 					_inputCtrl lbSetData [_trueIdx, "true"];
-					_falseIdx = _inputCtrl lbAdd "False";
+					private _falseIdx = _inputCtrl lbAdd "False";
 					_inputCtrl lbSetData [_falseIdx, "false"];
 
-					_selIndex = 1;
+					private _selIndex = 1;
 					if (_value) then
 					{
 						_selIndex = 0;
@@ -402,14 +402,14 @@ if (_selData in _arsenalItems) then
 					_text ctrlSetText "Select parent folder:";
 
 					//populate root option plus all folders in this customValues hashmap
-					_noneIdx = _inputCtrl lbAdd "None (Root)";
+					private _noneIdx = _inputCtrl lbAdd "None (Root)";
 					_inputCtrl lbSetData [_noneIdx, ""];
-					_selectedIndex = 0;
+					private _selectedIndex = 0;
 
 					{
 						if (not ("displayFormat" in _y)) then
 						{
-							_idx = _inputCtrl lbAdd _x;
+							private _idx = _inputCtrl lbAdd _x;
 							_inputCtrl lbSetData [_idx, _x];
 							if (_x isEqualTo _value) then
 							{
@@ -429,7 +429,7 @@ if (_selData in _arsenalItems) then
 				_popUpDisplay displayAddEventHandler ["Unload",
 				{
 					params ["_display", "_exitCode"];
-					_combo = _display displayCtrl 5342;
+					private _combo = _display displayCtrl 5342;
 					macp_globalExitCode = _exitCode;
 					macp_globalValue = _combo lbData (lbCurSel _combo);
 				}];
@@ -437,7 +437,7 @@ if (_selData in _arsenalItems) then
 				_popUpDisplay displayAddEventHandler ["Unload",
 				{
 					params ["_display", "_exitCode"];
-					_txtValue = _display displayCtrl 5342;
+					private _txtValue = _display displayCtrl 5342;
 					macp_globalExitCode = _exitCode;
 					macp_globalValue = ctrlText _txtValue;
 				}];
@@ -449,8 +449,8 @@ if (_selData in _arsenalItems) then
 				//wait until popup closes
 				waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-				_exitCode = macp_globalExitCode;
-				_newValue = macp_globalValue;
+				private _exitCode = macp_globalExitCode;
+				private _newValue = macp_globalValue;
 
 				//cleanup global variables
 				macp_globalExitCode = nil;
@@ -459,9 +459,9 @@ if (_selData in _arsenalItems) then
 				//if we didnt confirm then leave
 				if (_exitCode isNotEqualTo 1) exitWith {};
 
-				_propagateMode = "EDIT";
-				_entryKey = _filePath select -1;
-				_changed = false;
+				private _propagateMode = "EDIT";
+				private _entryKey = _filePath select -1;
+				private _changed = false;
 
 				//validate and apply the new value based on which field was edited
 				switch (_selData) do
@@ -537,7 +537,7 @@ if (_selData in _arsenalItems) then
 				//offer to propagate change to all player profiles if editing defaultCustomValues
 				if (_isDefaultCustomValue) then
 				{
-					[_display, _campaignHashmap, _propagateMode, _entryKey, _workingHashmap, _oldValue] call macp_core_fnc_propagateCustomValue;
+					[_display, _campaignHashmap, _propagateMode, _entryKey, _workingHashmap, _oldValue, _selData] call macp_core_fnc_propagateCustomValue;
 				};
 			};
 		};

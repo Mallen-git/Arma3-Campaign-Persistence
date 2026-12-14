@@ -125,7 +125,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
 			w = 5 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; _filePath = _display getVariable ['macp_filePath', []]; if (_filePath isEqualTo []) exitWith {}; _filePath deleteAt [-1]; _display setVariable ['macp_filePath', _filePath]; [_display] call macp_core_fnc_updateFileBrowser;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; private _filePath = _display getVariable ['macp_filePath', []]; if (_filePath isEqualTo []) exitWith {}; _filePath deleteAt [-1]; _display setVariable ['macp_filePath', _filePath]; [_display] call macp_core_fnc_updateFileBrowser;";
 		};
 		class FolderList: ctrlListbox
 		{
@@ -134,8 +134,8 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + 2 * CTRL_DEFAULT_H;
 			w = 0.3 * WINDOW_W_WIDE * GRID_W;
 			h = WINDOW_HAbs - 7 * CTRL_DEFAULT_H;
-			onLBSelChanged = "params ['_control', '_lbCurSel']; _data = ''; if (_lbCurSel isNotEqualTo -1) then {_data = _control lbText _lbCurSel;}; _display = ctrlParent _control; [_display, _data] call macp_core_fnc_updateFilePath;";
-			onLBDblClick = "params ['_control', '_selectedIndex']; _data = ''; if (_selectedIndex isNotEqualTo -1) then {_data = _control lbData _selectedIndex;}; _display = ctrlParent _control; _filePath = _display getVariable ['macp_filePath', []]; _filePath pushBack _data; _display setVariable ['macp_filePath', _filePath]; [_display] call macp_core_fnc_updateFileBrowser;";
+			onLBSelChanged = "params ['_control', '_lbCurSel']; private _data = ''; if (_lbCurSel isNotEqualTo -1) then {_data = _control lbText _lbCurSel;}; private _display = ctrlParent _control; [_display, _data] call macp_core_fnc_updateFilePath;";
+			onLBDblClick = "params ['_control', '_selectedIndex']; private _data = ''; if (_selectedIndex isNotEqualTo -1) then {_data = _control lbData _selectedIndex;}; private _display = ctrlParent _control; private _filePath = _display getVariable ['macp_filePath', []]; _filePath pushBack _data; _display setVariable ['macp_filePath', _filePath]; [_display] call macp_core_fnc_updateFileBrowser;";
 		};
 		class Close: ctrlButtonClose
 		{
@@ -152,7 +152,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonDeletePressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonDeletePressed;";
 		};
 		class NewItem: ctrlButton
 		{
@@ -162,7 +162,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonNewPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonNewPressed;";
 		};
 		class EditValue: ctrlButton
 		{
@@ -172,7 +172,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonEditPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonEditPressed;";
 		};
 		class Import: ctrlButton
 		{
@@ -182,7 +182,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonImportPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonImportPressed;";
 		};
 		class Export: ctrlButton
 		{
@@ -192,7 +192,7 @@ class macp_campaignManagerToolDialog
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonExportPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonExportPressed;";
 		};
 	};
 };
@@ -403,7 +403,7 @@ class macp_campaignManagerImport
 			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonImportActualPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonImportActualPressed;";
 		};
 		class Close: ctrlButtonClose
 		{
@@ -418,7 +418,7 @@ class macp_campaignManagerImport
 class macp_adminMenu
 {
 	idd = -1;
-	onLoad = "[[], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];";
+	onLoad = "[] remoteExec ['macp_core_fnc_askForUpdatedData', 2];";
 	class ControlsBackground
 	{
 		//Background controls
@@ -459,7 +459,7 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = CTRL_DEFAULT_H;
-			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
+			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
 			class Items
 			{
 				class onlinePlayers
@@ -483,7 +483,7 @@ class macp_adminMenu
 			h = CTRL_DEFAULT_H;
 			onSetFocus = "params ['_control']; if ((ctrlText _control) isEqualTo 'Search...') then {_control ctrlSetText '';};";
 			onKillFocus = "params ['_control']; if ((ctrlText _control) isEqualTo '') then {_control ctrlSetText 'Search...';};";
-			onEditChanged = "params ['_control', '_newText']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
+			onEditChanged = "params ['_control', '_newText']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
 		};
 		class playerListBox: ctrlListbox
 		{
@@ -492,8 +492,8 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + 3 * CTRL_DEFAULT_H + 3 * GRID_H;
 			w = 0.5 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = 0.5 * WINDOW_HAbs - 3 * CTRL_DEFAULT_H - 3 * GRID_H;
-			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePrevInvList; [_display] call macp_core_fnc_updateCustomValuesList;";
-			onLoad = "params ['_control', '_newText']; _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
+			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePrevInvList; [_display] call macp_core_fnc_updateCustomValuesList;";
+			onLoad = "params ['_control', '_newText']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
 			class Items
 			{
 				class noSelection
@@ -545,7 +545,7 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + GRID_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonRestoreInvPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonRestoreInvPressed;";
 		};
 		class ButtonOpenVault: ctrlButton
 		{
@@ -554,7 +554,7 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + GRID_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonOpenVaultPressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonOpenVaultPressed;";
 		};
 		class ButtonEditCustomValue: ctrlButton
 		{
@@ -563,7 +563,7 @@ class macp_adminMenu
 			y = WINDOW_TOPAbs + 2 * GRID_H + CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
-			onButtonClick = "params ['_control']; _display = ctrlParent _control; [_display] call macp_core_fnc_buttonEditCustomValuePressed;";
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonEditCustomValuePressed;";
 		};
 		class EditCustomValueInput: ctrlEdit
 		{

@@ -22,7 +22,7 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_closePer
 if (isNull _vault) exitWith {diag_log (text "MACP - ERROR: Requested personal vault closing with no supplied vault")};
 
 //check who owns the vault
-_ownerUID = "NOTSUPPLIED";
+private _ownerUID = "NOTSUPPLIED";
 {
 	if (_y isEqualTo _vault) then
 	{

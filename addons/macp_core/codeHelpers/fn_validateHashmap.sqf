@@ -15,7 +15,7 @@
 */
 params[["_input", "BROKEN", [[]]]];
 
-_validArray = true;
+private _validArray = true;
 
 if (_input isEqualTo "BROKEN") exitWith {false;};
 
@@ -28,7 +28,7 @@ if (_input isEqualTo "BROKEN") exitWith {false;};
 	};
 
 	//check how many items in array
-	_count = count _x;
+	private _count = count _x;
 
 	//if not two then not a valid hashmap entry
 	if (_count isNotEqualTo 2) then

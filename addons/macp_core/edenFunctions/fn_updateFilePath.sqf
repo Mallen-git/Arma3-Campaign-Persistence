@@ -20,7 +20,7 @@ params [["_display", displayNull, [displayNull]], ["_selectedItem", "", [""]]];
 if (isNull _display) exitWith {};
 
 //used to translate key values to readable names, probably should be replaced by a string table...
-_displayNames = createHashMapFromArray [
+private _displayNames = createHashMapFromArray [
 	["key", "Campaign Key"],
 	["players", "Players"],
 	["defaultKit", "Default Kit"],
@@ -52,7 +52,7 @@ _displayNames = createHashMapFromArray [
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
-_availableOptionsPerItem = createHashMapFromArray [
+private _availableOptionsPerItem = createHashMapFromArray [
 	["key", [false, false, true]],
 	["players", [false, false, true]],
 	["defaultKit", [false, false, true]],
@@ -84,7 +84,7 @@ _availableOptionsPerItem = createHashMapFromArray [
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names
-_availableOptionsPerFolder = createHashMapFromArray [
+private _availableOptionsPerFolder = createHashMapFromArray [
 	["root", [true, true, true]],
 	["players", [false, true, true]],
 	["previousInventorys", [false, true, true]],
@@ -92,28 +92,28 @@ _availableOptionsPerFolder = createHashMapFromArray [
 	["customValues", [true, true, true]]
 ];
 
-_listBox = _display displayCtrl 1500;
-_filePathText = _display displayCtrl 1002;
+private _listBox = _display displayCtrl 1500;
+private _filePathText = _display displayCtrl 1002;
 
 //get the file path
-_filePath = _display getVariable ["macp_filePath", []];
+private _filePath = _display getVariable ["macp_filePath", []];
 
 //get all the campaign data to traverse through
-_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-_workingHashmap = _allCampaignData;
+private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+private _workingHashmap = _allCampaignData;
 
 //used for filling out file browser text
-_outputText = "    Home >> ";
-_playerUIDNext = false;
+private _outputText = "    Home >> ";
+private _playerUIDNext = false;
 
 //for each step in the file path
 {
 	//update the new folder we are working in
-	_data = _workingHashmap get _x;
+	private _data = _workingHashmap get _x;
 	_workingHashmap = _data;
 
 	//get display name of folder
-	_displayName = _displayNames getOrDefault [_x, _x];
+	private _displayName = _displayNames getOrDefault [_x, _x];
 
 	//if were expected the player UID make it look pretty to users organicaly
 	if (_playerUIDNext) then
@@ -135,11 +135,11 @@ _filePathText ctrlSetText _outputText;
 
 
 //show data on the right
-_dataViewerText = _display displayCtrl 1003;
+private _dataViewerText = _display displayCtrl 1003;
 
-_data = "";
+private _data = "";
 
-_selectedDataKey = "";
+private _selectedDataKey = "";
 
 //get the data for the selected item
 if ((lbCurSel _listBox) isNotEqualTo -1) then
@@ -172,12 +172,12 @@ _dataViewerText ctrlSetText _data;
 
 
 //set button availability
-_buttonDelete = _display displayCtrl 2402;
-_buttonNew = _display displayCtrl 2403;
-_buttonEdit = _display displayCtrl 2404;
-_buttonExport = _display displayCtrl 2406;
+private _buttonDelete = _display displayCtrl 2402;
+private _buttonNew = _display displayCtrl 2403;
+private _buttonEdit = _display displayCtrl 2404;
+private _buttonExport = _display displayCtrl 2406;
 
-_buttonOptions = _availableOptionsPerItem getOrDefault [_selectedDataKey, [false, false, false]];
+private _buttonOptions = _availableOptionsPerItem getOrDefault [_selectedDataKey, [false, false, false]];
 
 //handle if root is the current folder
 if (_filePath isEqualTo []) then

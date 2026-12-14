@@ -16,20 +16,20 @@
 params[["_saveFile", "NONEPROVIDED", [createHashMap]]];
 
 //check whether savefile is empty, if yes get all save files
-_workingSaves = createHashMapFromArray [["default", _saveFile]];
+private _workingSaves = createHashMapFromArray [["default", _saveFile]];
 if (_saveFile isEqualTo "NONEPROVIDED") then
 {
 	_workingSaves = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 };
 
 {
-	_workingSave = _y;
-	_currentVersion = _workingSave getOrDefault ["ver", "NONEFOUND"];
+	private _workingSave = _y;
+	private _currentVersion = _workingSave getOrDefault ["ver", "NONEFOUND"];
 
 	//no save version found? get outta here
 	if (_currentVersion isEqualTo "NONEFOUND") then {diag_log (text "MACP - ERROR: Save file upgrade requested but save file has no version"); continue;};
 
-	_currentSaveFileVersion = [1,4,0];
+	private _currentSaveFileVersion = [1,4,0];
 
 	//the hashmap is up to date, we can leave
 	if (_currentVersion isEqualTo _currentSaveFileVersion) then {continue;};
@@ -41,7 +41,7 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	if ((count _currentSaveFileVersion) isNotEqualTo (count _currentVersion)) then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version has too many elements"); continue;};
 
 	//make sure everything in the array is a number
-	_notInts = false;
+	private _notInts = false;
 	{
 		if (typeName _x isNotEqualTo "SCALAR") then
 		{
@@ -53,8 +53,8 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	if (_notInts) then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version does not contain only numbers"); continue;};
 
 	//check if the version is actually higher than the current mod version
-	_tooNew = false;
-	_foundBig = false;
+	private _tooNew = false;
+	private _foundBig = false;
 
 	{
 		if ((_x > (_currentSaveFileVersion select _forEachIndex)) and (not _foundBig)) then
@@ -73,7 +73,7 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	//error checking done, lets do this
 
 	if (_currentVersion isEqualTo [1,0,1]) then {_currentVersion = [1,3,0]; [_workingSave] call macp_core_fnc_upgrade101To130;};
-	_changedVersion = _workingSave get "ver";
+	private _changedVersion = _workingSave get "ver";
 	if (_currentVersion isNotEqualTo _changedVersion) then {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.0.1 to 1.3.0"); continue;};
 
 	if (_currentVersion isEqualTo [1,3,0]) then {_currentVersion = [1,4,0]; [_workingSave] call macp_core_fnc_upgrade130To140;};

@@ -19,4 +19,4 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_askForUp
 
 if (not isRemoteExecuted) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_askForUpdatedData was not remote executed, what is the point?")};
 
-[[macp_currentCampaignDataServer], macp_core_fnc_recieveUpdatedData] remoteExec ["call", remoteExecutedOwner];
+[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", remoteExecutedOwner];

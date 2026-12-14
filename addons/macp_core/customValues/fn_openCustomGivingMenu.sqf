@@ -27,16 +27,16 @@ if (isNull _target) exitWith {diag_log (text "MACP - ERROR: Requested open custo
 if (_valueName isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested open custom giving menu with no supplied value name")};
 
 //open menu as dialog to force controls on it
-_display = createDialog ["macp_customGivingMenu", true];
+private _display = createDialog ["macp_customGivingMenu", true];
 if (isNull _display) exitWith {diag_log (text "MACP - ERROR: Failed to create custom giving menu dialog")};
 
-_title = _display displayCtrl 5340;
-_text = _display displayCtrl 5341;
-_txtValue = _display displayCtrl 5342;
+private _title = _display displayCtrl 5340;
+private _text = _display displayCtrl 5341;
+private _txtValue = _display displayCtrl 5342;
 
 //get player's current balance for this custom value
-_playerUID = getPlayerUID player;
-_myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
+private _playerUID = getPlayerUID player;
+private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
 
 //populate dialog fields
 _title ctrlSetText (format ["Give %1", _valueName]);
@@ -49,8 +49,8 @@ macp_globalValue = "";
 _display displayAddEventHandler ["Unload",
 {
 	params ["_display", "_exitCode"];
-	_txtValue = _display displayCtrl 5342;
-	_value = ctrlText _txtValue;
+	private _txtValue = _display displayCtrl 5342;
+	private _value = ctrlText _txtValue;
 	macp_globalExitCode = _exitCode;
 	macp_globalValue = _value;
 }];
@@ -64,7 +64,7 @@ _display displayAddEventHandler ["Unload",
 		macp_globalValue = nil;
 	};
 
-	_inputString = macp_globalValue;
+	private _inputString = macp_globalValue;
 	macp_globalExitCode = nil;
 	macp_globalValue = nil;
 
@@ -72,15 +72,15 @@ _display displayAddEventHandler ["Unload",
 	if ((isNull _target) or (not (alive _target))) exitWith {};
 
 	//make sure input is a valid positive number
-	_valid = _inputString regexMatch "^\s*[0-9]+(\.[0-9]+)?\s*$";
+	private _valid = _inputString regexMatch "^\s*[0-9]+(\.[0-9]+)?\s*$";
 	if (not _valid) exitWith {};
 
-	_amountToGive = parseNumber _inputString;
+	private _amountToGive = parseNumber _inputString;
 	if (_amountToGive <= 0) exitWith {};
 
 	//get player's current balance for this custom value
 	_playerUID = getPlayerUID player;
-	_myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
+	private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
 
 	//make sure player has enough to give
 	if (_amountToGive > _myCurrentValue) exitWith {
@@ -88,16 +88,16 @@ _display displayAddEventHandler ["Unload",
 	};
 
 	//deduct from giver's balance and update locally and on server
-	_myNewValue = _myCurrentValue - _amountToGive;
+	private _myNewValue = _myCurrentValue - _amountToGive;
 	[_playerUID, _valueName, _myNewValue] call macp_core_fnc_receiveModifyCustomValue;
-	[[_playerUID, _valueName, _myNewValue], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", 2];
+	[_playerUID, _valueName, _myNewValue] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
 
 	//send new value for recipient through fn_receiveModifyCustomValue (adding to existing balance)
-	_targetUID = getPlayerUID _target;
+	private _targetUID = getPlayerUID _target;
 	if (not isServer) then
 	{
-		[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", 2];
+		[_targetUID, _valueName, _amountToGive, true] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
 	};
-	[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", _target];
+	[_targetUID, _valueName, _amountToGive, true] remoteExec ["macp_core_fnc_receiveModifyCustomValue", _target];
 
 }, [_target, _valueName, _playerUID]] call CBA_fnc_waitUntilAndExecute;

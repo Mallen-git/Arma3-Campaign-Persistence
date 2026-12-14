@@ -30,10 +30,10 @@ if (_newValue isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: R
 
 if (isServer) then
 {
-	_valueHashmap = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues" get _valueName;
+	private _valueHashmap = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues" get _valueName;
 	if (_addToExisting) then
 	{
-		_currentValue = _valueHashmap get "value";
+		private _currentValue = _valueHashmap get "value";
 		_valueHashmap set ["value", (_currentValue + _newValue)];
 	} else {
 		_valueHashmap set ["value", _newValue];
@@ -42,11 +42,11 @@ if (isServer) then
 
 if (hasInterface) then
 {
-	_valueHashmap = macp_currentCampaignDataClient get "players" get _requestedUID get "customValues" get _valueName;
+	private _valueHashmap = macp_currentCampaignDataClient get "players" get _requestedUID get "customValues" get _valueName;
 	if (_addToExisting) then
 	{
-		_currentValue = _valueHashmap get "value";
-		_format = _valueHashmap get "displayFormat";
+		private _currentValue = _valueHashmap get "value";
+		private _format = _valueHashmap get "displayFormat";
 		_valueHashmap set ["value", (_currentValue + _newValue)];
 		hint (format["Recieved %1 %2", format[_format, _newValue], _valueName])
 	} else {

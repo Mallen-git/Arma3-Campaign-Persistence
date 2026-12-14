@@ -18,8 +18,8 @@
 
 spawn {
 	//get all campaign manager modules
-	_all3denSystems = (all3DENEntities select 3);
-	_campaignManagers = _all3denSystems select {typeOf _x isEqualTo "macp_campaignManager"};
+	private _all3denSystems = (all3DENEntities select 3);
+	private _campaignManagers = _all3denSystems select {typeOf _x isEqualTo "macp_campaignManager"};
 
 	{
 		//make the module selected

@@ -22,8 +22,8 @@ player createDiarySubject ["macp_adminMenu", "MACP - Admin Menu"];
 player createDiaryRecord ["macp_adminMenu", ["Admin Menu Link", "Click <execute expression='[] call macp_core_fnc_openAdminMenu;'>HERE</execute> to access admin menu!"]];
 
 //create zues ace interact link
-_statement = {
+private _statement = {
   [] call macp_core_fnc_openAdminMenu;
 };
-_action = ["macp_openAdminMenu", "MACP - Admin Menu", "", _statement, {true}] call ace_interact_menu_fnc_createAction;
+private _action = ["macp_openAdminMenu", "MACP - Admin Menu", "", _statement, {true}] call ace_interact_menu_fnc_createAction;
 [["ACE_ZeusActions"], _action] call ace_interact_menu_fnc_addActionToZeus;

@@ -16,12 +16,12 @@
 params[["_saveFile", createHashMap, [createHashMap]]];
 
 //make sure the player list is there and is a hashmap
-_playerList = _saveFile getOrDefault ["players", "NONEFOUND"];
+private _playerList = _saveFile getOrDefault ["players", "NONEFOUND"];
 if (_playerList isEqualTo "NONEFOUND") exitWith {};
 if (typeName _playerList isNotEqualTo "HASHMAP") exitWith {};
 
 //make sure all of the items in the player list are also hashmaps
-_anyNotHashmaps = false;
+private _anyNotHashmaps = false;
 {
 	if (typeName _y isNotEqualTo "HASHMAP") then
 	{

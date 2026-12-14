@@ -18,28 +18,28 @@ params [["_display", displayNull, [displayNull]]];
 //no display? how did we get here...
 if (isNull _display) exitWith {};
 
-_listBox = _display displayCtrl 1500;
+private _listBox = _display displayCtrl 1500;
 
 //get what was selected
-_selIndx = lbCurSel _listBox;
+private _selIndx = lbCurSel _listBox;
 
 //if nothing selected exit
 if (_selIndx isEqualTo -1) exitWith {};
 
-_selData = _listBox lbData _selIndx;
+private _selData = _listBox lbData _selIndx;
 
 //get current folder
-_filePath = _display getVariable ["macp_filePath", []];
-_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-_workingHashmap = _allCampaignData;
+private _filePath = _display getVariable ["macp_filePath", []];
+private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+private _workingHashmap = _allCampaignData;
 
 {
 	_workingHashmap = _workingHashmap get _x;
 } forEach _filePath;
 
 //create the pop-up to delete the data
-_popUpDisplay = _display createDisplay "macp_campaignManagerConfirmDelete";
-_text = _popUpDisplay displayCtrl 5341;
+private _popUpDisplay = _display createDisplay "macp_campaignManagerConfirmDelete";
+private _text = _popUpDisplay displayCtrl 5341;
 
 //set the text to reference actual data key
 _text ctrlSetText ("Are you sure you want to delete " + _selData + "?");
@@ -58,18 +58,18 @@ _popUpDisplay displayAddEventHandler ["Unload",
 
 	waitUntil {macp_globalExitCode isNotEqualTo "NOTSET";};
 
-	_exitCode = macp_globalExitCode;
+	private _exitCode = macp_globalExitCode;
 	macp_globalExitCode = nil;
 
 	//if exit code is not ok then leave
 	if (_exitCode isNotEqualTo 1) exitWith {};
 
 	//these options dont delete the item, just the stuff in the item
-	_itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues", "sharedVault"];
+	private _itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues", "sharedVault"];
 
 	//track whether we are deleting an entry inside defaultCustomValues or customValues
-	_deletedCustomValueData = createHashMap;
-	_isCustomValuesFolder = false;
+	private _deletedCustomValueData = createHashMap;
+	private _isCustomValuesFolder = false;
 	if (count _filePath >= 2) then
 	{
 		if ((_filePath select -1) in ["defaultCustomValues", "customValues"]) then
@@ -141,7 +141,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	{
 		if ((_filePath select -1) isEqualTo "defaultCustomValues") then
 		{
-			_campaignHashmap = _allCampaignData get (_filePath select 0);
+			private _campaignHashmap = _allCampaignData get (_filePath select 0);
 			[_display, _campaignHashmap, "DELETE", _selData, _deletedCustomValueData] call macp_core_fnc_propagateCustomValue;
 		};
 	};

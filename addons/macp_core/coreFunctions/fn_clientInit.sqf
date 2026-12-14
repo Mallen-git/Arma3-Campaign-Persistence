@@ -28,30 +28,30 @@ macp_currentCampaignDataClient = _recievedData;
 mcap_initialRespawn = false;
 
 //refresh local data if JIP as it will be old
-if (didJIP) then {[[], macp_core_fnc_askForUpdatedData] remoteExec ["call", 2];};
+if (didJIP) then {[] remoteExec ["macp_core_fnc_askForUpdatedData", 2];};
 
 //create player profile if it doesnt exist
-[[getPlayerUID player], macp_core_fnc_createPlayerProfile] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_createPlayerProfile", 2];
 
 //request server to give me loadout i should have
-[[getPlayerUID player], macp_core_fnc_provideCurrentLoadout] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentLoadout", 2];
 
 //request server to give me engineer and medic levels i should have
-[[getPlayerUID player], macp_core_fnc_provideCurrentEngineerLevel] remoteExec ["call", 2];
-[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalLevel] remoteExec ["call", 2];
-[[getPlayerUID player], macp_core_fnc_provideCurrentEODStatus] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEngineerLevel", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentMedicalLevel", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEODStatus", 2];
 
 //request server to give me medical status from last Op
-[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalStatus] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentMedicalStatus", 2];
 
 //request server to give me ration values from last Op
-[[getPlayerUID player], macp_core_fnc_provideCurrentRationValues] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentRationValues", 2];
 
 //init personal vault
-[[getPlayerUID player], macp_core_fnc_initPersonalVault] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_initPersonalVault", 2];
 
 //init custom values
-[[getPlayerUID player], macp_core_fnc_initCustomValues] remoteExec ["call", 2];
+[getPlayerUID player] remoteExec ["macp_core_fnc_initCustomValues", 2];
 
 //if admin, show admin menu
 if (((call BIS_fnc_admin) > 0) or isServer) then
@@ -60,23 +60,23 @@ if (((call BIS_fnc_admin) > 0) or isServer) then
 };
 
 //add ace interaction to open Personal Vault
-_condition =
+private _condition =
 {
-	_result = false;
+	private _result = false;
 	if (isNil "macp_restrictPersonalVaultAreas") then
 	{
 		_result = true;
 	} else {
 		{
-			_area = _x getVariable ["objectArea",[0,0,0,false,0]];
+			private _area = _x getVariable ["objectArea",[0,0,0,false,0]];
 			//x,y,rot,whether its a rectangle,z
 
-			_areaPos = getPosASL _x;
+			private _areaPos = getPosASL _x;
 			_areaPos = ASLToAGL _areaPos;
 
-			_playerPos = getPosASL _player;
+			private _playerPos = getPosASL _player;
 			_playerPos = ASLToAGL _playerPos;
-			_arguments = [_areaPos];
+			private _arguments = [_areaPos];
 			_arguments append _area;
 			if (_playerPos inArea _arguments) then
 			{
@@ -86,11 +86,11 @@ _condition =
 	};
 	([_player, _target, []] call ace_common_fnc_canInteractWith) and (isNull objectParent _player) and (_result)
 };
-_statement =
+private _statement =
 {
-	[[getPlayerUID player], macp_core_fnc_accessPersonalVault] remoteExec ["call", 2];
+	[getPlayerUID player] remoteExec ["macp_core_fnc_accessPersonalVault", 2];
 };
-_action = ["openPersonalVault", "Open Personal Vault", "\a3\ui_f\data\igui\cfg\simpletasks\types\Container_ca.paa", _statement, _condition] call ace_interact_menu_fnc_createAction;
+private _action = ["openPersonalVault", "Open Personal Vault", "\a3\ui_f\data\igui\cfg\simpletasks\types\Container_ca.paa", _statement, _condition] call ace_interact_menu_fnc_createAction;
 [player, 1, ["ACE_SelfActions"], _action] call ace_interact_menu_fnc_addActionToObject;
 
 //set kit to default on respawn
@@ -99,34 +99,34 @@ player addEventHandler ["Respawn", {
 	if (mcap_initialRespawn) then
 	{
 		mcap_initialRespawn = false;
-		[[getPlayerUID player], macp_core_fnc_provideCurrentLoadout] remoteExec ["call", 2];
-		[[getPlayerUID player], macp_core_fnc_provideCurrentEngineerLevel] remoteExec ["call", 2];
-		[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalLevel] remoteExec ["call", 2];
-		[[getPlayerUID player], macp_core_fnc_provideCurrentEODStatus] remoteExec ["call", 2];
-		[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalStatus] remoteExec ["call", 2];
-		[[getPlayerUID player], macp_core_fnc_provideCurrentRationValues] remoteExec ["call", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentLoadout", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEngineerLevel", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentMedicalLevel", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEODStatus", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentMedicalStatus", 2];
+		[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentRationValues", 2];
 	} else {
 		if (macp_defaultKit) then
 		{
-			[[getPlayerUID player], macp_core_fnc_provideDefaultLoadout] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideDefaultLoadout", 2];
 		};
 		if (macp_setDefaultEngineerLevel) then
 		{
-			[[getPlayerUID player], macp_core_fnc_provideDefaultEngineerLevel] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideDefaultEngineerLevel", 2];
 		} else {
-			[[getPlayerUID player], macp_core_fnc_provideCurrentEngineerLevel] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEngineerLevel", 2];
 		};
 		if (macp_setDefaultMedicalLevel) then
 		{
-			[[getPlayerUID player], macp_core_fnc_provideDefaultMedicalLevel] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideDefaultMedicalLevel", 2];
 		} else {
-			[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalLevel] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentMedicalLevel", 2];
 		};
 		if (macp_setDefaultEOD) then
 		{
-			[[getPlayerUID player], macp_core_fnc_provideDefaultEODStatus] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideDefaultEODStatus", 2];
 		} else {
-			[[getPlayerUID player], macp_core_fnc_provideCurrentEODStatus] remoteExec ["call", 2];
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEODStatus", 2];
 		};
 	};
 }];
@@ -140,7 +140,7 @@ player addEventHandler ["Killed", {
 	{
 		[{
 			params ["_unit"];
-			[[getPlayerUID player, "DEATH", _unit], macp_core_fnc_saveToPreviousInventorys] remoteExec ["call", 2];
+			[getPlayerUID player, "DEATH", _unit] remoteExec ["macp_core_fnc_saveToPreviousInventorys", 2];
 		}, [_unit], 0.1] call CBA_fnc_waitAndExecute;
 	} else {
 		mcap_initialRespawn = true;
@@ -151,5 +151,5 @@ player addEventHandler ["Killed", {
 //setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 [{
 	if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
-	[[], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];
+	[] remoteExec ["macp_core_fnc_askForUpdatedData", 2];
 }, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;

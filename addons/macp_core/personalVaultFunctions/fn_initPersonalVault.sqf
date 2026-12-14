@@ -22,34 +22,34 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_initPers
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested personal vault init with no supplied UID")};
 
 //check if vault has already been created, if yes then exit
-_existingVault = macp_personalVaultLists getOrDefault [_requestedUID, objNull];
+private _existingVault = macp_personalVaultLists getOrDefault [_requestedUID, objNull];
 if (not isNull _existingVault) exitWith {};
 
 //get players profile
-_personalVault = macp_currentCampaignDataServer get "players" get _requestedUID get "personalVault";
+private _personalVault = macp_currentCampaignDataServer get "players" get _requestedUID get "personalVault";
 
 //get item types in the vault
 _personalVault params ["_containers", "_weapons", "_mags", "_items"];
 
 //create the actual vault, hide it, and put it in storage
-_vault = createVehicle ["macp_largeInventoryObject", [10,0,0], [], 0, "CAN_COLLIDE"];
+private _vault = createVehicle ["macp_largeInventoryObject", [10,0,0], [], 0, "CAN_COLLIDE"];
 _vault hideObjectGlobal true;
 _vault allowDamage false;
 
 //fill vault with containers
 {
-	_container = _x select 0;
+	private _container = _x select 0;
 	//adds backpack if backpack, otherwise adds as item
 	_vault addBackpackCargoGlobal [_container, 1];
 	_vault addItemCargoGlobal [_container, 1];
 } forEach _containers;
 
 //get every container just added to vault
-_containerObjects = everyContainer _vault;
+private _containerObjects = everyContainer _vault;
 
 {
-	_classname = _x select 0;
-	_containerObject = _x select 1;
+	private _classname = _x select 0;
+	private _containerObject = _x select 1;
 
 	//clear the container
 	clearItemCargoGlobal _containerObject;
@@ -57,7 +57,7 @@ _containerObjects = everyContainer _vault;
 	clearWeaponCargoGlobal _containerObject;
 
 	//get the contents that should be in the container
-	_containerInventory = _containers select _forEachIndex select 1;
+	private _containerInventory = _containers select _forEachIndex select 1;
 
 	_containerInventory params ["_containerWeapons", "_containerMags", "_containerItems"];
 

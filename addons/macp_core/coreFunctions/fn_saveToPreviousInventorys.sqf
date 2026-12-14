@@ -24,7 +24,7 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveToPr
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested save to previous inventorys with no supplied UID")};
 
 //get the unit for the UID
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //if we are overriding the unit to save the current loadout from then do so
 if (not isNull _overideUnit) then
@@ -36,31 +36,31 @@ if (not isNull _overideUnit) then
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested save to previous inventorys with UID that does not point to a unit")};
 
 //get players inventory
-_inventoryToStore = getUnitLoadout _requestedUIDUnit;
+private _inventoryToStore = getUnitLoadout _requestedUIDUnit;
 
 //get players weapons that fly off them on death and add them to inventory to store
 if (_storageReason isEqualTo "DEATH") then
 {
-	_weaponHolders = getCorpseWeaponholders _requestedUIDUnit;
+	private _weaponHolders = getCorpseWeaponholders _requestedUIDUnit;
 	_weaponHolders params ["_primaryWeaponHolder", "_secondaryWeaponHolder"];
 	if (not isNull _primaryWeaponHolder) then
 	{
-		_primaryWeaponHolderWeapons = weaponsItemsCargo _primaryWeaponHolder;
+		private _primaryWeaponHolderWeapons = weaponsItemsCargo _primaryWeaponHolder;
 		_inventoryToStore set [0, (_primaryWeaponHolderWeapons select 0)];
 	};
 	if (not isNull _secondaryWeaponHolder) then
 	{
-		_secondaryWeaponHolderWeapons = weaponsItemsCargo _secondaryWeaponHolder;
+		private _secondaryWeaponHolderWeapons = weaponsItemsCargo _secondaryWeaponHolder;
 		_inventoryToStore set [1, (_secondaryWeaponHolderWeapons select 0)];
 	};
 };
 
 //store corpse loadout in previous deaths
-_data = ["%4:%5:%6, %3-%2-%1"];
+private _data = ["%4:%5:%6, %3-%2-%1"];
 _data append systemTimeUTC;
 
-_currentTimestamp = format _data;
-_previousInventorys = macp_currentCampaignDataServer get "players" get _requestedUID get "previousInventorys";
+private _currentTimestamp = format _data;
+private _previousInventorys = macp_currentCampaignDataServer get "players" get _requestedUID get "previousInventorys";
 _previousInventorys set [_currentTimestamp, createHashMapFromArray [["storageReason", _storageReason], ["previousInventory", _inventoryToStore]]];
 
 saveProfileNamespace;

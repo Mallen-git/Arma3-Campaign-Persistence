@@ -26,11 +26,11 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 if (_loadout isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested set current loadout with no supplied loadout")};
 
 //get players profile
-_playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
-_currentInventory = _playerProfile set ["currentInventory", _loadout];
+private _playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
+private _currentInventory = _playerProfile set ["currentInventory", _loadout];
 
 //get the unit for the UID
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //check player is online before setting unit
 if (not isNull _requestedUIDUnit) then

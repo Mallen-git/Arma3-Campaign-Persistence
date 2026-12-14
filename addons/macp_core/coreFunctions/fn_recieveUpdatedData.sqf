@@ -26,12 +26,12 @@ macp_currentCampaignDataClient = _recievedData;
 //should data be commited to disk?
 if ([] call macp_core_fnc_canSaveCampaignData) then
 {
-	_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 	if (_allCampaignData isEqualTo createHashMap) then
 	{
 		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
 	};
-	_key = _recievedData get "key";
+	private _key = _recievedData get "key";
 	_allCampaignData set [_key, _recievedData];
 	saveProfileNamespace;
 };

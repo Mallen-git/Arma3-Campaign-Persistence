@@ -22,13 +22,13 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_serverBe
 if (isNull _requestingVault) exitWith {diag_log (text "MACP - ERROR: Requested shared vault access with no supplied vault to loan to")};
 
 //get vault to move, if none found just exit
-_vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
+private _vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
 if (isNull _vault) exitWith {};
 
-_currentlyLoanedTo = _vault getVariable ["macp_currentlyLoanedTo", objNull];
+private _currentlyLoanedTo = _vault getVariable ["macp_currentlyLoanedTo", objNull];
 if (!isNull _currentlyLoanedTo) exitWith {};
 
-_playerList = _vault getVariable ["macp_requestingPlayers", []];
+private _playerList = _vault getVariable ["macp_requestingPlayers", []];
 if (_playerList isNotEqualTo []) exitWith {};
 
 //grab the vault from storage and attach it to player
@@ -41,15 +41,15 @@ _vault setVariable ["macp_currentlyLoanedTo", _requestingVault, true];
 //setup player watching to make sure that vault is returned when no-one wants it anymore
 [{
 	[{
-		_handle = _this select 1;
+		private _handle = _this select 1;
 
-		_vault = missionNamespace getVariable "macp_sharedVaultInventory";
+		private _vault = missionNamespace getVariable "macp_sharedVaultInventory";
 
 		//get the players requesting the vault and sanity check none of them are invalid
-		_playerList = _vault getVariable ["macp_requestingPlayers", []];
-		_itemsToRemove = [];
+		private _playerList = _vault getVariable ["macp_requestingPlayers", []];
+		private _itemsToRemove = [];
 		{
-			_unit = _x call BIS_fnc_getUnitByUID;
+			private _unit = _x call BIS_fnc_getUnitByUID;
 			if (isNull _unit) then
 			{
 				_itemsToRemove pushBack _x;

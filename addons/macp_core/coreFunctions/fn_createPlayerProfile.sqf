@@ -22,15 +22,15 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_createPl
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested create player profile with no supplied UID")};
 
 //get the unit for the UID
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //get the players hashmap, if player already has a profile leave
-_allPlayerProfiles = macp_currentCampaignDataServer get "players";
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 if (_requestedUID in _allPlayerProfiles) exitWith {};
 
-_defaultEngineerLevel = macp_currentCampaignDataServer get "defaultEngineerLevel";
-_defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
-_defaultEODStatus = macp_currentCampaignDataServer get "defaultEODStatus";
+private _defaultEngineerLevel = macp_currentCampaignDataServer get "defaultEngineerLevel";
+private _defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
+private _defaultEODStatus = macp_currentCampaignDataServer get "defaultEODStatus";
 
 if (not macp_setEngineerLevel) then
 {
@@ -45,7 +45,7 @@ if (not macp_setEOD) then
 	_defaultEODStatus = [_requestedUIDUnit] call ace_common_fnc_isEOD;
 };
 
-_defaultKit = macp_currentCampaignDataServer get "defaultKit";
+private _defaultKit = macp_currentCampaignDataServer get "defaultKit";
 
 //if we are not using default kits simply get the current unit loadout
 if (not macp_defaultKit) then
@@ -53,10 +53,10 @@ if (not macp_defaultKit) then
 	_defaultKit = getUnitLoadout _requestedUIDUnit;
 };
 
-_defaultCustomValues = +(macp_currentCampaignDataServer get "defaultCustomValues");
+private _defaultCustomValues = +(macp_currentCampaignDataServer get "defaultCustomValues");
 
 //define what the player profile looks like
-_defaultPlayerProfileArray = [
+private _defaultPlayerProfileArray = [
 	["lastUsedName", "NONEFOUND"],
 	["currentInventory", _defaultKit],
 	["previousInventorys", createHashMap],
@@ -68,7 +68,7 @@ _defaultPlayerProfileArray = [
 	["customValues", _defaultCustomValues],
 	["rationValues", [0, 0]]
 ];
-_playerProfile = createHashMapFromArray _defaultPlayerProfileArray;
+private _playerProfile = createHashMapFromArray _defaultPlayerProfileArray;
 
 //if no unit assigned to UID throw warning, otherwise get the players name
 if (isNull _requestedUIDUnit) then
@@ -84,5 +84,5 @@ _allPlayerProfiles set [_requestedUID, _playerProfile];
 //send updated campaign data to the new player so client has their profile
 if (not (isNull _requestedUIDUnit)) then
 {
-	[[macp_currentCampaignDataServer], macp_core_fnc_recieveUpdatedData] remoteExec ["call", _requestedUIDUnit];
+	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", _requestedUIDUnit];
 };

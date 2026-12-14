@@ -21,7 +21,7 @@ params [
 if (not isServer) exitWith {};
 
 //get all campaign data saved on server
-_allCampaignData = profileNamespace getVariable ["macp_serverAllCampaignData", createHashMap];
+private _allCampaignData = profileNamespace getVariable ["macp_serverAllCampaignData", createHashMap];
 
 if (_allCampaignData isEqualTo createHashMap) then
 {
@@ -29,25 +29,25 @@ if (_allCampaignData isEqualTo createHashMap) then
 };
 
 //get the raw campaign data assigned to variable
-_rawCampaignData = _logic getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
+private _rawCampaignData = _logic getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
 
 //if no campaign data found throw error and tell clients not to continue init
 if (_rawCampaignData isEqualTo "NOCAMPAIGNSFOUNDRIP") exitWith {diag_log (text "MACP - ERROR: No raw campaign data found, persistance is not active");};
 
 //upgrade save if needed, if upgrade failed abort
 [_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
-_currentSaveFileVersion = [1,4,0];
-_campaignVersion = _rawCampaignData get "ver";
+private _currentSaveFileVersion = [1,4,0];
+private _campaignVersion = _rawCampaignData get "ver";
 if (_currentSaveFileVersion isNotEqualTo _campaignVersion) exitWith {diag_log (text "MACP - ERROR: Raw campaign data cannot be updated to latest save version, persistance is not active");};
 
 
 macp_currentCampaignDataServer = _rawCampaignData;
 
-[[macp_currentCampaignDataServer], macp_core_fnc_clientInit] remoteExec ["call", 0, true];
+[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_clientInit", 0, true];
 
 //check if we have the current key already saved on the server
-_key = macp_currentCampaignDataServer get "key";
-_autosavedCampaignData = _allCampaignData getOrDefault [_key, macp_currentCampaignDataServer];
+private _key = macp_currentCampaignDataServer get "key";
+private _autosavedCampaignData = _allCampaignData getOrDefault [_key, macp_currentCampaignDataServer];
 
 //if it is, save it as a backup incase data was lost on client and this is a recovery effort
 if (_autosavedCampaignData isNotEqualTo macp_currentCampaignDataServer) then
@@ -64,7 +64,7 @@ missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 //when mission is ended make sure all data is saved and distributed to clients
 addMissionEventHandler ["Ended", {
 	call macp_core_fnc_saveAllKitsAndVaults;
-	[[macp_currentCampaignDataServer], macp_core_fnc_recieveUpdatedData] remoteExec ["call", -2];
+	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", -2];
 }];
 
 //when a player disconnects create a snapshot of their loadout
@@ -97,14 +97,14 @@ if (hasInterface) then
 //when an admin logs in or logs out tell them to either show or hide the admin menu
 addMissionEventHandler ["OnUserAdminStateChanged", {
 	params ["_networkId", "_loggedIn", "_votedIn"];
-	_userInfo = getUserInfo _networkId;
+	private _userInfo = getUserInfo _networkId;
 	if (_userInfo isEqualTo []) exitWith {};
-	_machineNetworkID = _userInfo select 1;
+	private _machineNetworkID = _userInfo select 1;
 	if (_loggedIn or _votedIn) then
 	{
-		[[], macp_core_fnc_showAdminMenu] remoteExec ["call", _machineNetworkID];
+		[] remoteExec ["macp_core_fnc_showAdminMenu", _machineNetworkID];
 	} else {
-		[[], macp_core_fnc_hideAdminMenu] remoteExec ["call", _machineNetworkID];
+		[] remoteExec ["macp_core_fnc_hideAdminMenu", _machineNetworkID];
 	};
 }];
 

@@ -23,7 +23,7 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_provideD
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested default medical level with no supplied UID")};
 
 //get the unit for the UID
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //if we are overriding the unit to give the medical level to then do so
 if (not isNull _overideUnit) then
@@ -35,7 +35,7 @@ if (not isNull _overideUnit) then
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested default medical level with UID that does not point to a unit")};
 
 //get default medical level
-_defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
+private _defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
 
 //set medical level in data
 macp_currentCampaignDataServer get "players" get _requestedUID set ["playerMedicalLevel", _defaultMedicalLevel];

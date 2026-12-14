@@ -23,7 +23,7 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveToCu
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested save to current inventory with no supplied UID")};
 
 //get the unit for the UID
-_requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
+private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //if we are overriding the unit to save the current loadout from then do so
 if (not isNull _overideUnit) then
@@ -35,11 +35,11 @@ if (not isNull _overideUnit) then
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested save to current inventory with UID that does not point to a unit")};
 
 //get players inventory
-_inventoryToStore = getUnitLoadout _requestedUIDUnit;
+private _inventoryToStore = getUnitLoadout _requestedUIDUnit;
 
 //get players profile
-_playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
+private _playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
 
-_currentInventory = _playerProfile set ["currentInventory", _inventoryToStore];
+private _currentInventory = _playerProfile set ["currentInventory", _inventoryToStore];
 
 saveProfileNamespace;

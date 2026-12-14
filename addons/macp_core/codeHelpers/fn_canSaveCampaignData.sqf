@@ -14,7 +14,7 @@
 		[] call macp_core_fnc_canSaveCampaignData;
 */
 
-_saveValue = false;
+private _saveValue = false;
 
 //depending on CBA settings choice either save or dont save
 switch (macp_saveChoice) do
@@ -27,7 +27,7 @@ switch (macp_saveChoice) do
 		_saveValue = ((call BIS_fnc_admin) > 0);
 		if ([macp_saveUIDs] call macp_core_fnc_validUIDArray) then
 		{
-			_array = parseSimpleArray macp_saveUIDs;
+			private _array = parseSimpleArray macp_saveUIDs;
 			if ((getPlayerUID player) in _array) then
 			{
 				_saveValue = true;

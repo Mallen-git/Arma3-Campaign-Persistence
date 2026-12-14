@@ -17,7 +17,7 @@
 params [["_customFilePath", objNull, [[]]]];
 
 //opens the tool manager
-_display = (findDisplay 313) createDisplay "macp_campaignManagerToolDialog";
+private _display = (findDisplay 313) createDisplay "macp_campaignManagerToolDialog";
 
 //if a custom file path has been set then open on that file path
 if (_customFilePath isNotEqualTo objNull) then

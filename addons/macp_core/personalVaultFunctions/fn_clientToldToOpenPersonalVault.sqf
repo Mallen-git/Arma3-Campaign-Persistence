@@ -29,11 +29,11 @@ player action ["Gear", _vault];
 	//when the player closes the vault let the server know and remove this EH
 	player addEventHandler ["InventoryClosed", {
 		params ["_unit", "_container"];
-		[[_container], macp_core_fnc_closePersonalVault] remoteExec ["call", 2];
+		[_container] remoteExec ["macp_core_fnc_closePersonalVault", 2];
 		player removeEventHandler [_thisEvent, _thisEventHandler];
 	}];
 }, _vault, 5,
 {
 	//if player has not opened inventory in 5 seconds presume inventory failed to open and tell server to abort
-	[[_this], macp_core_fnc_closePersonalVault] remoteExec ["call", 2];
+	[_this] remoteExec ["macp_core_fnc_closePersonalVault", 2];
 }] call CBA_fnc_waitUntilAndExecute;
