@@ -27,15 +27,18 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 	_currentVersion = _workingSave getOrDefault ["ver", "NONEFOUND"];
 
 	//no save version found? get outta here
-	if (_currentVersion isEqualTo "NONEFOUND") exitWith {diag_log (text "MACP - ERROR: Save file upgrade requested but save file has no version")};
+	if (_currentVersion isEqualTo "NONEFOUND") then {diag_log (text "MACP - ERROR: Save file upgrade requested but save file has no version"); continue;};
 
 	_currentSaveFileVersion = [1,4,0];
 
 	//the hashmap is up to date, we can leave
-	if (_currentVersion isEqualTo _currentSaveFileVersion) exitWith {};
+	if (_currentVersion isEqualTo _currentSaveFileVersion) then {continue;};
 
 	//if array is the wrong size thats an issue
-	if ((count _currentSaveFileVersion) isNotEqualTo (count _currentVersion)) exitWith {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version has too many elements")};
+	if (typeName _currentVersion isNotEqualTo "ARRAY") then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version is not an array"); continue;};
+
+	//if array is the wrong size thats an issue
+	if ((count _currentSaveFileVersion) isNotEqualTo (count _currentVersion)) then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version has too many elements"); continue;};
 
 	//make sure everything in the array is a number
 	_notInts = false;
@@ -47,7 +50,7 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 		};
 	} forEach _currentVersion;
 
-	if (_notInts) exitWith {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version does not contain only numbers")};
+	if (_notInts) then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version does not contain only numbers"); continue;};
 
 	//check if the version is actually higher than the current mod version
 	_tooNew = false;
@@ -65,16 +68,18 @@ if (_saveFile isEqualTo "NONEPROVIDED") then
 		};
 	} forEach _currentVersion;
 
-	if (_tooNew) exitWith {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version is newer than the current mod version")};
+	if (_tooNew) then {diag_log (text "MACP - ERROR: Save file upgrade requested but save files version is newer than the current mod version"); continue;};
 
 	//error checking done, lets do this
 
 	if (_currentVersion isEqualTo [1,0,1]) then {_currentVersion = [1,3,0]; [_workingSave] call macp_core_fnc_upgrade101To130;};
 	_changedVersion = _workingSave get "ver";
-	if (_currentVersion isNotEqualTo _changedVersion) exitWith {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.0.1 to 1.3.0")};
+	if (_currentVersion isNotEqualTo _changedVersion) then {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.0.1 to 1.3.0"); continue;};
 
 	if (_currentVersion isEqualTo [1,3,0]) then {_currentVersion = [1,4,0]; [_workingSave] call macp_core_fnc_upgrade130To140;};
 	_changedVersion = _workingSave get "ver";
-	if (_currentVersion isNotEqualTo _changedVersion) exitWith {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.3.0 to 1.4.0")};
+	if (_currentVersion isNotEqualTo _changedVersion) then {diag_log (text "MACP - ERROR: Save file upgrade failed, could not upgrade 1.3.0 to 1.4.0"); continue;};
 
 } forEach _workingSaves;
+
+saveProfileNamespace;
