@@ -27,6 +27,9 @@ macp_currentCampaignDataClient = _recievedData;
 //used to check if player is respawning on start (dont give default kit)
 mcap_initialRespawn = false;
 
+//refresh local data if JIP as it will be old
+if (didJIP) then {[[], macp_core_fnc_askForUpdatedData] remoteExec ["call", 2];};
+
 //create player profile if it doesnt exist
 [[getPlayerUID player], macp_core_fnc_createPlayerProfile] remoteExec ["call", 2];
 
@@ -100,6 +103,8 @@ player addEventHandler ["Respawn", {
 		[[getPlayerUID player], macp_core_fnc_provideCurrentEngineerLevel] remoteExec ["call", 2];
 		[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalLevel] remoteExec ["call", 2];
 		[[getPlayerUID player], macp_core_fnc_provideCurrentEODStatus] remoteExec ["call", 2];
+		[[getPlayerUID player], macp_core_fnc_provideCurrentMedicalStatus] remoteExec ["call", 2];
+		[[getPlayerUID player], macp_core_fnc_provideCurrentRationValues] remoteExec ["call", 2];
 	} else {
 		if (macp_defaultKit) then
 		{
@@ -126,10 +131,12 @@ player addEventHandler ["Respawn", {
 	};
 }];
 
+macp_initialStartTime = serverTime;
+
 //save kit to previous inventorys when killed
 player addEventHandler ["Killed", {
 	params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
-	if (time > 2) then
+	if (serverTime > (5 + macp_initialStartTime)) then
 	{
 		[{
 			params ["_unit"];
@@ -137,17 +144,12 @@ player addEventHandler ["Killed", {
 		}, [_unit], 0.1] call CBA_fnc_waitAndExecute;
 	} else {
 		mcap_initialRespawn = true;
+		macp_initialStartTime = -5;
 	};
 }];
 
 //setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 [{
 	if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
-	[[true], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];
+	[[], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];
 }, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
-
-//client should ask to save data at end of mission
-addMissionEventHandler ["Ended", {
-	if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
-	[[true], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];
-}];
