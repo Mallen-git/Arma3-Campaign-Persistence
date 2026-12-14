@@ -24,9 +24,15 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 //get the unit for the UID
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
-//get the players hashmap, if player already has a profile leave
+//get the players hashmap, if player already has a profile update their last used name and leave
 private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
-if (_requestedUID in _allPlayerProfiles) exitWith {};
+if (_requestedUID in _allPlayerProfiles) exitWith
+{
+	if (not (isNull _requestedUIDUnit)) then
+	{
+		(_allPlayerProfiles get _requestedUID) set ["lastUsedName", name _requestedUIDUnit];
+	};
+};
 
 private _defaultEngineerLevel = macp_currentCampaignDataServer get "defaultEngineerLevel";
 private _defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
