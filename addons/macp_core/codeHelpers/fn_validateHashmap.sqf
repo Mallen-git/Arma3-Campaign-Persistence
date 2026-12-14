@@ -13,9 +13,11 @@
 	Examples:
 		[_array] call macp_core_fnc_validateHashmap;
 */
-params[["_input", [], [[]]]];
+params[["_input", "BROKEN", [[]]]];
 
 _validArray = true;
+
+if (_input isEqualTo "BROKEN") exitWith {false;};
 
 {
 	//if not an array dont test further, somethings wrong
