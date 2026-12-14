@@ -20,13 +20,14 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllK
 //get all current players profiles
 _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
+[] call macp_core_fnc_saveSharedVault;
+
 {
 	_playerUID = _x;
 	_playerProfile = _y;
 
 	//save players vault (handles people not on server gracefully)
 	[_playerUID] call macp_core_fnc_savePersonalVault;
-	[] call macp_core_fnc_saveSharedVault;
 
 	_playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
@@ -46,7 +47,7 @@ _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
 	//save misc player statuses and trainings
 	_playerProfile set ["playerEngineerLevel", _engineerLevel];
-	_playerProfile set ["playerMedicalLevel", _engineerLevel];
+	_playerProfile set ["playerMedicalLevel", _medicLevel];
 	_playerProfile set ["playerEODStatus", _eodStatus];
 	_playerProfile set ["medicalStatus", _medicalStatus];
 	_playerProfile set ["rationValues", _rationValues];
