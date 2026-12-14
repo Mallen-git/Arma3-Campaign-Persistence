@@ -6,7 +6,6 @@
 
 	Parameter(s):
 		0: HASHMAP - All current campaign data
-		1: BOOLEAN - Whether the data should be saved to profilespace or not
 
 	Returns:
 		None
@@ -14,9 +13,9 @@
 	Examples:
 		[macp_currentCampaignDataServer, true] call macp_core_fnc_recieveUpdatedData;
 */
-params [["_recievedData", "NOTSUPPLIED", [createHashMap]], ["_commitData", false, [false]]];
+params [["_recievedData", "NOTSUPPLIED", [createHashMap]]];
 
-//always on server
+//always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_recieveUpdatedData ran on server, not client")};
 
 if (_recievedData isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Tried to recieve updated data but no data was supplied")};
@@ -25,9 +24,13 @@ if (_recievedData isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 macp_currentCampaignDataClient = _recievedData;
 
 //should data be commited to disk?
-if (_commitData) then
+if ([] call macp_core_fnc_canSaveCampaignData) then
 {
 	_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+	if (_allCampaignData isEqualTo createHashMap) then
+	{
+		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
+	};
 	_key = _recievedData get "key";
 	_allCampaignData set [_key, _recievedData];
 	saveProfileNamespace;
