@@ -35,6 +35,13 @@ if (not isNull _overideUnit) then
 //cant save the loadout of someone without a unit, because they have no loadout
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested save to previous inventorys with UID that does not point to a unit")};
 
+//do not snapshot an uninitialized unit
+if (not (_requestedUIDUnit getVariable ["macp_initialized", false])) exitWith {};
+
+//verify player profile exists
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {};
+
 //get players inventory
 private _inventoryToStore = getUnitLoadout _requestedUIDUnit;
 
@@ -55,13 +62,58 @@ if (_storageReason isEqualTo "DEATH") then
 	};
 };
 
-//store corpse loadout in previous deaths
-private _data = ["%4:%5:%6, %3-%2-%1"];
-_data append systemTimeUTC;
+//store corpse loadout in previous deaths with zero-padded UTC timestamp
+systemTimeUTC params ["_year", "_month", "_day", "_hour", "_minute", "_second"];
+private _pad2 = {
+	params ["_num"];
+	if (_num < 10) then { "0" + str _num } else { str _num };
+};
+private _currentTimestamp = format [
+	"%1:%2:%3, %4-%5-%6",
+	[_hour] call _pad2,
+	[_minute] call _pad2,
+	[_second] call _pad2,
+	[_day] call _pad2,
+	[_month] call _pad2,
+	_year
+];
 
-private _currentTimestamp = format _data;
-private _previousInventorys = macp_currentCampaignDataServer get "players" get _requestedUID get "previousInventorys";
+private _previousInventorys = _allPlayerProfiles get _requestedUID get "previousInventorys";
 _previousInventorys set [_currentTimestamp, createHashMapFromArray [["storageReason", _storageReason], ["previousInventory", _inventoryToStore]]];
+
+//enforce 5-kit cap by deleting oldest snapshots
+if ((count _previousInventorys) > 5) then
+{
+	//make entries sortable
+	private _sortableEntries = [];
+	{
+		private _parts = _x splitString ": ,-";
+		if ((count _parts) >= 6) then
+		{
+			_sortableEntries pushBack [
+				parseNumber (_parts select 5),
+				parseNumber (_parts select 4),
+				parseNumber (_parts select 3),
+				parseNumber (_parts select 0),
+				parseNumber (_parts select 1),
+				parseNumber (_parts select 2),
+				_x
+			];
+		} else {
+			_sortableEntries pushBack [0, 0, 0, 0, 0, 0, _x];
+		};
+	} forEach _previousInventorys;
+
+	//actually sort them
+	_sortableEntries sort true;
+
+	//delete from back to front however many is needed
+	private _toDeleteCount = (count _previousInventorys) - 5;
+	for "_i" from 0 to (_toDeleteCount - 1) do
+	{
+		_previousInventorys deleteAt ((_sortableEntries select _i) select 6);
+	};
+};
 
 saveProfileNamespace;
 
