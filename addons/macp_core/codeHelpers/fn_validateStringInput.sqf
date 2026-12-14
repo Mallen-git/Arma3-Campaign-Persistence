@@ -16,7 +16,7 @@
 params[["_input", "", [""]]];
 
 //used to check the value of an entry is the correct type and length for arrays
-_correctDataChecking = createHashMapFromArray [
+private _correctDataChecking = createHashMapFromArray [
 	["key", ["STRING"]],
 	["players", ["HASHMAP"]],
 	["ver", ["ARRAY", 3, "SCALAR"]],
@@ -47,7 +47,7 @@ _correctDataChecking = createHashMapFromArray [
 ];
 
 //used to make sure each hashmap has the correct items in it
-_correctDataLocation = createHashMapFromArray [
+private _correctDataLocation = createHashMapFromArray [
 	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues", "sharedVault"]],
 	["players", ["ALLHASHMAPS", "playerProfile"]],
 	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus", "customValues", "rationValues"]],
@@ -60,7 +60,7 @@ _correctDataLocation = createHashMapFromArray [
 ];
 
 //used to identify which keys are full of only hashmaps regardless of name
-_hashmapIdentifiers = createHashMapFromArray [
+private _hashmapIdentifiers = createHashMapFromArray [
 	["players", true],
 	["previousInventorys", true],
 	["defaultCustomValues", true],
@@ -68,32 +68,137 @@ _hashmapIdentifiers = createHashMapFromArray [
 ];
 
 //setup variables for string checking
-_characters = _input splitString "";
+private _characters = _input splitString "";
+private _whitespace = [" ", toString [9], toString [10], toString [13]];
 
-_firstBracketHit = false;
-_bracketBudget = 1;
-_inString = false;
-_inNumber = false;
-_numberHasDecimal = false;
-_expectingDigit = false;
-_expectingItem = true;
-_expectingComma = false;
-_inTruth = false;
-_inFalse = false;
-_previousUsefulCharacter = "[";
+private _firstBracketHit = false;
+private _bracketBudget = 1;
+private _inString = false;
+private _inNumber = false;
+private _numberHasDecimal = false;
+private _numberHasExponent = false;
+private _expectingDigit = false;
+private _expectingExponentSign = false;
+private _expectingItem = true;
+private _expectingComma = false;
+private _inTruth = false;
+private _inFalse = false;
+private _previousUsefulCharacter = "[";
 
-_falsePrevCharacters = createHashMapFromArray [["a", "f"], ["l", "a"], ["s", "l"]];
-_truePrevCharacters = createHashMapFromArray [["r", "t"], ["u", "r"]];
+private _falsePrevCharacters = createHashMapFromArray [["a", "f"], ["l", "a"], ["s", "l"]];
+private _truePrevCharacters = createHashMapFromArray [["r", "t"], ["u", "r"]];
 
-_errorFound = "None";
+private _errorFound = "None";
 
 //iterate through input character by character, regex does not function due to recursive arrays being present and Armas regex engine not being able to handle it
 {
-	//if item is whitespace continue (toSimpleArray can handle this)
-	if (_x isEqualTo " ") then {continue;};
+	//check if were in a string, if we are we don't care whats in here
+	if (_inString) then
+	{
+		//escape string if a double quote is found
+		if (_x isEqualTo """") then
+		{
+			//if next character is also a doublequote this is an inline double quote, lets pretend we are awaiting the next string
+			if ((_characters param [_forEachIndex + 1, ""]) isEqualTo """") then
+			{
+				_inString = false;
+				_expectingItem = true;
+				continue;
+			} else {
+				_inString = false;
+				_expectingComma = true;
+				continue;
+			};
+		} else {
+			continue;
+		};
+	};
+
+	//if we are currently writing a number we can keep watching that number until it is finished by whitespace, a comma, or a bracket
+	if (_inNumber) then
+	{
+		if (_x in ["0","1","2","3","4","5","6","7","8","9"]) then
+		{
+			_expectingDigit = false;
+			_expectingExponentSign = false;
+			continue;
+		};
+		if ((_x isEqualTo ".") and (not _numberHasDecimal) and (not _numberHasExponent) and (not _expectingDigit)) then
+		{
+			_numberHasDecimal = true;
+			_expectingDigit = true;
+			continue;
+		};
+		if (((_x isEqualTo "e") or (_x isEqualTo "E")) and (not _numberHasExponent) and (not _expectingDigit)) then
+		{
+			_numberHasExponent = true;
+			_expectingDigit = true;
+			_expectingExponentSign = true;
+			continue;
+		};
+		if (((_x isEqualTo "+") or (_x isEqualTo "-")) and _expectingExponentSign) then
+		{
+			_expectingExponentSign = false;
+			continue;
+		};
+		if (_expectingDigit) then
+		{
+			_errorFound = "Number expected at character " + str(_forEachIndex + 1) + ", found """ + _x + """ instead";
+			break;
+		};
+		_inNumber = false;
+		_numberHasDecimal = false;
+		_numberHasExponent = false;
+		_expectingExponentSign = false;
+		_expectingComma = true;
+		_expectingItem = false;
+		if (_x in _whitespace) then {continue;};
+	};
+
+	//if we are currently reading false or true, do not skip whitespace inside the word
+	if (_inFalse) then
+	{
+		private _previousUsefulCharacterUsing = _previousUsefulCharacter;
+		_previousUsefulCharacter = _x;
+		private _shouldBeLastChar = _falsePrevCharacters getOrDefault [_x, "BAD"];
+		if (_shouldBeLastChar isNotEqualTo _previousUsefulCharacterUsing) then
+		{
+			if ((_x isEqualTo "e") and (_previousUsefulCharacterUsing isEqualTo "s")) then
+			{
+				_inFalse = false;
+				_expectingComma = true;
+			} else {
+				_errorFound = "The text ""false"" is expected, it is mispelled at character " + str(_forEachIndex + 1);
+				break;
+			};
+		};
+		continue;
+	};
+
+	if (_inTruth) then
+	{
+		private _previousUsefulCharacterUsing = _previousUsefulCharacter;
+		_previousUsefulCharacter = _x;
+		private _shouldBeLastChar = _truePrevCharacters getOrDefault [_x, "BAD"];
+		if (_shouldBeLastChar isNotEqualTo _previousUsefulCharacterUsing) then
+		{
+			if ((_x isEqualTo "e") and (_previousUsefulCharacterUsing isEqualTo "u")) then
+			{
+				_inTruth = false;
+				_expectingComma = true;
+			} else {
+				_errorFound = "The text ""true"" is expected, it is mispelled at character " + str(_forEachIndex + 1);
+				break;
+			};
+		};
+		continue;
+	};
+
+	//if item is whitespace continue (parseSimpleArray can handle this)
+	if (_x in _whitespace) then {continue;};
 
 	//save this character as the last one checked
-	_previousUsefulCharacterUsing = _previousUsefulCharacter;
+	private _previousUsefulCharacterUsing = _previousUsefulCharacter;
 	_previousUsefulCharacter = _x;
 
 	//if weve closed more brackets than we opened something went wrong, throw error
@@ -113,53 +218,6 @@ _errorFound = "None";
 		};
 		_errorFound = "Input does not start with an open square bracket";
 		break;
-	};
-
-	//check if were in a string, if we are we don"t care whats in here
-	if (_inString) then
-	{
-		//escape string if a double quote is found
-		if (_x isEqualTo """") then
-		{
-			//if next character is also a doublequote this is an inline double quote, lets pretend we are awaiting the next string
-			if (_characters select (_forEachIndex + 1) isEqualTo """") then
-			{
-				_inString = false;
-				_expectingItem = true;
-				continue;
-			} else {
-				_inString = false;
-				_expectingComma = true;
-				continue;
-			};
-		} else {
-			continue;
-		};
-	};
-
-	//if we are currently writing a number we can keep watching that number until it is finished by a comma
-	if (_inNumber) then
-	{
-		if (_x in ["0","1","2","3","4","5","6","7","8","9"]) then
-		{
-			_expectingDigit = false;
-			continue;
-		};
-		if ((_x isEqualTo ".") and (not _numberHasDecimal) and (not _expectingDigit)) then
-		{
-			_numberHasDecimal = true;
-			_expectingDigit = true;
-			continue;
-		};
-		if (_expectingDigit) then
-		{
-			_errorFound = "Number expected at character " + str(_forEachIndex + 1) + ", found """ + _x + """ instead";
-			break;
-		};
-		_inNumber = false;
-		_numberHasDecimal = false;
-		_expectingComma = true;
-		_expectingItem = false;
 	};
 
 	//we are expecting a comma or an end bracket as the item in the array is finished
@@ -213,7 +271,9 @@ _errorFound = "None";
 		{
 			_inNumber = true;
 			_numberHasDecimal = false;
+			_numberHasExponent = false;
 			_expectingDigit = false;
+			_expectingExponentSign = false;
 			continue;
 		};
 
@@ -222,11 +282,13 @@ _errorFound = "None";
 		{
 			_inNumber = true;
 			_numberHasDecimal = false;
+			_numberHasExponent = false;
 			_expectingDigit = true;
+			_expectingExponentSign = false;
 			continue;
 		};
 
-		//its true, start tracking that
+		//its false, start tracking that
 		if (_x isEqualTo "f") then
 		{
 			_expectingComma = false;
@@ -235,7 +297,7 @@ _errorFound = "None";
 			continue;
 		};
 
-		//its false, start tracking that
+		//its true, start tracking that
 		if (_x isEqualTo "t") then
 		{
 			_expectingComma = false;
@@ -247,38 +309,6 @@ _errorFound = "None";
 		//not a string, array, or number, could fail if other variable types are used
 		_errorFound = "Array, String, or Number expected at character " + str(_forEachIndex + 1) + ", found """ + _x + """ instead";
 		break;
-	};
-
-	if (_inFalse) then
-	{
-		_shouldBeLastChar = _falsePrevCharacters getOrDefault [_x, "BAD"];
-		if (_shouldBeLastChar isNotEqualTo _previousUsefulCharacterUsing) then
-		{
-			if (_x isNotEqualTo "e") then
-			{
-				_errorFound = "The text ""false"" is expected, it is mispelled at character " + str(_forEachIndex + 1);
-				break;
-			} else {
-				_inFalse = false;
-				_expectingComma = true;
-			};
-		};
-	};
-
-	if (_inTruth) then
-	{
-		_shouldBeLastChar = _truePrevCharacters getOrDefault [_x, "BAD"];
-		if (_shouldBeLastChar isNotEqualTo _previousUsefulCharacterUsing) then
-		{
-			if (_x isNotEqualTo "e") then
-			{
-				_errorFound = "The text ""true"" is expected, it is mispelled at character " + str(_forEachIndex + 1);
-				break;
-			} else {
-				_inTruth = false;
-				_expectingComma = true;
-			};
-		};
 	};
 } forEach _characters;
 
@@ -299,11 +329,11 @@ if (_errorFound isEqualTo "None") then
 if (_errorFound isNotEqualTo "None") exitWith {_errorFound;};
 
 //string found is good, put it into an array
-_workingArray = parseSimpleArray _input;
+private _workingArray = parseSimpleArray _input;
 
 //check array is a valid hashmap, if yes create that hashmap
 if (not ([_workingArray] call macp_core_fnc_validateHashmap)) exitWith {"Input data is not in the form of a hashmap";};
-_workingHashMap = createHashMapFromArray _workingArray;
+private _workingHashMap = createHashMapFromArray _workingArray;
 
 //fill out the hashmap with child hashmaps
 [_hashmapIdentifiers, _workingHashMap, false] call macp_core_fnc_investigateHashmap;
@@ -314,22 +344,22 @@ _workingHashMap = createHashMapFromArray _workingArray;
 //setup an error code that can be accessed anywhere in the following recursive function
 macp_globalErrorCode = "";
 
-_checkHashCorrect = {
+private _checkHashCorrect = {
 	params["_checkHashCorrect", "_correctDataChecking", "_correctDataLocation", "_currentHashmap", "_levelName"];
 	privateAll;
 
 	//get all items expected in this hashmap
-	_expectedItemsTemp = _correctDataLocation get _levelName;
-	_expectedItems = +_expectedItemsTemp;
+	private _expectedItemsTemp = _correctDataLocation get _levelName;
+	private _expectedItems = +_expectedItemsTemp;
 
 	//if all values are hashmaps set the wildcard variable to true
-	_wildcardHashmap = false;
+	private _wildcardHashmap = false;
 	if ((_expectedItems select 0) isEqualTo "ALLHASHMAPS") then
 	{
 		_wildcardHashmap = true;
 	};
 
-	_errorDetected = false;
+	private _errorDetected = false;
 
 	//for each of the current hashmap
 	{
@@ -340,7 +370,7 @@ _checkHashCorrect = {
 			if ((typeName _y) isNotEqualTo "HASHMAP") then {macp_globalErrorCode = ("""" + _x + """ should be a hashmap, it is actually a " + (typeName _y));_errorDetected = true;break;};
 
 			//next working level is stored in the expected items variable, grab it
-			_workingLevelName = _expectedItems select 1;
+			private _workingLevelName = _expectedItems select 1;
 			if (_workingLevelName isEqualTo "customValueItem") then
 			{
 				if ("displayFormat" in _y) then
@@ -350,7 +380,7 @@ _checkHashCorrect = {
 					_workingLevelName = "customValueFolder";
 				};
 			};
-			_result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _workingLevelName] call _checkHashCorrect;
+			private _result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _workingLevelName] call _checkHashCorrect;
 
 			//if recursion found an error also throw an error and end early
 			if (_result) then {_errorDetected = true;break;};
@@ -364,18 +394,18 @@ _checkHashCorrect = {
 		_expectedItems deleteAt (_expectedItems find _x);
 
 		//get the correct datatype expected for keys value, if none found throw an error
-		_keyDataType = _correctDataChecking getOrDefault [_x, "NONEFOUND"];
+		private _keyDataType = _correctDataChecking getOrDefault [_x, "NONEFOUND"];
 		if (_keyDataType isEqualTo "NONEFOUND") then {macp_globalErrorCode = ("cannot find the correct data type for """ + _x + """");_errorDetected = true;break;};
 
 		//make sure value type is as expected, or error
-		_typeName = _keyDataType select 0;
+		private _typeName = _keyDataType select 0;
 		if ((typeName _y) isNotEqualTo _typeName) then {macp_globalErrorCode = ("""" + _x + """ should be a " + _typeName + ", it is actually a " + (typeName _y));_errorDetected = true;break;};
 
 		switch (_typeName) do
 		{
 			//if its a hashmap do some recursion
 			case "HASHMAP": {
-				_result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _x] call _checkHashCorrect;
+				private _result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _x] call _checkHashCorrect;
 				if (_result) then {_errorDetected = true;};
 			};
 
@@ -387,8 +417,25 @@ _checkHashCorrect = {
 
 			//if its an array make sure its size is correct, if its not this will be caught and thrown
 			case "ARRAY": {
-				_size = _keyDataType select 1;
-				if ((count _y) isNotEqualTo _size) then {macp_globalErrorCode = ("""" + _x + """ should be an array with size" + str(_size) + " it is actually size " + str(count _y));_errorDetected = true;};
+				private _size = _keyDataType select 1;
+				if ((count _y) isNotEqualTo _size) then
+				{
+					macp_globalErrorCode = ("""" + _x + """ should be an array with size " + str(_size) + ", it is actually size " + str(count _y));
+					_errorDetected = true;
+				} else {
+					if (_keyDataType select 2 isEqualTo "SCALAR") then
+					{
+						private _keyName = _x;
+						{
+							if ((typeName _x) isNotEqualTo "SCALAR") then
+							{
+								macp_globalErrorCode = ("""" + _keyName + """ should contain only SCALAR values, found " + (typeName _x) + " at index " + str(_forEachIndex));
+								_errorDetected = true;
+								break;
+							};
+						} forEach _y;
+					};
+				};
 			};
 
 			//if none of the above somethings wrong
@@ -409,10 +456,10 @@ _checkHashCorrect = {
 };
 
 //check data position and value type, if theres an error output the error code
-_result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _workingHashMap, "root"] call _checkHashCorrect;
+private _result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _workingHashMap, "root"] call _checkHashCorrect;
 
 //clean up global variable that is no longer needed
-_temp = macp_globalErrorCode;
+private _temp = macp_globalErrorCode;
 macp_globalErrorCode = nil;
 
 //if there was an error show to player
