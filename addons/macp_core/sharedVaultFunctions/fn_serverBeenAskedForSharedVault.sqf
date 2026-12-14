@@ -75,6 +75,7 @@ _vault setVariable ["macp_currentlyLoanedTo", _requestingVault, true];
 			_vault enableSimulationGlobal false;
 			_vault setVehiclePosition [[10,0,0], [], 0, "CAN_COLLIDE"];
 			_vault setVariable ["macp_currentlyLoanedTo", objNull, true];
+			[] call macp_core_fnc_saveSharedVault;
 			[_handle] call CBA_fnc_removePerFrameHandler;
 		};
 	}, 1] call CBA_fnc_addPerFrameHandler;
