@@ -418,7 +418,6 @@ class macp_campaignManagerImport
 class macp_adminMenu
 {
 	idd = -1;
-	onLoad = "[] remoteExec ['macp_core_fnc_askForUpdatedData', 2];";
 	class ControlsBackground
 	{
 		//Background controls
