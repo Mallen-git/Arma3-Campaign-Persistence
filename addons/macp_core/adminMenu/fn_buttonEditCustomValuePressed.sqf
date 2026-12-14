@@ -49,7 +49,7 @@ if (not (_valueName in _customValues)) exitWith {};
 private _newValue = parseNumber _inputString;
 
 //update on server (which also saves and syncs remote target client)
-[_playerUID, _valueName, _newValue] remoteExec ["macp_core_fnc_receiveModifyCustomValue", 2];
+[_playerUID, _valueName, _newValue] remoteExec ["macp_core_fnc_modifyCustomValue", 2];
 
 //reset input and refresh custom values list in admin menu
 _txtValue ctrlSetText "New Value...";
