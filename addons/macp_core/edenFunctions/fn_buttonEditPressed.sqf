@@ -88,6 +88,8 @@ if (_selData in _arsenalItems) then
 		_unitLoadout = getUnitLoadout macp_dummy;
 		_workingHashMap set [_selData, _unitLoadout];
 
+		saveProfileNamespace;
+
 		//delete the dummy
 		ignore3DENHistory {
 			delete3DENEntities [macp_dummy];
@@ -149,20 +151,33 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
+			_exitCode = macp_globalExitCode;
+			_newValue = macp_globalValue;
+			macp_globalExitCode = nil;
+			macp_globalValue = nil;
+
 			//if we didnt confirm them leave
-			if (macp_globalExitCode isNotEqualTo 1) exitWith {};
+			if (_exitCode isNotEqualTo 1) exitWith {};
+
+			//check for same value
+			if (_newValue isEqualTo _value) exitWith {};
+
+			//check for empty string
+			if (_newValue isEqualTo "") exitWith {};
 
 			//get all campaign data
 			_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 
+			_existingItem = _allCampaignData getOrDefault [_newValue, false];
+
+			//check for existing campaign
+			if (_existingItem isNotEqualTo false) exitWith {};
+
 			//set the new key as needed, delete the old entry as no longer needed
-			_allCampaignData set [macp_globalValue, _workingHashmap];
-			_workingHashmap set ["key", macp_globalValue];
+			_allCampaignData set [_newValue, _workingHashmap];
+			_workingHashmap set ["key", _newValue];
 			_allCampaignData deleteAt _value;
 
-			//cleanup global variables
-			macp_globalExitCode = nil;
-			macp_globalValue = nil;
 			saveProfileNamespace;
 
 			//update the folder view
@@ -179,7 +194,7 @@ if (_selData in _arsenalItems) then
 		_text = _popUpDisplay displayCtrl 5341;
 		_lb = _popUpDisplay displayCtrl 5342;
 
-		_title ctrlSetText "MACP Edit Engineer or Medical Value";
+		_title ctrlSetText "MACP Edit EOD Status";
 		_text ctrlSetText "New value?";
 
 		_rowTrue = _lb lbAdd "True";
@@ -212,12 +227,17 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
+			_exitCode = macp_globalExitCode;
+			_value = macp_globalValue;
+			macp_globalExitCode = nil;
+			macp_globalValue = nil;
+
 			//if we didnt confirm them leave
-			if (macp_globalExitCode isNotEqualTo 1) exitWith {};
+			if (_exitCode isNotEqualTo 1) exitWith {};
 
 			//parse new value
 			_usableValue = false;
-			if (macp_globalValue isEqualTo 1) then
+			if (_value isEqualTo 1) then
 			{
 				_usableValue = true;
 			};
@@ -225,9 +245,6 @@ if (_selData in _arsenalItems) then
 			//set new data
 			_workingHashmap set [_selData, _usableValue];
 
-			//cleanup global variables
-			macp_globalExitCode = nil;
-			macp_globalValue = nil;
 			saveProfileNamespace;
 
 			//update the folder view
@@ -287,18 +304,17 @@ if (_selData in _arsenalItems) then
 
 			waitUntil {macp_globalExitCode isNotEqualTo "NOTSET"};
 
-			//if we didnt confirm them leave
-			if (macp_globalExitCode isNotEqualTo 1) exitWith {};
-
-			//parse new value
+			_exitCode = macp_globalExitCode;
 			_usableValue = macp_globalValue;
+			macp_globalExitCode = nil;
+			macp_globalValue = nil;
+
+			//if we didnt confirm them leave
+			if (_exitCode isNotEqualTo 1) exitWith {};
 
 			//set new data
 			_workingHashmap set [_selData, _usableValue];
 
-			//cleanup global variables
-			macp_globalExitCode = nil;
-			macp_globalValue = nil;
 			saveProfileNamespace;
 
 			//update the folder view
