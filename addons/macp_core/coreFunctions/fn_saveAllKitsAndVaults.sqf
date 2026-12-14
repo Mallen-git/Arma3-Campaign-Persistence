@@ -31,8 +31,11 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
 	private _playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
-	//cannot save a units loadout if not on the server
-	if (isNull _playerUnit) then {continue;};
+	//cannot save a units loadout if not on the server, dead, or not yet initialized
+	if ((isNull _playerUnit) or (not (alive _playerUnit)) or (not (_playerUnit getVariable ["macp_initialized", false]))) then {continue;};
+
+	//update last used name
+	_playerProfile set ["lastUsedName", name _playerUnit];
 
 	//get player inventory and save
 	private _playerLoadout = getUnitLoadout _playerUnit;

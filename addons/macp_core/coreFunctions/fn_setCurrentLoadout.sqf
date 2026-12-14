@@ -26,8 +26,13 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 if (_loadout isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested set current loadout with no supplied loadout")};
 
 //get players profile
-private _playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
-private _currentInventory = _playerProfile set ["currentInventory", _loadout];
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested set current loadout for UID with no player profile")};
+
+private _playerProfile = _allPlayerProfiles get _requestedUID;
+_playerProfile set ["currentInventory", _loadout];
+
+saveProfileNamespace;
 
 //get the unit for the UID
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
@@ -37,7 +42,4 @@ if (not isNull _requestedUIDUnit) then
 {
 	//set inventory
 	[_requestedUID] call macp_core_fnc_provideCurrentLoadout;
-} else {
-	//providing loadout should save on success, if we aren't setting loadout save here instead
-	saveProfileNamespace;
 };

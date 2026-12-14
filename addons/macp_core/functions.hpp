@@ -8,6 +8,7 @@ class CfgFunctions
 			class serverInit {};
 			class clientInit {};
 			class provideCurrentLoadout {};
+			class applyLoadoutClient {};
 			class setCurrentLoadout {};
 			class provideDefaultLoadout {};
 			class provideCurrentEngineerLevel {};
@@ -17,7 +18,9 @@ class CfgFunctions
 			class provideCurrentEODStatus {};
 			class provideDefaultEODStatus {};
 			class provideCurrentMedicalStatus {};
+			class provideDefaultMedicalStatus {};
 			class provideCurrentRationValues {};
+			class provideDefaultRationValues {};
 			class saveAllKitsAndVaults {};
 			class saveToPreviousInventorys {};
 			class saveToCurrentInventory {};
@@ -96,6 +99,7 @@ class CfgFunctions
 			class initCustomValues {};
 			class receiveCustomValues {};
 			class receiveModifyCustomValue {};
+			class transferCustomValue {};
 			class openCustomGivingMenu {};
 		};
 	};

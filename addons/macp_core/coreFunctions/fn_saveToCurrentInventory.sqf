@@ -34,12 +34,18 @@ if (not isNull _overideUnit) then
 //cant save the loadout of someone without a unit, because they have no loadout
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested save to current inventory with UID that does not point to a unit")};
 
+//do not overwrite current inventory with a dead or uninitialized unit
+if ((not (alive _requestedUIDUnit)) or (not (_requestedUIDUnit getVariable ["macp_initialized", false]))) exitWith {};
+
+//get players profile
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {};
+
 //get players inventory
 private _inventoryToStore = getUnitLoadout _requestedUIDUnit;
 
-//get players profile
-private _playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
+private _playerProfile = _allPlayerProfiles get _requestedUID;
 
-private _currentInventory = _playerProfile set ["currentInventory", _inventoryToStore];
+_playerProfile set ["currentInventory", _inventoryToStore];
 
 saveProfileNamespace;

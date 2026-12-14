@@ -35,7 +35,10 @@ if (not isNull _overideUnit) then
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested current loadout with UID that does not point to a unit")};
 
 //get players profile
-private _currentInventory = macp_currentCampaignDataServer get "players" get _requestedUID get "currentInventory";
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested current loadout for UID with no player profile")};
 
-//set inventory
-_requestedUIDUnit setUnitLoadout _currentInventory;
+private _currentInventory = _allPlayerProfiles get _requestedUID get "currentInventory";
+
+//set inventory locally where unit is owned and mark unit initialized
+[_requestedUIDUnit, _currentInventory] remoteExec ["macp_core_fnc_applyLoadoutClient", _requestedUIDUnit];
