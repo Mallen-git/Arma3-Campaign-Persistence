@@ -15,7 +15,7 @@
 */
 params ["_logic"];
 
-//add the module to the list of areas the player cannot access their personal vaults, if no list exists create one
+//add the module to the list of areas the player can access their personal vaults, if no list exists create one
 if (isNil "macp_restrictPersonalVaultAreas") then
 {
 	macp_restrictPersonalVaultAreas = [];

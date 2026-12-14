@@ -40,3 +40,4 @@ _vault setVehiclePosition [[10,0,0], [], 0, "CAN_COLLIDE"];
 
 //save the contents of the vault
 [_ownerUID] call macp_core_fnc_savePersonalVault;
+saveProfileNamespace;

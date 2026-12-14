@@ -103,4 +103,3 @@ if (not _simAlreadyEnabled) then
 
 //update personal vault contents and save
 _playerProfile set ["personalVault", [_containers, _weapons, _mags, _items]];
-saveProfileNamespace;

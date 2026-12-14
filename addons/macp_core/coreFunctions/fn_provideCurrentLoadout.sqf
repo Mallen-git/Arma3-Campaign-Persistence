@@ -39,5 +39,3 @@ _currentInventory = macp_currentCampaignDataServer get "players" get _requestedU
 
 //set inventory
 _requestedUIDUnit setUnitLoadout _currentInventory;
-
-saveProfileNamespace;

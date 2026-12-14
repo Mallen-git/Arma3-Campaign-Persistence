@@ -84,5 +84,5 @@ _allPlayerProfiles set [_requestedUID, _playerProfile];
 //send updated campaign data to the new player so client has their profile
 if (not (isNull _requestedUIDUnit)) then
 {
-	[[macp_currentCampaignDataServer, false], macp_core_fnc_recieveUpdatedData] remoteExec ["call", _requestedUIDUnit];
+	[[macp_currentCampaignDataServer], macp_core_fnc_recieveUpdatedData] remoteExec ["call", _requestedUIDUnit];
 };

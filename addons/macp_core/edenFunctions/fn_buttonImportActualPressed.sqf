@@ -31,6 +31,10 @@ _output = [_text] call macp_core_fnc_validateStringInput;
 if ((typeName _output) isEqualTo "STRING") exitWith {_errorCtrl ctrlSetText ("*** ERROR *** " + _output);};
 
 _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+if (_allCampaignData isEqualTo createHashMap) then
+{
+	profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
+};
 
 _key = _output get "key";
 _workingKey = _key;

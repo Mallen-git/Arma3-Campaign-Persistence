@@ -127,6 +127,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 
 	_newEntry = "";
 
+	_valid = true;
 	if (_type isEqualTo "FOLDER") then
 	{
 		//folders only store whether they are transferable
@@ -155,6 +156,8 @@ _popUpDisplay displayAddEventHandler ["Unload",
 			["value", _usableValue]
 		];
 	};
+
+	if (not _valid) exitWith {};
 
 	//save new custom value or folder (overwriting if already present)
 	_workingHashmap set [_name, _newEntry];
