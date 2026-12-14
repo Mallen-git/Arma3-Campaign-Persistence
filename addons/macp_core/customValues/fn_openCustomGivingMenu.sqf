@@ -56,7 +56,7 @@ _display displayAddEventHandler ["Unload",
 }];
 
 [{ macp_globalExitCode isNotEqualTo "NOTSET" }, {
-	params ["_target", "_valueName", "_myCurrentValue", "_playerUID"];
+	params ["_target", "_valueName", "_playerUID"];
 
 	//if we didnt confirm then leave
 	if (macp_globalExitCode isNotEqualTo 1) exitWith {
@@ -78,6 +78,10 @@ _display displayAddEventHandler ["Unload",
 	_amountToGive = parseNumber _inputString;
 	if (_amountToGive <= 0) exitWith {};
 
+	//get player's current balance for this custom value
+	_playerUID = getPlayerUID player;
+	_myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
+
 	//make sure player has enough to give
 	if (_amountToGive > _myCurrentValue) exitWith {
 		hint format ["You cannot give %1 %2, you only have %3.", _amountToGive, _valueName, _myCurrentValue];
@@ -96,4 +100,4 @@ _display displayAddEventHandler ["Unload",
 	};
 	[[_targetUID, _valueName, _amountToGive, true], macp_core_fnc_receiveModifyCustomValue] remoteExec ["call", _target];
 
-}, [_target, _valueName, _myCurrentValue, _playerUID]] call CBA_fnc_waitUntilAndExecute;
+}, [_target, _valueName, _playerUID]] call CBA_fnc_waitUntilAndExecute;
