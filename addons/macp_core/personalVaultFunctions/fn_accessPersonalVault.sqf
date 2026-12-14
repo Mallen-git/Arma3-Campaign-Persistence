@@ -66,3 +66,19 @@ _vault attachTo [_requestedUIDUnit];
 
 //tell player the vault is ready to open
 [[_vault], macp_core_fnc_clientToldToOpenPersonalVault] remoteExec ["call", _requestedUIDUnit];
+
+//do checks to stop a personal vault being lost to time if player dies with vault open or crashes
+[{
+	params ["_args", "_handle"];
+	_args params ["_requestedUIDUnit", "_vault"];
+	if ((attachedTo _vault) isNotEqualTo _requestedUIDUnit) then
+	{
+		[_handle] call CBA_fnc_removePerFrameHandler;
+	} else {
+		if (not isPlayer _requestedUIDUnit) then
+		{
+			[_vault] call macp_core_fnc_closePersonalVault;
+			[_handle] call CBA_fnc_removePerFrameHandler;
+		};
+	};
+}, 5, [_requestedUIDUnit, _vault]] call CBA_fnc_addPerFrameHandler;
