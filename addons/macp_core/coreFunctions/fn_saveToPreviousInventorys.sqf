@@ -78,8 +78,10 @@ private _currentTimestamp = format [
 	_year
 ];
 
+private _prevInventoryEntry = createHashMapFromArray [["storageReason", _storageReason], ["previousInventory", _inventoryToStore]];
+[["players", _requestedUID, "previousInventorys", _currentTimestamp], _prevInventoryEntry] call macp_core_fnc_recordDataChange;
+
 private _previousInventorys = _allPlayerProfiles get _requestedUID get "previousInventorys";
-_previousInventorys set [_currentTimestamp, createHashMapFromArray [["storageReason", _storageReason], ["previousInventory", _inventoryToStore]]];
 
 //enforce 5-kit cap by deleting oldest snapshots
 if ((count _previousInventorys) > 5) then
@@ -111,7 +113,7 @@ if ((count _previousInventorys) > 5) then
 	private _toDeleteCount = (count _previousInventorys) - 5;
 	for "_i" from 0 to (_toDeleteCount - 1) do
 	{
-		_previousInventorys deleteAt ((_sortableEntries select _i) select 6);
+		[["players", _requestedUID, "previousInventorys", ((_sortableEntries select _i) select 6)], "DELETETHISENTRY"] call macp_core_fnc_recordDataChange;
 	};
 };
 

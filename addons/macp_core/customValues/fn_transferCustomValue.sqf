@@ -71,18 +71,18 @@ if (_amountToGive > _giverCurrentValue) exitWith
 private _newGiverValue = _giverCurrentValue - _amountToGive;
 private _newTargetValue = (_targetHashmap get "value") + _amountToGive;
 
-_giverHashmap set ["value", _newGiverValue];
-_targetHashmap set ["value", _newTargetValue];
-saveProfileNamespace;
+[["players", _giverUID, "customValues", _valueName, "value"], _newGiverValue, false] call macp_core_fnc_recordDataChange;
+[["players", _targetUID, "customValues", _valueName, "value"], _newTargetValue] call macp_core_fnc_recordDataChange;
+
 
 //send updated data to both players
 if (not (isNull _giverUnit)) then
 {
-	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", _giverUnit];
+	[_giverUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
 	[format ["Gave %1 %2, you now have %3.", _amountToGive, _valueName, _newGiverValue]] remoteExec ["hint", _giverUnit];
 };
 if (not (isNull _targetUnit)) then
 {
-	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", _targetUnit];
+	[_targetUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
 	[format ["Recieved %1 %2, you now have %3.", _amountToGive, _valueName, _newTargetValue]] remoteExec ["hint", _targetUnit];
 };

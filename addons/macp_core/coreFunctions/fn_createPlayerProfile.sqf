@@ -30,7 +30,7 @@ if (_requestedUID in _allPlayerProfiles) exitWith
 {
 	if (not (isNull _requestedUIDUnit)) then
 	{
-		(_allPlayerProfiles get _requestedUID) set ["lastUsedName", name _requestedUIDUnit];
+		[["players", _requestedUID, "lastUsedName"], name _requestedUIDUnit] call macp_core_fnc_recordDataChange;
 	};
 };
 
@@ -85,10 +85,10 @@ if (isNull _requestedUIDUnit) then
 };
 
 //save the new player profile
-_allPlayerProfiles set [_requestedUID, _playerProfile];
+[["players", _requestedUID], _playerProfile] call macp_core_fnc_recordDataChange;
 
 //send updated campaign data to the new player so client has their profile
 if (not (isNull _requestedUIDUnit)) then
 {
-	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", _requestedUIDUnit];
+	[_requestedUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
 };

@@ -21,11 +21,11 @@ class CfgFunctions
 			class provideDefaultMedicalStatus {};
 			class provideCurrentRationValues {};
 			class provideDefaultRationValues {};
-			class saveAllKitsAndVaults {};
+			class saveAllKits {};
 			class saveToPreviousInventorys {};
 			class saveToCurrentInventory {};
 			class createPlayerProfile {};
-			class askForUpdatedData {};
+			class sendUpdatedData {};
 			class recieveUpdatedData {};
 		};
 		class codeHelpers
@@ -36,6 +36,7 @@ class CfgFunctions
 			class validateStringInput {};
 			class validUIDArray {};
 			class canSaveCampaignData {};
+			class recordDataChange {};
 		};
 		class personalVault
 		{

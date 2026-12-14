@@ -44,8 +44,4 @@ if (not (_requestedUID in _allPlayerProfiles)) exitWith {};
 //get players inventory
 private _inventoryToStore = getUnitLoadout _requestedUIDUnit;
 
-private _playerProfile = _allPlayerProfiles get _requestedUID;
-
-_playerProfile set ["currentInventory", _inventoryToStore];
-
-saveProfileNamespace;
+	[["players", _requestedUID, "currentInventory"], _inventoryToStore] call macp_core_fnc_recordDataChange;

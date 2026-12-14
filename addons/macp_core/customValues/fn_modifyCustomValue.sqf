@@ -30,14 +30,10 @@ if (_valueName isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: 
 //need a new value to work with
 if (_newValue isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested modify custom value with no new value")};
 
-private _valueHashmap = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues" get _valueName;
-_valueHashmap set ["value", _newValue];
-
-saveProfileNamespace;
+[["players", _requestedUID, "customValues", _valueName, "value"], _newValue] call macp_core_fnc_recordDataChange;
 
 //get the unit for the UID
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 if (isNull _requestedUIDUnit) exitWith {};
 
-[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", _requestedUIDUnit];
-[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", remoteExecutedOwner];
+[_requestedUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;

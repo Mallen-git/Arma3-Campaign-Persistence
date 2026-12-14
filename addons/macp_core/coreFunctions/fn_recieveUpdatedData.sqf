@@ -2,26 +2,41 @@
 	Author: Mallen
 
 	Description:
-		Sends the requesting remotexec the latest campaign data
+		recieves updated data delta and applies to local data
 
 	Parameter(s):
-		0: HASHMAP - All current campaign data
+		0: HASHMAP - A hashmap comprising of the path to a value, and what it shoulld be changed to
 
 	Returns:
 		None
 
 	Examples:
-		[macp_currentCampaignDataServer, true] call macp_core_fnc_recieveUpdatedData;
+		[_payload] call macp_core_fnc_recieveUpdatedData;
 */
-params [["_recievedData", "NOTSUPPLIED", [createHashMap]]];
+params [["_recievedPayload", "NOTSUPPLIED", [createHashMap]]];
 
 //always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_recieveUpdatedData ran on server, not client")};
 
-if (_recievedData isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Tried to recieve updated data but no data was supplied")};
+if (_recievedPayload isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Tried to recieve updated data but no data was supplied")};
 
-//save data to global variable on local
-macp_currentCampaignDataClient = _recievedData;
+{
+	private _path = _x;
+	private _value = _y;
+
+	private _workingHashmap = macp_currentCampaignDataClient;
+
+	{
+		private _pathStep = _x;
+		//reached value, lets go
+		if (_forEachIndex isEqualTo ((count _path) - 1)) then
+		{
+			_workingHashmap set [_pathStep, _value];
+		} else {
+			_workingHashmap = _workingHashmap get _pathStep;
+		};
+	} forEach _path;
+} forEach _recievedPayload;
 
 //should data be commited to disk?
 if ([] call macp_core_fnc_canSaveCampaignData) then
@@ -31,8 +46,8 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 	{
 		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
 	};
-	private _key = _recievedData get "key";
-	_allCampaignData set [_key, _recievedData];
+	private _key = macp_currentCampaignDataClient get "key";
+	_allCampaignData set [_key, macp_currentCampaignDataClient];
 	saveProfileNamespace;
 };
 

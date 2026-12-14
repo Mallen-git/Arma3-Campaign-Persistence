@@ -27,4 +27,4 @@ if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - 
 //reset ration values to default in data
 _allPlayerProfiles get _requestedUID set ["rationValues", [0, 0]];
 
-saveProfileNamespace;
+[["players", _requestedUID, "rationValues"], [0, 0]] call macp_core_fnc_recordDataChange;

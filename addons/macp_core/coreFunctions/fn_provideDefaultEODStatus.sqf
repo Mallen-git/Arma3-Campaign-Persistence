@@ -25,6 +25,4 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 private _defaultEODStatus = macp_currentCampaignDataServer get "defaultEODStatus";
 
 //set EOD status in data
-macp_currentCampaignDataServer get "players" get _requestedUID set ["playerEODStatus", _defaultEODStatus];
-
-saveProfileNamespace;
+[["players", _requestedUID, "playerEODStatus"], _defaultEODStatus] call macp_core_fnc_recordDataChange;

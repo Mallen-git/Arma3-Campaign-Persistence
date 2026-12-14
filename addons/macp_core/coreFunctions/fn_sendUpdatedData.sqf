@@ -1,0 +1,62 @@
+/*
+	Author: Mallen
+
+	Description:
+		Sends the requesting remotexec the latest campaign data
+
+	Parameter(s):
+		0: STRING - UID of player we're sending data to
+		1: STRING - (Optional, default "PLAYER") what level of data is sent, PLAYER is only custom values, SAVER is everything
+
+
+	Returns:
+		None
+
+	Examples:
+		["12345678"] call macp_core_fnc_sendUpdatedData;
+*/
+params [["_requestingUID", "NOTSUPPLIED", [""]], ["_level", "PLAYER", [""]]];
+
+//always on server
+if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData ran on client, not server")};
+
+private _target = objNull;
+if (isRemoteExecuted) then
+{
+	_target = remoteExecutedOwner;
+} else {
+	_target = _requestingUID call BIS_fnc_getUnitByUID;
+};
+
+if (isNull _target) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no target to send to")};
+
+if (_requestingUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no UID requesting it")};
+
+private _payload = createHashMap;
+
+switch (_level) do
+{
+	//players only need to know about their custom values
+	case "PLAYER": {
+		//simply send the values of each of the custom values assigned to the player, its small so should be easy on the network
+		private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+		if (not (_requestingUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested updated data for UID with no player profile")};
+
+		private _customValues = _allPlayerProfiles get _requestingUID get "customValues";
+
+		{
+			private _key = _x;
+			private _value = _y get "value";
+
+			_payload set [_key, _value];
+		} forEach _customValues;
+	};
+
+	//anyone wanting to save the data
+	case "SAVER": {
+		_payload = macp_personalSyncs getOrDefault [_requestingUID, +macp_syncFullDelta, true];
+		macp_personalSyncs set [_requestingUID, createHashMap];
+	};
+};
+
+[_payload, _level] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];

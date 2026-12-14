@@ -93,6 +93,5 @@ if (not _simAlreadyEnabled) then
 	_vault enableSimulationGlobal false;
 };
 
-//update personal vault contents and save
-macp_currentCampaignDataServer set ["sharedVault", [_containers, _weapons, _mags, _items]];
-saveProfileNamespace;
+//update shared vault contents and save
+[["sharedVault"], [_containers, _weapons, _mags, _items]] call macp_core_fnc_recordDataChange;

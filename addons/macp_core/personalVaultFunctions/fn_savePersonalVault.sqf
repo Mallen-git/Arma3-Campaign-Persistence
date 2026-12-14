@@ -6,6 +6,7 @@
 
 	Parameter(s):
 		0: STRING - UID of player requesting
+		1: BOOLEAN - (Optional, default true) Whether the changed values should be stored to disk
 
 	Returns:
 		None
@@ -13,7 +14,7 @@
 	Examples:
 		["123456789"] call macp_core_fnc_savePersonalVault;
 */
-params [["_requestedUID", "NOTSUPPLIED", [""]]];
+params [["_requestedUID", "NOTSUPPLIED", [""]], ["_saveToDisk", true, [true]]];
 
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_savePersonalVault ran on client, not server")};
@@ -103,4 +104,4 @@ if (not _simAlreadyEnabled) then
 };
 
 //update personal vault contents and save
-_playerProfile set ["personalVault", [_containers, _weapons, _mags, _items]];
+[["players", _requestedUID, "personalVault"], [_containers, _weapons, _mags, _items], _saveToDisk] call macp_core_fnc_recordDataChange;

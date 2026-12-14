@@ -2,32 +2,31 @@
 	Author: Mallen
 
 	Description:
-		saves all players kits and vaults, saves to profile namespace
+		saves all players kits, saves to profile namespace
 
 	Parameter(s):
-		None
+		0: BOOLEAN - (Optional, default false) Whether vaults are saved (only on endgame)
+
 
 	Returns:
 		None
 
 	Examples:
-		call macp_core_fnc_saveAllKitsAndVaults;
+		call macp_core_fnc_saveAllKits;
 */
+params ["_saveVaults", false, [true]];
 
 //always on server
-if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllKitsAndVaults ran on client, not server")};
+if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllKits ran on client, not server")};
 
 //get all current players profiles
 private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
-
-[] call macp_core_fnc_saveSharedVault;
 
 {
 	private _playerUID = _x;
 	private _playerProfile = _y;
 
-	//save players vault (handles people not on server gracefully)
-	[_playerUID] call macp_core_fnc_savePersonalVault;
+	[_playerUID, false] call macp_core_fnc_savePersonalVault;
 
 	private _playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
@@ -35,11 +34,11 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	if ((isNull _playerUnit) or (not (alive _playerUnit)) or (not (_playerUnit getVariable ["macp_initialized", false]))) then {continue;};
 
 	//update last used name
-	_playerProfile set ["lastUsedName", name _playerUnit];
+	[["players", _playerUID, "lastUsedName"], name _playerUnit, false] call macp_core_fnc_recordDataChange;
 
 	//get player inventory and save
 	private _playerLoadout = getUnitLoadout _playerUnit;
-	_playerProfile set ["currentInventory", _playerLoadout];
+	[["players", _playerUID, "currentInventory"], _playerLoadout, false] call macp_core_fnc_recordDataChange;
 
 	//get misc player statuses and trainings
 	private _engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
@@ -49,12 +48,16 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 
 	//save misc player statuses and trainings
-	_playerProfile set ["playerEngineerLevel", _engineerLevel];
-	_playerProfile set ["playerMedicalLevel", _medicLevel];
-	_playerProfile set ["playerEODStatus", _eodStatus];
-	_playerProfile set ["medicalStatus", _medicalStatus];
-	_playerProfile set ["rationValues", _rationValues];
-
+	[["players", _playerUID, "playerEngineerLevel", false], _engineerLevel] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "playerMedicalLevel", false], _medicLevel] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "playerEODStatus", false], _eodStatus] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "medicalStatus", false], _medicalStatus] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "rationValues", false], _rationValues] call macp_core_fnc_recordDataChange;
 } forEach _allPlayerProfiles;
 
-saveProfileNamespace;
+if (_saveVaults) then
+{
+	call macp_core_fnc_saveSharedVault;
+} else {
+	saveProfileNamespace;
+};

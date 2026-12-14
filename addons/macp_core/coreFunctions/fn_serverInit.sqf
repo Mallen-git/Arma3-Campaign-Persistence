@@ -40,10 +40,12 @@ private _currentSaveFileVersion = [1,4,0];
 private _campaignVersion = _rawCampaignData get "ver";
 if (_currentSaveFileVersion isNotEqualTo _campaignVersion) exitWith {diag_log (text "MACP - ERROR: Raw campaign data cannot be updated to latest save version, persistance is not active");};
 
-
 macp_currentCampaignDataServer = _rawCampaignData;
+macp_syncOriginalData = +_rawCampaignData;
+macp_syncFullDelta = createHashMap;
+macp_personalSyncs = createHashMap;
 
-[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_clientInit", 0, true];
+[_logic] remoteExec ["macp_core_fnc_clientInit", 0, true];
 
 //check if we have the current key already saved on the server
 private _key = macp_currentCampaignDataServer get "key";
@@ -63,8 +65,13 @@ missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 
 //when mission is ended make sure all data is saved and distributed to clients
 addMissionEventHandler ["Ended", {
-	call macp_core_fnc_saveAllKitsAndVaults;
-	[macp_currentCampaignDataServer] remoteExec ["macp_core_fnc_recieveUpdatedData", -2];
+	[true] call macp_core_fnc_saveAllKits;
+	{
+		if ([getPlayerUID _x] call macp_core_fnc_canSaveCampaignData) then
+		{
+			[getPlayerUID _x, "SAVER"] call macp_core_fnc_sendUpdatedData;
+		};
+	} forEach allPlayers;
 }];
 
 //when a player disconnects create a snapshot of their loadout
@@ -80,7 +87,7 @@ addMissionEventHandler ["HandleDisconnect", {
 //autosave after 5 seconds of grace at mission start (so we dont accidentally save the editor kit)
 [{
 	[{
-		call macp_core_fnc_saveAllKitsAndVaults;
+		[false] call macp_core_fnc_saveAllKits;
 	}, macp_autoSaveTime] call CBA_fnc_addPerFrameHandler;
 }, [], 4.2649] call CBA_fnc_waitAndExecute;
 

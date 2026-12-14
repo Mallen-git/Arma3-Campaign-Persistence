@@ -29,10 +29,7 @@ if (_loadout isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Re
 private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested set current loadout for UID with no player profile")};
 
-private _playerProfile = _allPlayerProfiles get _requestedUID;
-_playerProfile set ["currentInventory", _loadout];
-
-saveProfileNamespace;
+[["players", _requestedUID, "currentInventory"], _loadout] call macp_core_fnc_recordDataChange;
 
 //get the unit for the UID
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;

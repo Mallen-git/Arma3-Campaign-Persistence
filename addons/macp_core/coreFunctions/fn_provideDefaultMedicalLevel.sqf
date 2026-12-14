@@ -25,6 +25,5 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 private _defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
 
 //set medical level in data
-macp_currentCampaignDataServer get "players" get _requestedUID set ["playerMedicalLevel", _defaultMedicalLevel];
+[["players", _requestedUID, "playerMedicalLevel"], _defaultMedicalLevel] call macp_core_fnc_recordDataChange;
 
-saveProfileNamespace;

@@ -25,6 +25,4 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 private _defaultEngineerLevel = macp_currentCampaignDataServer get "defaultEngineerLevel";
 
 //set engineer level in data
-macp_currentCampaignDataServer get "players" get _requestedUID set ["playerEngineerLevel", _defaultEngineerLevel];
-
-saveProfileNamespace;
+[["players", _requestedUID, "playerEngineerLevel"], _defaultEngineerLevel] call macp_core_fnc_recordDataChange;

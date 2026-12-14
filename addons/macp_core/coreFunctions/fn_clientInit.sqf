@@ -13,16 +13,22 @@
 	Examples:
 		[macp_currentCampaignDataServer] call macp_core_fnc_clientInit;
 */
-params [["_recievedData", "NOTSUPPLIED", [createHashMap]]];
+params [["_campaignManagerModule", "NOTSUPPLIED", [objNull]]];
 
 //if not a dedi server dont need to pickup loadouts
 if (not hasInterface) exitWith {};
 
 //if no campaign data is sent from server something is wrong, lets wait it out
-if (_recievedData isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Client init started with no campaign data sent")};
+if (_campaignManagerModule isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Client init started with no campaign data sent")};
+
+//get the raw campaign data assigned to variable
+private _rawCampaignData = _campaignManagerModule getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
+
+//upgrade save if needed, if upgrade failed abort
+[_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
 
 //save data to global variable on local
-macp_currentCampaignDataClient = _recievedData;
+macp_currentCampaignDataClient = _rawCampaignData;
 
 //wait until player unit and UID are available before initializing client services
 [{
@@ -32,7 +38,7 @@ macp_currentCampaignDataClient = _recievedData;
 	mcap_initialRespawn = false;
 
 	//refresh local data if JIP as it will be old
-	if (didJIP) then {[] remoteExec ["macp_core_fnc_askForUpdatedData", 2];};
+	if (didJIP) then {[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];};
 
 	//create player profile if it doesnt exist
 	[getPlayerUID player] remoteExec ["macp_core_fnc_createPlayerProfile", 2];
@@ -168,6 +174,6 @@ macp_currentCampaignDataClient = _recievedData;
 	//setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 	[{
 		if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
-		[] remoteExec ["macp_core_fnc_askForUpdatedData", 2];
+		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	}, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
 }, []] call CBA_fnc_waitUntilAndExecute;

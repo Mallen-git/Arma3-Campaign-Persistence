@@ -25,7 +25,4 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 private _defaultKit = macp_currentCampaignDataServer get "defaultKit";
 
 //get players profile
-private _playerProfile = macp_currentCampaignDataServer get "players" get _requestedUID;
-_playerProfile set ["currentInventory", _defaultKit];
-
-saveProfileNamespace;
+[["players", _requestedUID, "currentInventory"], _defaultKit] call macp_core_fnc_recordDataChange;
