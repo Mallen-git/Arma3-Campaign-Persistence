@@ -70,6 +70,8 @@ addMissionEventHandler ["Ended", {
 //when a player disconnects create a snapshot of their loadout
 addMissionEventHandler ["HandleDisconnect", {
 	params ["_unit", "_id", "_uid", "_name"];
+	private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+	if (not (_uid in _allPlayerProfiles)) exitWith {false;};
 	[_uid, _unit] call macp_core_fnc_saveToCurrentInventory;
 	[_uid, "DISCONNECT", _unit] call macp_core_fnc_saveToPreviousInventorys;
 	false;
