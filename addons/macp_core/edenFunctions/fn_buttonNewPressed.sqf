@@ -73,7 +73,7 @@ switch (_workingDirName) do
 				["defaultMedicalLevel", 0],
 				["defaultEODStatus", false],
 				["defaultCustomValues", createHashMap],
-				["sharedVault", createHashMap],
+				["sharedVault", [[],[],[],[]]],
 				["ver", _currentSaveFileVersion]
 			]];
 			saveProfileNamespace;
