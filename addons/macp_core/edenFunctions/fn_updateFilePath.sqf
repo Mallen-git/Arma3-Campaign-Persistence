@@ -63,7 +63,7 @@ _availableOptionsPerItem = createHashMapFromArray [
 	["ver", [false, false, false]],
 	["previousInventorys", [false, false, true]],
 	["previousInventory", [false, false, true]],
-	["storageReason", [false, false, true]],
+	["storageReason", [false, false, false]],
 	["currentInventory", [false, true, true]],
 	["lastUsedName", [false, false, false]],
 	["personalVault", [false, true, false]],
