@@ -105,12 +105,12 @@ _folderLookup = createHashMap;
 				_action = [_actionName, _displayName, "", {true;}, {alive _target;}] call ace_interact_menu_fnc_createAction;
 				[_externalPlayer, 0, _parentFolder, _action] call ace_interact_menu_fnc_addActionToObject;
 
-				_parentFolder pushBack _actionName;
+				_parentFolder = _parentFolder + [_actionName];
 
 				_action = [("give_" + _actionName), "Give " + (name _externalPlayer) + " custom amount...", "",
 					{
 						params ["_target", "_player", "_params"];
-						[_target, (_params select 0)] call macp_core_fnc_openCustomGivingMenu;
+						[_target, _params] call macp_core_fnc_openCustomGivingMenu;
 					}, {
 						params ["_target", "_player", "_params"];
 						alive _target;
