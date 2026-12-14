@@ -23,6 +23,11 @@ if (not isServer) exitWith {};
 //get all campaign data saved on server
 _allCampaignData = profileNamespace getVariable ["macp_serverAllCampaignData", createHashMap];
 
+if (_allCampaignData isEqualTo createHashMap) then
+{
+	profileNamespace setVariable ["macp_serverAllCampaignData", _allCampaignData];
+};
+
 //get the raw campaign data assigned to variable
 _rawCampaignData = _logic getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
 
@@ -59,6 +64,7 @@ missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 //when mission is ended make sure all data is saved and distributed to clients
 addMissionEventHandler ["Ended", {
 	call macp_core_fnc_saveAllKitsAndVaults;
+	[[macp_currentCampaignDataServer], macp_core_fnc_recieveUpdatedData] remoteExec ["call", -2];
 }];
 
 //when a player disconnects create a snapshot of their loadout
@@ -80,6 +86,10 @@ addMissionEventHandler ["HandleDisconnect", {
 if (hasInterface) then
 {
 	_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+	if (_allCampaignData isEqualTo createHashMap) then
+	{
+		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
+	};
 	_allCampaignData set [_key, macp_currentCampaignDataServer];
 	saveProfileNamespace;
 };
@@ -88,8 +98,9 @@ if (hasInterface) then
 addMissionEventHandler ["OnUserAdminStateChanged", {
 	params ["_networkId", "_loggedIn", "_votedIn"];
 	_userInfo = getUserInfo _networkId;
+	if (_userInfo isEqualTo []) exitWith {};
 	_machineNetworkID = _userInfo select 1;
-	if (_loggedIn) then
+	if (_loggedIn or _votedIn) then
 	{
 		[[], macp_core_fnc_showAdminMenu] remoteExec ["call", _machineNetworkID];
 	} else {
