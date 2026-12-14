@@ -47,6 +47,11 @@ _containerObjects = everyContainer _vault;
 	_classname = _x select 0;
 	_containerObject = _x select 1;
 
+	//clear the container
+	clearItemCargoGlobal _containerObject;
+	clearMagazineCargoGlobal _containerObject;
+	clearWeaponCargoGlobal _containerObject;
+
 	//get the contents that should be in the container
 	_containerInventory = _containers select _forEachIndex select 1;
 
