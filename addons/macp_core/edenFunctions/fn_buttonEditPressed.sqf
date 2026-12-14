@@ -468,7 +468,7 @@ if (_selData in _arsenalItems) then
 				{
 					case "customValueKey":
 					{
-						if ((_newValue isNotEqualTo "") and (_newValue isNotEqualTo _oldValue)) then
+						if ((_newValue isNotEqualTo "") and (_newValue isNotEqualTo _oldValue) and (_newValue isNotEqualTo "customValueKey") and (not (_newValue in _parentCustomValues))) then
 						{
 							//move entry to the new key in the parent hashmap
 							_parentCustomValues set [_newValue, _workingHashmap];
