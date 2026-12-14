@@ -2,10 +2,10 @@ class CfgPatches
 {
 	class macp_core
 	{
-		units[] = {};
+		units[] = {"macp_campaignManager", "macp_restrictPersonalVault", "macp_sharedCampaignVault"};
 		weapons[] = {};
 		requiredVersion = 0.1;
-		requiredAddons[] = {"A3_3DEN", "3DEN", "A3_Data_F_Decade_Loadorder"};
+		requiredAddons[] = {"A3_3DEN", "3DEN", "A3_Data_F_Decade_Loadorder", "cba_main", "cba_settings", "cba_xeh", "ace_common", "ace_interact_menu", "ace_arsenal", "ace_medical"};
 	};
 };
 
@@ -21,7 +21,7 @@ class CfgPatches
 
 
 class Extended_PreInit_EventHandlers {
-  class My_pre_init_event {
+  class macp_settings_pre_init_event {
     init = "call compile preprocessFileLineNumbers 'macp_core\XEH_preInit.sqf'";
   };
 };
