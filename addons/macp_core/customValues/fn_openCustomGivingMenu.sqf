@@ -82,12 +82,12 @@ _display displayAddEventHandler ["Unload",
 	_playerUID = getPlayerUID player;
 	private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
 
-	//make sure player has enough to give based on current client knowledge (server re-validates authoritatively)
+	//make sure player has enough to give based on current client knowledge
 	if (_amountToGive > _myCurrentValue) exitWith {
 		hint format ["You cannot give %1 %2, you only have %3.", _amountToGive, _valueName, _myCurrentValue];
 	};
 
-	//request server to perform the transfer atomically and sync both clients
+	//request server to move the values as clients are wishy washy
 	private _targetUID = getPlayerUID _target;
 	[_playerUID, _targetUID, _valueName, _amountToGive] remoteExec ["macp_core_fnc_transferCustomValue", 2];
 
