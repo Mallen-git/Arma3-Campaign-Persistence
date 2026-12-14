@@ -122,8 +122,8 @@ _popUpDisplay displayAddEventHandler ["Unload",
 
 	_formData params ["_type", "_name", "_displayFormat", "_defaultValueStr", "_parentFolder", "_visible", "_transferable", "_propagate"];
 
-	//if name is empty dont save this
-	if (_name isEqualTo "") exitWith {};
+	//if name is empty, reserved, or already exists dont save this
+	if ((_name isEqualTo "") or (_name isEqualTo "customValueKey") or (_name in _workingHashmap)) exitWith {};
 
 	private _newEntry = "";
 
