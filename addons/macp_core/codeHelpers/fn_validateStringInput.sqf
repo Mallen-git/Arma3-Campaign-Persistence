@@ -376,7 +376,7 @@ _checkHashCorrect = {
 			//if its a hashmap do some recursion
 			case "HASHMAP": {
 				_result = [_checkHashCorrect, _correctDataChecking, _correctDataLocation, _y, _x] call _checkHashCorrect;
-				if (_result) then {_errorDetected = true;break;};
+				if (_result) then {_errorDetected = true;};
 			};
 
 			case "STRING": {};
@@ -388,18 +388,20 @@ _checkHashCorrect = {
 			//if its an array make sure its size is correct, if its not this will be caught and thrown
 			case "ARRAY": {
 				_size = _keyDataType select 1;
-				if ((count _y) isNotEqualTo _size) then {macp_globalErrorCode = ("""" + _x + """ should be an array with size" + str(_size) + " it is actually size " + str(count _y));_errorDetected = true;break;};
+				if ((count _y) isNotEqualTo _size) then {macp_globalErrorCode = ("""" + _x + """ should be an array with size" + str(_size) + " it is actually size " + str(count _y));_errorDetected = true;};
 			};
 
 			//if none of the above somethings wrong
-			default {macp_globalErrorCode = ("""" + _x + """ is not a Hashmap, String, or Array, it should be one of these");_errorDetected = true;break;};
+			default {macp_globalErrorCode = ("""" + _x + """ is not a Hashmap, String, or Array, it should be one of these");_errorDetected = true;};
 		};
+		if (_errorDetected) then {break;};
 	} forEach _currentHashmap;
+
 
 	if ((not _wildcardHashmap) and (not _errorDetected)) then
 	{
 		//make sure all expected items have been found, if not throw an error
-		if (count _expectedItems isNotEqualTo 0) exitWith {macp_globalErrorCode = ("Hashmap """ + _levelName + """ is missing keys: " + str(_expectedItems));true;};
+		if (count _expectedItems isNotEqualTo 0) exitWith {macp_globalErrorCode = ("Hashmap """ + _levelName + """ is missing keys: " + str(_expectedItems));_errorDetected = true;};
 	};
 
 	//no errors, exit with false to signify that
