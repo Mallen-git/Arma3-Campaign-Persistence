@@ -381,7 +381,7 @@ class macp_campaignManagerImport
 			idc = 1006;
 			text = "";
 			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
-			y = WINDOW_TOPAbs + 2 * CTRL_DEFAULT_H + 2 * GRID_H);
+			y = WINDOW_TOPAbs + 2 * CTRL_DEFAULT_H + 2 * GRID_H;
 			w = WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = WINDOW_HAbs - 29 * GRID_H;
 		};
@@ -390,7 +390,7 @@ class macp_campaignManagerImport
 			idc = 1007;
 			text = "Tool output...";
 			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
-			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H);
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
 			w = WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = CTRL_DEFAULT_H;
 			canModify = 0;
@@ -418,7 +418,7 @@ class macp_campaignManagerImport
 class macp_adminMenu
 {
 	idd = -1;
-	onLoad = "[[false], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];";
+	onLoad = "[[], macp_core_fnc_askForUpdatedData] remoteExec ['call', 2];";
 	class ControlsBackground
 	{
 		//Background controls
