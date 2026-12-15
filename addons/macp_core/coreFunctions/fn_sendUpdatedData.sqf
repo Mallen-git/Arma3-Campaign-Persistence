@@ -20,17 +20,16 @@ params [["_requestingUID", "NOTSUPPLIED", [""]], ["_level", "PLAYER", [""]]];
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData ran on client, not server")};
 
-private _target = objNull;
-if (isRemoteExecuted) then
+if (_requestingUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no UID requesting it")};
+
+
+private _target = _requestingUID call BIS_fnc_getUnitByUID;
+if ((isNull _target) and isRemoteExecuted) then
 {
 	_target = remoteExecutedOwner;
-} else {
-	_target = _requestingUID call BIS_fnc_getUnitByUID;
 };
 
-if (isNull _target) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no target to send to")};
-
-if (_requestingUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no UID requesting it")};
+if ((_target isEqualTo objNull) or (_target isEqualTo 0)) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no target to send to")};
 
 private _payload = createHashMap;
 
@@ -46,9 +45,13 @@ switch (_level) do
 
 		{
 			private _key = _x;
+
+			private _displayFormatChecker = _y getOrDefault ["displayFormat", "NONEFOUND"];
+			if (_displayFormatChecker isEqualTo "NONEFOUND") then {continue;};
+
 			private _value = _y get "value";
 
-			_payload set [_key, _value];
+			_payload set [["players", _requestingUID, "customValues", _key, "value"], _value];
 		} forEach _customValues;
 	};
 

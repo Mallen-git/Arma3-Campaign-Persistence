@@ -28,7 +28,18 @@ private _rawCampaignData = _campaignManagerModule getVariable ["macp_campaignDat
 [_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
 
 //save data to global variable on local
-macp_currentCampaignDataClient = _rawCampaignData;
+macp_currentCampaignDataClient = +_rawCampaignData;
+if (call macp_core_fnc_canSaveCampaignData) then
+{
+	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+	if (_allCampaignData isEqualTo createHashMap) then
+	{
+		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
+	};
+	private _key = macp_currentCampaignDataClient get "key";
+	_allCampaignData set [_key, macp_currentCampaignDataClient];
+	saveProfileNamespace;
+};
 
 //wait until player unit and UID are available before initializing client services
 [{
@@ -36,9 +47,6 @@ macp_currentCampaignDataClient = _rawCampaignData;
 }, {
 	//used to check if player is respawning on start (dont give default kit)
 	mcap_initialRespawn = false;
-
-	//refresh local data if JIP as it will be old
-	if (didJIP) then {[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];};
 
 	//create player profile if it doesnt exist
 	[getPlayerUID player] remoteExec ["macp_core_fnc_createPlayerProfile", 2];
@@ -59,6 +67,9 @@ macp_currentCampaignDataClient = _rawCampaignData;
 
 	//init personal vault
 	[getPlayerUID player] remoteExec ["macp_core_fnc_initPersonalVault", 2];
+
+	//refresh local data if JIP as it will be old
+	if (didJIP) then {[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];};
 
 	//init custom values
 	[getPlayerUID player] remoteExec ["macp_core_fnc_initCustomValues", 2];
@@ -173,7 +184,7 @@ macp_currentCampaignDataClient = _rawCampaignData;
 
 	//setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 	[{
-		if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
+		if (not (call macp_core_fnc_canSaveCampaignData)) exitWith {};
 		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	}, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
 }, []] call CBA_fnc_waitUntilAndExecute;

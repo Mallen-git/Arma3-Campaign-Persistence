@@ -5,14 +5,16 @@
 		saves contents of shared vault
 
 	Parameter(s):
-		None
+		0: BOOLEAN - (Optional, default true) Whether the changed values should be stored to disk
 
 	Returns:
 		None
 
 	Examples:
-		[] call macp_core_fnc_saveSharedVault;
+		[true] call macp_core_fnc_saveSharedVault;
 */
+params [["_saveToDisk", true, [true]]];
+
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveSharedVault ran on client, not server")};
 
@@ -94,4 +96,4 @@ if (not _simAlreadyEnabled) then
 };
 
 //update shared vault contents and save
-[["sharedVault"], [_containers, _weapons, _mags, _items]] call macp_core_fnc_recordDataChange;
+[["sharedVault"], [_containers, _weapons, _mags, _items], _saveToDisk] call macp_core_fnc_recordDataChange;

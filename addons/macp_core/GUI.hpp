@@ -492,7 +492,6 @@ class macp_adminMenu
 			w = 0.5 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
 			h = 0.5 * WINDOW_HAbs - 3 * CTRL_DEFAULT_H - 3 * GRID_H;
 			onLBSelChanged = "params ['_control', '_lbCurSel', '_lbSelection']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePrevInvList; [_display] call macp_core_fnc_updateCustomValuesList;";
-			onLoad = "params ['_control', '_newText']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updatePlayerList;";
 			class Items
 			{
 				class noSelection

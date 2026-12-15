@@ -14,7 +14,7 @@
 	Examples:
 		call macp_core_fnc_saveAllKits;
 */
-params ["_saveVaults", false, [true]];
+params [["_saveVaults", false, [true]]];
 
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllKits ran on client, not server")};
@@ -26,7 +26,10 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _playerUID = _x;
 	private _playerProfile = _y;
 
-	[_playerUID, false] call macp_core_fnc_savePersonalVault;
+	if (_saveVaults) then
+	{
+		[_playerUID, false] call macp_core_fnc_savePersonalVault;
+	};
 
 	private _playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
@@ -48,16 +51,16 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 
 	//save misc player statuses and trainings
-	[["players", _playerUID, "playerEngineerLevel", false], _engineerLevel] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "playerMedicalLevel", false], _medicLevel] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "playerEODStatus", false], _eodStatus] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "medicalStatus", false], _medicalStatus] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "rationValues", false], _rationValues] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "playerEngineerLevel"], _engineerLevel, false] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "playerMedicalLevel"], _medicLevel, false] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "playerEODStatus"], _eodStatus, false] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "medicalStatus"], _medicalStatus, false] call macp_core_fnc_recordDataChange;
+	[["players", _playerUID, "rationValues"], _rationValues, false] call macp_core_fnc_recordDataChange;
 } forEach _allPlayerProfiles;
 
 if (_saveVaults) then
 {
-	call macp_core_fnc_saveSharedVault;
-} else {
-	saveProfileNamespace;
+	[false] call macp_core_fnc_saveSharedVault;
 };
+
+saveProfileNamespace;

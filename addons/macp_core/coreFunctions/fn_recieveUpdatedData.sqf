@@ -13,12 +13,14 @@
 	Examples:
 		[_payload] call macp_core_fnc_recieveUpdatedData;
 */
-params [["_recievedPayload", "NOTSUPPLIED", [createHashMap]]];
+params [["_recievedPayload", "NOTSUPPLIED", [createHashMap]], ["_level", "PLAYER", [""]]];
 
 //always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_recieveUpdatedData ran on server, not client")};
 
 if (_recievedPayload isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Tried to recieve updated data but no data was supplied")};
+
+if (count _recievedPayload isEqualTo 0) exitWith {["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
 
 {
 	private _path = _x;
@@ -32,14 +34,18 @@ if (_recievedPayload isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - E
 		if (_forEachIndex isEqualTo ((count _path) - 1)) then
 		{
 			_workingHashmap set [_pathStep, _value];
+			if (_value isEqualTo "DELETETHISENTRY") then
+			{
+				_workingHashmap deleteAt _pathStep;
+			};
 		} else {
-			_workingHashmap = _workingHashmap get _pathStep;
+			_workingHashmap = _workingHashmap getOrDefault [_pathStep, createHashMap, true];
 		};
 	} forEach _path;
 } forEach _recievedPayload;
 
 //should data be commited to disk?
-if ([] call macp_core_fnc_canSaveCampaignData) then
+if ((call macp_core_fnc_canSaveCampaignData) and (_level isEqualTo "SAVER")) then
 {
 	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 	if (_allCampaignData isEqualTo createHashMap) then

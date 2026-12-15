@@ -25,6 +25,4 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested default ration values for UID with no player profile")};
 
 //reset ration values to default in data
-_allPlayerProfiles get _requestedUID set ["rationValues", [0, 0]];
-
 [["players", _requestedUID, "rationValues"], [0, 0]] call macp_core_fnc_recordDataChange;

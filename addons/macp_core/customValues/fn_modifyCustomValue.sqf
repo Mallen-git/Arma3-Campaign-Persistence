@@ -30,6 +30,12 @@ if (_valueName isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: 
 //need a new value to work with
 if (_newValue isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested modify custom value with no new value")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested modify custom value for player without a profile")};
+
+if (not (_valueName in (_allPlayerProfiles get _requestedUID get "customValues"))) exitWith {diag_log (text "MACP - ERROR: Requested modify custom value for player without the requested custom value")};
+
 [["players", _requestedUID, "customValues", _valueName, "value"], _newValue] call macp_core_fnc_recordDataChange;
 
 //get the unit for the UID

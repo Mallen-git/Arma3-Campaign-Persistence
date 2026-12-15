@@ -36,7 +36,9 @@ private _currentHashmap = macp_currentCampaignDataServer;
 		{
 			_currentHashmap deleteAt _x;
 		} else {
-			_currentHashmap set [_x, _newValue];
+			private _useValue = _newValue;
+			if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+			_currentHashmap set [_x, _useValue];
 		};
 	} else {
 		_currentHashmap = _currentHashmap getOrDefault [_x, createHashMap, true];
@@ -53,7 +55,7 @@ _currentHashmap = macp_syncOriginalData;
 {
 	if (_forEachIndex isEqualTo ((count _path) - 1)) then
 	{
-		_oldValue = _currentHashmap getOrDefault [_x, "NONEGIVENTOUS"];
+		_oldValue = _currentHashmap getOrDefault [_x, "DELETETHISENTRY"];
 	} else {
 		_currentHashmap = _currentHashmap getOrDefault [_x, createHashMap];
 	};
@@ -76,7 +78,7 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 	private _workingHashmap = objNull;
 
 	//if this is the full delta we need to do additional checks
-	if (_currentSync isEqualTo macp_syncFullDelta) then
+	if (_x isEqualTo "syncFullDelta") then
 	{
 		_isSyncFullDelta = true;
 	};
@@ -89,16 +91,20 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 		{
 			if (_workingPath isEqualTo _path) then
 			{
+				private _useValue = _newValue;
+				if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
 				// sqf-disable-next-line LNT008
-				_workingHashmap set [_x, _newValue];
+				_workingHashmap set [_x, _useValue];
+
 				if (_newValue isEqualTo "DELETETHISENTRY") then
 				{
 					// sqf-disable-next-line LNT008
 					_workingHashmap deleteAt _x;
 				};
+			} else {
+				// sqf-disable-next-line LNT008
+				_workingHashmap = _workingHashmap getOrDefault [_x, createHashMap, true];
 			};
-			// sqf-disable-next-line LNT008
-			_workingHashmap = _workingHashmap get _x;
 		} else {
 			//otherwise keep going down the path, there may be an overarching somewhere
 			if (_workingPath isEqualTo _path) then {break;};
@@ -120,7 +126,9 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 		{
 			if (not _fullDeltaCovered) then
 			{
-				_currentSync set [_path, _newValue];
+				private _useValue = _newValue;
+				if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+				_currentSync set [_path, _useValue];
 			} else {
 				if (_path in _currentSync) then
 				{
@@ -128,9 +136,45 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 				};
 			};
 		} else {
-			_currentSync set [_path, _newValue];
+			private _useValue = _newValue;
+			if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+			_currentSync set [_path, _useValue];
 		};
 	};
+
+} forEach macp_personalSyncs;
+
+//now double check for children when parents exist
+{
+	private _currentSync = _y;
+	private _keysToDelete = [];
+
+	{
+		private _recordedPath = _x;
+
+		if (_recordedPath isEqualTo _path) then {continue;};
+
+		if ((count _recordedPath ) >= (count _path)) then
+		{
+			private _badFound = false;
+			{
+				if (_x isNotEqualTo (_recordedPath select _forEachIndex)) then
+				{
+					_badFound = true;
+					break;
+				};
+			} forEach _path;
+
+			if (not _badFound) then
+			{
+				_keysToDelete pushBack _recordedPath;
+			};
+		};
+	} forEach _currentSync;
+
+	{
+		_currentSync deleteAt _x;
+	} forEach _keysToDelete;
 
 } forEach macp_personalSyncs;
 

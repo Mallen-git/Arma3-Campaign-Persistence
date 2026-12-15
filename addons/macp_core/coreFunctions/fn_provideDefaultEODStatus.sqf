@@ -21,6 +21,10 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_provideD
 //need a UID to work with
 if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested default EOD status with no supplied UID")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested default EOD status for player without a profile")};
+
 //get default EOD status
 private _defaultEODStatus = macp_currentCampaignDataServer get "defaultEODStatus";
 

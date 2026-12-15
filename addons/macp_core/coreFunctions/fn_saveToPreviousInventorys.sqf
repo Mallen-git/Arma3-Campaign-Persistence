@@ -116,6 +116,3 @@ if ((count _previousInventorys) > 5) then
 		[["players", _requestedUID, "previousInventorys", ((_sortableEntries select _i) select 6)], "DELETETHISENTRY"] call macp_core_fnc_recordDataChange;
 	};
 };
-
-saveProfileNamespace;
-

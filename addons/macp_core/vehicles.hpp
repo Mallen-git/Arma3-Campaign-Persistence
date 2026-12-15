@@ -53,7 +53,7 @@ class CfgVehicles
 				property = "macp_campaignManager_campaignData";
 				displayName = "Campaign Data";
 				tooltip = "Key used tie campaign missions together";
-				expression = "_this setVariable ['macp_campaignData',_value];";
+				expression = "_this setVariable ['macp_campaignData',_value,true];";
 
 			};
 		};
