@@ -19,6 +19,7 @@ MACP includes the following features currently:
 - Automatic kit saving which persists between missions and gracefully handles mission ending, client crashes, and even server crashes!
 - Customizable default kit for new players and players re-spawning
 - Personal private vault for each person to store loot without risking it in battle
+- Shared campaign vault, for putting the items everyone in the campaign might like to use
 - Custom value tracking, for money, reputation, anything you like!
 - Kit snapshots on death and disconnect allowing rollbacks in case someone got Arma'd
 - Comprehensive campaign management tool allowing easy and intuitive management of campaigns
@@ -28,7 +29,6 @@ MACP includes the following features currently:
 With planned features such as:
 
 - Offline Vault Management
-- Shared campaign vault
 - Personal and shared garages for vic storage
 
 ## LICENSE
