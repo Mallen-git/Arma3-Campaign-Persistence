@@ -45,7 +45,7 @@ if (count _recievedPayload isEqualTo 0) exitWith {["macp_recievedUpdatedData", [
 } forEach _recievedPayload;
 
 //should data be commited to disk?
-if ((call macp_core_fnc_canSaveCampaignData) and (_level isEqualTo "SAVER")) then
+if (([] call macp_core_fnc_canSaveCampaignData) and (_level isEqualTo "SAVER")) then
 {
 	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 	if (_allCampaignData isEqualTo createHashMap) then

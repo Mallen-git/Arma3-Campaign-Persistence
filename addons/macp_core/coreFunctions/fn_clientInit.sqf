@@ -29,7 +29,7 @@ private _rawCampaignData = _campaignManagerModule getVariable ["macp_campaignDat
 
 //save data to global variable on local
 macp_currentCampaignDataClient = +_rawCampaignData;
-if (call macp_core_fnc_canSaveCampaignData) then
+if ([] call macp_core_fnc_canSaveCampaignData) then
 {
 	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 	if (_allCampaignData isEqualTo createHashMap) then
@@ -184,7 +184,7 @@ if (call macp_core_fnc_canSaveCampaignData) then
 
 	//setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 	[{
-		if (not (call macp_core_fnc_canSaveCampaignData)) exitWith {};
+		if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
 		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	}, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
 }, []] call CBA_fnc_waitUntilAndExecute;
