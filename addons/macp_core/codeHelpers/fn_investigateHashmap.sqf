@@ -15,7 +15,7 @@
 	Examples:
 		[_hashmapIdentifiers, _newHashmap, _childrenHashmaps] call macp_core_fnc_investigateHashmap;
 */
-params[["_hashmapIdentifiers", objNull, [createHashMap]], ["_workingHashMap", objNull, [createHashMap]], ["_allHashmaps", false, [false]]];
+params[["_hashmapIdentifiers", createHashMap, [createHashMap]], ["_workingHashMap", createHashMap, [createHashMap]], ["_allHashmaps", false, [false]]];
 
 {
 	private _key = _x;

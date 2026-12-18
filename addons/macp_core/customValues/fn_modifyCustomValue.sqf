@@ -16,7 +16,7 @@
 		["123456789", "Money", 1234] call macp_core_fnc_modifyCustomValue;
 */
 
-params [["_requestedUID", "NOTSUPPLIED", [""]], ["_valueName", "NOTSUPPLIED", [""]], ["_newValue", "NOTSUPPLIED", [0]]];
+params [["_requestedUID", "NOTSUPPLIED", [""]], ["_valueName", "NOTSUPPLIED", [""]], "_newValue"];
 
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_modifyCustomValue ran on client, not server")};
@@ -28,7 +28,7 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 if (_valueName isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested modify custom value with no supplied value name")};
 
 //need a new value to work with
-if (_newValue isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested modify custom value with no new value")};
+if (not (_newValue isEqualType 0)) exitWith {diag_log (text "MACP - ERROR: Requested modify custom value with no new value")};
 
 //if player has no profile leave
 private _allPlayerProfiles = macp_currentCampaignDataServer get "players";

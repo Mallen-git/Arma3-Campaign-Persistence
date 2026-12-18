@@ -13,11 +13,11 @@
 	Examples:
 		[_hashmap] call macp_core_fnc_checkAndUpgradeSave;
 */
-params[["_saveFile", "NONEPROVIDED", [createHashMap]]];
+params[["_saveFile", createHashMap, [createHashMap]]];
 
 //check whether savefile is empty, if yes get all save files
 private _workingSaves = createHashMapFromArray [["default", _saveFile]];
-if (_saveFile isEqualTo "NONEPROVIDED") then
+if (_saveFile isEqualTo createHashMap) then
 {
 	_workingSaves = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 };

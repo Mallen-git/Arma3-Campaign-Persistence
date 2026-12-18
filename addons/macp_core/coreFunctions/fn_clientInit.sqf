@@ -13,13 +13,13 @@
 	Examples:
 		[macp_currentCampaignDataServer] call macp_core_fnc_clientInit;
 */
-params [["_campaignManagerModule", "NOTSUPPLIED", [objNull]]];
+params [["_campaignManagerModule", objNull, [objNull]]];
 
 //if not a dedi server dont need to pickup loadouts
 if (not hasInterface) exitWith {};
 
 //if no campaign data is sent from server something is wrong, lets wait it out
-if (_campaignManagerModule isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Client init started with no campaign data sent")};
+if (isNull _campaignManagerModule) exitWith {diag_log (text "MACP - ERROR: Client init started with no campaign data sent")};
 
 //get the raw campaign data assigned to variable
 private _rawCampaignData = _campaignManagerModule getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
