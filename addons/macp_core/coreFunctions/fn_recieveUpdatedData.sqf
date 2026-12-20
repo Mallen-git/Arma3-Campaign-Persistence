@@ -18,9 +18,7 @@ params [["_recievedPayload", createHashMap, [createHashMap]], ["_level", "PLAYER
 //always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_recieveUpdatedData ran on server, not client")};
 
-if (_recievedPayload isEqualTo createHashMap) exitWith {diag_log (text "MACP - ERROR: Tried to recieve updated data but no data was supplied")};
-
-if (count _recievedPayload isEqualTo 0) exitWith {["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
+if (_recievedPayload isEqualTo createHashMap) exitWith {["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
 
 {
 	private _path = _x;
