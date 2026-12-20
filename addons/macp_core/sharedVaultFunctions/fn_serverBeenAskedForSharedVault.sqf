@@ -62,6 +62,12 @@ _vault setVariable ["macp_currentlyLoanedTo", _requestingVault, true];
 				_itemsToRemove pushBack _x;
 				continue;
 			};
+
+			if (not (alive _unit)) then
+			{
+				_itemsToRemove pushBack _x;
+				continue;
+			};
 		} forEach _playerList;
 
 		//clean up player list
