@@ -40,6 +40,7 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 
 	//get misc player statuses and trainings
 	private _engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
+	if (_engineerLevel isEqualType true) then {_engineerLevel = parseNumber _engineerLevel};
 	private _medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
 	private _eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
 	private _medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
