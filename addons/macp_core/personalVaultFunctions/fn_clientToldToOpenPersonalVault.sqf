@@ -26,10 +26,12 @@ if (isNull _vault) exitWith {diag_log (text "MACP - ERROR: Told to open personal
 player action ["Gear", _vault];
 [{!isNull findDisplay 602},
 {
+	macp_currentVault = _this;
 	//when the player closes the vault let the server know and remove this EH
 	player addEventHandler ["InventoryClosed", {
 		params ["_unit", "_container"];
-		[_container] remoteExec ["macp_core_fnc_closePersonalVault", 2];
+		[macp_currentVault] remoteExec ["macp_core_fnc_closePersonalVault", 2];
+		macp_currentVault = nil;
 		player removeEventHandler [_thisEvent, _thisEventHandler];
 	}];
 }, _vault, 5,
