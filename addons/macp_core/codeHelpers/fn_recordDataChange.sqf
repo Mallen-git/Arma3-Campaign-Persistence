@@ -37,7 +37,7 @@ private _currentHashmap = macp_currentCampaignDataServer;
 			_currentHashmap deleteAt _x;
 		} else {
 			private _useValue = _newValue;
-			if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+			if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
 			_currentHashmap set [_x, _useValue];
 		};
 	} else {
@@ -92,7 +92,7 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 			if (_workingPath isEqualTo _path) then
 			{
 				private _useValue = _newValue;
-				if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+				if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
 				// sqf-disable-next-line LNT008
 				_workingHashmap set [_x, _useValue];
 
@@ -127,7 +127,7 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 			if (not _fullDeltaCovered) then
 			{
 				private _useValue = _newValue;
-				if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+				if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
 				_currentSync set [_path, _useValue];
 			} else {
 				if (_path in _currentSync) then
@@ -137,7 +137,7 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 			};
 		} else {
 			private _useValue = _newValue;
-			if ((_newValue isEqualType []) or (_newValue isEqualType createHashMap)) then { _useValue = +_newValue };
+			if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
 			_currentSync set [_path, _useValue];
 		};
 	};
