@@ -35,8 +35,11 @@ if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - 
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 
 //check player is online before setting unit
-if (not isNull _requestedUIDUnit) then
+if (not (isNull _requestedUIDUnit)) then
 {
-	//set inventory
-	[_requestedUID] call macp_core_fnc_provideCurrentLoadout;
+	if (alive _requestedUIDUnit) then
+	{
+		//set inventory
+		[_requestedUID] call macp_core_fnc_provideCurrentLoadout;
+	};
 };
