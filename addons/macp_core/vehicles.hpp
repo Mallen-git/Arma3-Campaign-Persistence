@@ -53,7 +53,7 @@ class CfgVehicles
 				property = "macp_campaignManager_campaignData";
 				displayName = "Campaign Data";
 				tooltip = "Key used tie campaign missions together";
-				expression = "_this setVariable ['macp_campaignData',_value,true];";
+				expression = "_this setVariable ['macp_campaignData',_value];";
 
 			};
 		};
@@ -99,7 +99,7 @@ class CfgVehicles
 		transportMaxMagazines = 1;
 		transportMaxWeapons = 0;
 
-		class EventHandlers { init = "params ['_entity'];_entity addEventHandler ['ContainerOpened', { params ['_container', '_unit']; [_container] call macp_core_fnc_clientWantsSharedVault;}];"; };
+		class EventHandlers { init = "params ['_entity'];_entity addEventHandler ['ContainerOpened', { params ['_container', '_unit']; if (_unit isNotEqualTo player) exitWith {}; [_container] call macp_core_fnc_clientWantsSharedVault;}];"; };
 
 		class TransportBackpacks {};
 		class TransportItems {};
