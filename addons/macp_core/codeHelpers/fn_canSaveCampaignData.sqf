@@ -19,13 +19,8 @@ private _saveValue = false;
 //depending on CBA settings choice either save or dont save
 if (isServer) then
 {
-	if (hasInterface) then
-	{
-		_saveValue = true;
-	};
-
 	//no UID? can't save to that mate
-	if (_uidToCheck isEqualTo "NONEFOUND") exitWith {};
+	if (_uidToCheck isEqualTo "NONEFOUND") exitWith { _saveValue = hasInterface; };
 
 	private _requestedUIDUnit = _uidToCheck call BIS_fnc_getUnitByUID;
 
