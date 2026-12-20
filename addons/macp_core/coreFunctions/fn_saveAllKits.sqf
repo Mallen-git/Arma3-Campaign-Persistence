@@ -38,33 +38,31 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _playerLoadout = getUnitLoadout _playerUnit;
 	[["players", _playerUID, "currentInventory"], _playerLoadout, false] call macp_core_fnc_recordDataChange;
 
-	//get misc player statuses and trainings
-	private _engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
-	if (_engineerLevel isEqualType true) then {_engineerLevel = parseNumber _engineerLevel};
-	private _medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
-	private _eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
-	private _medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
-	private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
-
 	//save misc player statuses and trainings
 	if (macp_setEngineerLevel) then
 	{
+		private _engineerLevel = _playerUnit getVariable ["ace_isEngineer", parseNumber (_playerUnit getUnitTrait "engineer")];
+		if (_engineerLevel isEqualType true) then {_engineerLevel = parseNumber _engineerLevel};
 		[["players", _playerUID, "playerEngineerLevel"], _engineerLevel, false] call macp_core_fnc_recordDataChange;
 	};
 	if (macp_setMedicalLevel) then
 	{
+		private _medicLevel = _playerUnit getVariable ["ace_medical_medicClass", parseNumber (_playerUnit getUnitTrait "medic")];
 		[["players", _playerUID, "playerMedicalLevel"], _medicLevel, false] call macp_core_fnc_recordDataChange;
 	};
 	if (macp_setEOD) then
 	{
+		private _eodStatus = [_playerUnit] call ace_common_fnc_isEOD;
 		[["players", _playerUID, "playerEODStatus"], _eodStatus, false] call macp_core_fnc_recordDataChange;
 	};
 	if (macp_saveMedicalStatus) then
 	{
+		private _medicalStatus = [_playerUnit] call ace_medical_fnc_serializeState;
 		[["players", _playerUID, "medicalStatus"], _medicalStatus, false] call macp_core_fnc_recordDataChange;
 	};
 	if (macp_saveRationStatus) then
 	{
+		private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 		[["players", _playerUID, "rationValues"], _rationValues, false] call macp_core_fnc_recordDataChange;
 	};
 } forEach _allPlayerProfiles;
