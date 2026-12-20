@@ -38,17 +38,21 @@ private _defaultEngineerLevel = macp_currentCampaignDataServer get "defaultEngin
 private _defaultMedicalLevel = macp_currentCampaignDataServer get "defaultMedicalLevel";
 private _defaultEODStatus = macp_currentCampaignDataServer get "defaultEODStatus";
 
-if (not macp_setEngineerLevel) then
+if (not isNull _requestedUIDUnit) then
 {
-	_defaultEngineerLevel = _requestedUIDUnit getVariable ["ace_isEngineer", parseNumber (_requestedUIDUnit getUnitTrait "engineer")];
-};
-if (not macp_setMedicalLevel) then
-{
-	_defaultMedicalLevel = _requestedUIDUnit getVariable ["ace_medical_medicClass", parseNumber (_requestedUIDUnit getUnitTrait "medic")];
-};
-if (not macp_setEOD) then
-{
-	_defaultEODStatus = [_requestedUIDUnit] call ace_common_fnc_isEOD;
+	if (not macp_setEngineerLevel) then
+	{
+		_defaultEngineerLevel = _requestedUIDUnit getVariable ["ace_isEngineer", parseNumber (_requestedUIDUnit getUnitTrait "engineer")];
+		if (_defaultEngineerLevel isEqualType true) then {_defaultEngineerLevel = parseNumber _defaultEngineerLevel};
+	};
+	if (not macp_setMedicalLevel) then
+	{
+		_defaultMedicalLevel = _requestedUIDUnit getVariable ["ace_medical_medicClass", parseNumber (_requestedUIDUnit getUnitTrait "medic")];
+	};
+	if (not macp_setEOD) then
+	{
+		_defaultEODStatus = [_requestedUIDUnit] call ace_common_fnc_isEOD;
+	};
 };
 
 private _defaultKit = macp_currentCampaignDataServer get "defaultKit";
