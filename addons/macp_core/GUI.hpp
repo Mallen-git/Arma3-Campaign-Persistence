@@ -95,7 +95,7 @@ class macp_campaignManagerToolDialog
 			w = 0.7 * WINDOW_W_WIDE * GRID_W;
 			h = WINDOW_HAbs - 7 * CTRL_DEFAULT_H;
 			onLoad = "[] call macp_core_fnc_createPreviewCam;";
-			onUnload  = "[] call macp_core_fnc_destroyPreviewCam;";
+			onDestroy  = "[] call macp_core_fnc_destroyPreviewCam;";
 		};
 		class DataViewer: ctrlStaticMulti
 		{
