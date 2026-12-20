@@ -33,10 +33,10 @@ private _ownerUID = "NOTSUPPLIED";
 //if the vault is not assigned to anyone error out
 if (_ownerUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERROR: Requested personal vault closing on a vault without an owner (or not a vault at all)")};
 
+//save the contents of the vault
+[_ownerUID] call macp_core_fnc_savePersonalVault;
+
 //put the vault back into storage just next to 0,0,0
 detach _vault;
 _vault enableSimulationGlobal false;
 _vault setVehiclePosition [[10,0,0], [], 0, "CAN_COLLIDE"];
-
-//save the contents of the vault
-[_ownerUID] call macp_core_fnc_savePersonalVault;

@@ -5,8 +5,7 @@
 		saves all players kits, saves to profile namespace
 
 	Parameter(s):
-		0: BOOLEAN - (Optional, default false) Whether vaults are saved (only on endgame)
-
+		None
 
 	Returns:
 		None
@@ -14,7 +13,6 @@
 	Examples:
 		call macp_core_fnc_saveAllKits;
 */
-params [["_saveVaults", false, [true]]];
 
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveAllKits ran on client, not server")};
@@ -26,10 +24,7 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _playerUID = _x;
 	private _playerProfile = _y;
 
-	if (_saveVaults) then
-	{
-		[_playerUID, false] call macp_core_fnc_savePersonalVault;
-	};
+	[_playerUID, false] call macp_core_fnc_savePersonalVault;
 
 	private _playerUnit = _playerUID call BIS_fnc_getUnitByUID;
 
@@ -58,9 +53,6 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	[["players", _playerUID, "rationValues"], _rationValues, false] call macp_core_fnc_recordDataChange;
 } forEach _allPlayerProfiles;
 
-if (_saveVaults) then
-{
-	[false] call macp_core_fnc_saveSharedVault;
-};
+[false] call macp_core_fnc_saveSharedVault;
 
 saveProfileNamespace;

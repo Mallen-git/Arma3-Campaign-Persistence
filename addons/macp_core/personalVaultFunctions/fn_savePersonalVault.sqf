@@ -30,15 +30,10 @@ if (isNull _vault) exitWith {};
 private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 private _playerProfile = _allPlayerProfiles get _requestedUID;
 
-//check if sim is enabled on the vault, if its not, then enable it for inventory reading
-private _simAlreadyEnabled = false;
-if (simulationEnabled _vault) then
-{
-	_simAlreadyEnabled = true;
-} else {
-	_vault enableSimulationGlobal true;
-};
+//if sim is not enabled then the vault has already been saved on close, lets just skip as nothing could've changed the values during that time
+if (not simulationEnabled _vault) exitWith {};
 
+_vault enableSimulationGlobal true;
 
 private _containers = [];
 private _weapons = weaponsItemsCargo _vault;
@@ -96,12 +91,6 @@ private _classnamesToRemove = [];
 		_Items deleteAt _index;
 	};
 } forEach _classnamesToRemove;
-
-//maintain sim status from before saving
-if (not _simAlreadyEnabled) then
-{
-	_vault enableSimulationGlobal false;
-};
 
 //update personal vault contents and save
 [["players", _requestedUID, "personalVault"], [_containers, _weapons, _mags, _items], _saveToDisk] call macp_core_fnc_recordDataChange;

@@ -22,15 +22,10 @@ if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_saveShar
 private _vault = missionNamespace getVariable ["macp_sharedVaultInventory", objNull];
 if (isNull _vault) exitWith {};
 
-//check if sim is enabled on the vault, if its not, then enable it for inventory reading
-private _simAlreadyEnabled = false;
-if (simulationEnabled _vault) then
-{
-	_simAlreadyEnabled = true;
-} else {
-	_vault enableSimulationGlobal true;
-};
+//if sim is not enabled then the vault has already been saved on close, lets just skip as nothing could've changed the values during that time
+if (not simulationEnabled _vault) exitWith {};
 
+_vault enableSimulationGlobal true;
 
 private _containers = [];
 private _weapons = weaponsItemsCargo _vault;
@@ -88,12 +83,6 @@ private _classnamesToRemove = [];
 		_Items deleteAt _index;
 	};
 } forEach _classnamesToRemove;
-
-//maintain sim status from before saving
-if (not _simAlreadyEnabled) then
-{
-	_vault enableSimulationGlobal false;
-};
 
 //update shared vault contents and save
 [["sharedVault"], [_containers, _weapons, _mags, _items], _saveToDisk] call macp_core_fnc_recordDataChange;
