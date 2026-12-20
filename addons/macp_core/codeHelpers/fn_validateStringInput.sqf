@@ -19,18 +19,18 @@ params[["_input", "", [""]]];
 private _correctDataChecking = createHashMapFromArray [
 	["key", ["STRING"]],
 	["players", ["HASHMAP"]],
-	["ver", ["ARRAY", 3, "SCALAR"]],
-	["defaultKit", ["ARRAY", 10, "KIT"]],
+	["ver", ["ARRAY", [3], "SCALAR"]],
+	["defaultKit", ["ARRAY", [10], "KIT"]],
 	["defaultEngineerLevel", ["SCALAR"]],
 	["defaultMedicalLevel", ["SCALAR"]],
 	["defaultEODStatus", ["BOOL"]],
 	["defaultCustomValues", ["HASHMAP"]],
 	["previousInventorys", ["HASHMAP"]],
-	["previousInventory", ["ARRAY", 10, "KIT"]],
+	["previousInventory", ["ARRAY", [10], "KIT"]],
 	["storageReason", ["STRING"]],
-	["currentInventory", ["ARRAY", 10, "KIT"]],
+	["currentInventory", ["ARRAY", [10, 0], "KIT"]],
 	["lastUsedName", ["STRING"]],
-	["personalVault", ["ARRAY", 4, "VAULT"]],
+	["personalVault", ["ARRAY", [4], "VAULT"]],
 	["playerEngineerLevel", ["SCALAR"]],
 	["playerMedicalLevel", ["SCALAR"]],
 	["playerEODStatus", ["BOOL"]],
@@ -42,8 +42,8 @@ private _correctDataChecking = createHashMapFromArray [
 	["valueTransferable", ["BOOL"]],
 	["valueParentFolder", ["STRING"]],
 	["value", ["SCALAR"]],
-	["rationValues", ["ARRAY", 2, "SCALAR"]],
-	["sharedVault", ["ARRAY", 4, "VAULT"]]
+	["rationValues", ["ARRAY", [2], "SCALAR"]],
+	["sharedVault", ["ARRAY", [4], "VAULT"]]
 ];
 
 //used to make sure each hashmap has the correct items in it
@@ -418,7 +418,7 @@ private _checkHashCorrect = {
 			//if its an array make sure its size is correct, if its not this will be caught and thrown
 			case "ARRAY": {
 				private _size = _keyDataType select 1;
-				if ((count _y) isNotEqualTo _size) then
+				if (!((count _y) in _size)) then
 				{
 					macp_globalErrorCode = ("""" + _x + """ should be an array with size " + str(_size) + ", it is actually size " + str(count _y));
 					_errorDetected = true;

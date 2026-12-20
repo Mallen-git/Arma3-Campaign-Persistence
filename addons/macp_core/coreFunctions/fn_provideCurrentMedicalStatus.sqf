@@ -44,5 +44,11 @@ private _currentMedicalStatus = _allPlayerProfiles get _requestedUID get "medica
 //if allowed, tell player to set their own medical status (must be local)
 if (macp_saveMedicalStatus) then
 {
-	[_requestedUIDUnit, _currentMedicalStatus] remoteExec ["ace_medical_fnc_deserializeState", _requestedUIDUnit];
+	//if medical status is empty, full heal them
+	if (_currentMedicalStatus isEqualTo "") then
+	{
+		[_requestedUIDUnit] remoteExec ["ace_medical_treatment_fnc_fullHealLocal", _requestedUIDUnit];
+	} else {
+		[_requestedUIDUnit, _currentMedicalStatus] remoteExec ["ace_medical_fnc_deserializeState", _requestedUIDUnit];
+	};
 };
