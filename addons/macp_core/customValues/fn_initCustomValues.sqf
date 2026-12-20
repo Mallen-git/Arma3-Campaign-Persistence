@@ -28,8 +28,12 @@ private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 //need a unit to set custom values for
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested custom values init with UID that does not point to a unit")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested custom values init for player without a profile")};
+
 //get players profile
-private _rootCustomValues = macp_currentCampaignDataServer get "players" get _requestedUID get "customValues";
+private _rootCustomValues = _allPlayerProfiles get _requestedUID get "customValues";
 
 //track seperatly so folders can be created before values
 private _valuesToCreate = [];

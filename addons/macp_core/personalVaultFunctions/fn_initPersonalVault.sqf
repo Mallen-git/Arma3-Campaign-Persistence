@@ -25,8 +25,12 @@ if (_requestedUID isEqualTo "NOTSUPPLIED") exitWith {diag_log (text "MACP - ERRO
 private _existingVault = macp_personalVaultLists getOrDefault [_requestedUID, objNull];
 if (not isNull _existingVault) exitWith {};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested personal vault init for player without a profile")};
+
 //get players profile
-private _personalVault = macp_currentCampaignDataServer get "players" get _requestedUID get "personalVault";
+private _personalVault = _allPlayerProfiles get _requestedUID get "personalVault";
 
 //get item types in the vault
 _personalVault params ["_containers", "_weapons", "_mags", "_items"];
