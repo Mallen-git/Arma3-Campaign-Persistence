@@ -50,7 +50,7 @@ private _folderLookup = createHashMap;
 			_params params ["_displayName", "_displayFormatChecker"];
 
 			//get current value as of clients knowledge
-			private _value = macp_currentCampaignDataClient get "players" get (getPlayerUID player) get "customValues" get _displayName get "value";
+			private _value = macp_customValues getOrDefault [_displayName, 0];
 			//this should be updated in tandem to server knowledge from anyone modifying the data, recieveing the data in the function is simply too network intensive
 
 			private _actualDisplayName = _displayName + ": " + (format [_displayFormatChecker, _value]);

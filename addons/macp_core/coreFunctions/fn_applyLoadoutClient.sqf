@@ -18,5 +18,6 @@ params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]]];
 
 if (isNull _unit) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_applyLoadoutClient called with null unit")};
 
-_unit setUnitLoadout _loadout;
+if (_loadout isNotEqualTo []) then {_unit setUnitLoadout _loadout;};
+
 _unit setVariable ["macp_initialized", true, true];
