@@ -47,11 +47,26 @@ private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	private _rationValues = [(_playerUnit getVariable ["acex_field_rations_thirst", 0]), (_playerUnit getVariable ["acex_field_rations_hunger", 0])];
 
 	//save misc player statuses and trainings
-	[["players", _playerUID, "playerEngineerLevel"], _engineerLevel, false] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "playerMedicalLevel"], _medicLevel, false] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "playerEODStatus"], _eodStatus, false] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "medicalStatus"], _medicalStatus, false] call macp_core_fnc_recordDataChange;
-	[["players", _playerUID, "rationValues"], _rationValues, false] call macp_core_fnc_recordDataChange;
+	if (macp_setEngineerLevel) then
+	{
+		[["players", _playerUID, "playerEngineerLevel"], _engineerLevel, false] call macp_core_fnc_recordDataChange;
+	};
+	if (macp_setMedicalLevel) then
+	{
+		[["players", _playerUID, "playerMedicalLevel"], _medicLevel, false] call macp_core_fnc_recordDataChange;
+	};
+	if (macp_setEOD) then
+	{
+		[["players", _playerUID, "playerEODStatus"], _eodStatus, false] call macp_core_fnc_recordDataChange;
+	};
+	if (macp_saveMedicalStatus) then
+	{
+		[["players", _playerUID, "medicalStatus"], _medicalStatus, false] call macp_core_fnc_recordDataChange;
+	};
+	if (macp_saveRationStatus) then
+	{
+		[["players", _playerUID, "rationValues"], _rationValues, false] call macp_core_fnc_recordDataChange;
+	};
 } forEach _allPlayerProfiles;
 
 [false] call macp_core_fnc_saveSharedVault;
