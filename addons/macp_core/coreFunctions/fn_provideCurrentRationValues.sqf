@@ -34,8 +34,12 @@ if (not isNull _overideUnit) then
 //cant give the ration values to someone without a unit
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested current ration values with UID that does not point to a unit")};
 
-//get current medical status
-private _currentRationValues = macp_currentCampaignDataServer get "players" get _requestedUID get "rationValues";
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested current ration values for player without a profile")};
+
+//get current ration Values
+private _currentRationValues = _allPlayerProfiles get _requestedUID get "rationValues";
 _currentRationValues params ["_thirst", "_hunger"];
 
 //if allowed, set players ration values

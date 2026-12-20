@@ -34,8 +34,12 @@ if (not isNull _overideUnit) then
 //cant give the medical status to someone without a unit
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested current medical status with UID that does not point to a unit")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested current medical status for player without a profile")};
+
 //get current medical status
-private _currentMedicalStatus = macp_currentCampaignDataServer get "players" get _requestedUID get "medicalStatus";
+private _currentMedicalStatus = _allPlayerProfiles get _requestedUID get "medicalStatus";
 
 //if allowed, tell player to set their own medical status (must be local)
 if (macp_saveMedicalStatus) then

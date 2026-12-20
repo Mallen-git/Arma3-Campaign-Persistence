@@ -34,8 +34,12 @@ if (not isNull _overideUnit) then
 //cant give the EOD status to someone without a unit
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested current EOD status with UID that does not point to a unit")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested current EOD status for player without a profile")};
+
 //get current EOD status
-private _currentEODStatus = macp_currentCampaignDataServer get "players" get _requestedUID get "playerEODStatus";
+private _currentEODStatus = _allPlayerProfiles get _requestedUID get "playerEODStatus";
 
 //if allowed, set current EOD status on unit
 if (macp_setEOD) then

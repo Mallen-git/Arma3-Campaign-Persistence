@@ -34,8 +34,12 @@ if (not isNull _overideUnit) then
 //cant give the engineer level to someone without a unit
 if (isNull _requestedUIDUnit) exitWith {diag_log (text "MACP - ERROR: Requested current engineer level with UID that does not point to a unit")};
 
+//if player has no profile leave
+private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
+if (not (_requestedUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested current engineer level for player without a profile")};
+
 //get current engineer level
-private _currentEngineerLevel = macp_currentCampaignDataServer get "players" get _requestedUID get "playerEngineerLevel";
+private _currentEngineerLevel = _allPlayerProfiles get _requestedUID get "playerEngineerLevel";
 
 //if allowed, set current engineer level on unit
 if (macp_setEngineerLevel) then
