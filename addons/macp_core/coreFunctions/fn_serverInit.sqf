@@ -68,7 +68,7 @@ missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 [] call macp_core_fnc_initSharedVault;
 
 //when mission is ended make sure all data is saved and distributed to clients
-addMissionEventHandler ["Ended", {
+addMissionEventHandler ["MPEnded", {
 	call macp_core_fnc_saveAllKits;
 	{
 		if ([getPlayerUID _x] call macp_core_fnc_canSaveCampaignData) then
