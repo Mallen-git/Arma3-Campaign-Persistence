@@ -57,8 +57,14 @@ switch (_level) do
 
 	//anyone wanting to save the data
 	case "SAVER": {
-		if (_requestingUID in macp_personalSyncs) then {_style = "DELTA";} else {_style = "FULL";};
-		_payload = macp_personalSyncs getOrDefault [_requestingUID, +macp_currentCampaignDataServer];
+		if (_requestingUID in macp_personalSyncs) then
+		{
+			_style = "DELTA";
+			_payload = macp_personalSyncs get _requestingUID;
+		} else {
+			_style = "FULL";
+			_payload = +macp_currentCampaignDataServer;
+		};
 		macp_personalSyncs set [_requestingUID, createHashMap];
 	};
 };
