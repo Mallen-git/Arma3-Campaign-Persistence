@@ -25,8 +25,6 @@ if (isNull _vault) exitWith {};
 //if sim is not enabled then the vault has already been saved on close, lets just skip as nothing could've changed the values during that time
 if (not simulationEnabled _vault) exitWith {};
 
-_vault enableSimulationGlobal true;
-
 private _containers = [];
 private _weapons = weaponsItemsCargo _vault;
 private _mags = magazinesAmmoCargo _vault;
