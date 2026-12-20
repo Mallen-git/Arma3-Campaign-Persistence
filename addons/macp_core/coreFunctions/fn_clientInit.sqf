@@ -5,41 +5,18 @@
 		Starts up client services etc as needed
 
 	Parameter(s):
-		0: HASHMAP - All current campaign data
+		0: STRING - Key of the current campaign
 
 	Returns:
 		None
 
 	Examples:
-		[macp_currentCampaignDataServer] call macp_core_fnc_clientInit;
+		[] call macp_core_fnc_clientInit;
 */
-params [["_campaignManagerModule", objNull, [objNull]]];
+params[["_key", "NONE", [""]]];
 
 //if not a dedi server dont need to pickup loadouts
 if (not hasInterface) exitWith {};
-
-//if no campaign data is sent from server something is wrong, lets wait it out
-if (isNull _campaignManagerModule) exitWith {diag_log (text "MACP - ERROR: Client init started with no campaign data sent")};
-
-//get the raw campaign data assigned to variable
-private _rawCampaignData = _campaignManagerModule getVariable ["macp_campaignData", "NOCAMPAIGNSFOUNDRIP"];
-
-//upgrade save if needed, if upgrade failed abort
-[_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
-
-//save data to global variable on local
-macp_currentCampaignDataClient = +_rawCampaignData;
-if ([] call macp_core_fnc_canSaveCampaignData) then
-{
-	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-	if (_allCampaignData isEqualTo createHashMap) then
-	{
-		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
-	};
-	private _key = macp_currentCampaignDataClient get "key";
-	_allCampaignData set [_key, macp_currentCampaignDataClient];
-	saveProfileNamespace;
-};
 
 //wait until player unit and UID are available before initializing client services
 [{
@@ -47,6 +24,14 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 }, {
 	//used to check if player is respawning on start (dont give default kit)
 	mcap_initialRespawn = false;
+
+	//if a saver get the latest from the server
+	if ([] call macp_core_fnc_canSaveCampaignData) then
+	{
+		private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
+		macp_currentCampaignDataClient = _allCampaignData getOrDefault [_this, createHashMap];
+		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
+	};
 
 	//create player profile if it doesnt exist
 	[getPlayerUID player] remoteExec ["macp_core_fnc_createPlayerProfile", 2];
@@ -68,10 +53,9 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 	//init personal vault
 	[getPlayerUID player] remoteExec ["macp_core_fnc_initPersonalVault", 2];
 
-	//refresh local data if JIP as it will be old
-	if (didJIP) then {[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];};
-
 	//init custom values
+	macp_customValues = createHashMap;
+	[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	[getPlayerUID player] remoteExec ["macp_core_fnc_initCustomValues", 2];
 
 	//if admin, show admin menu
@@ -130,12 +114,7 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentRationValues", 2];
 		} else {
 			//request server to give me loadout i should have
-			if (macp_defaultKit) then
-			{
-				[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentLoadout", 2];
-			} else {
-				_unit setVariable ["macp_initialized", true, true];
-			};
+			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentLoadout", 2];
 
 			//request server to give me engineer and medic levels i should have
 			[getPlayerUID player] remoteExec ["macp_core_fnc_provideCurrentEngineerLevel", 2];
@@ -159,6 +138,8 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 			if (macp_defaultKit) then
 			{
 				[getPlayerUID player] remoteExec ["macp_core_fnc_provideDefaultLoadout", 2];
+			} else {
+				[getPlayerUID player, []] remoteExec ["macp_core_fnc_setCurrentLoadout", 2];
 			};
 			if (macp_setDefaultEngineerLevel) then
 			{
@@ -187,4 +168,4 @@ if ([] call macp_core_fnc_canSaveCampaignData) then
 		if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
 		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	}, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
-}, []] call CBA_fnc_waitUntilAndExecute;
+}, _key] call CBA_fnc_waitUntilAndExecute;

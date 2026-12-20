@@ -26,6 +26,8 @@ if (isServer) then
 
 	if (isNull _requestedUIDUnit) exitWith {};
 
+	if (hasInterface and (_requestedUIDUnit isEqualTo player)) exitWith { _saveValue = true; };
+
 	switch (macp_saveChoice) do
 	{
 		//only admin

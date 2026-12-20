@@ -36,7 +36,7 @@ private _txtValue = _display displayCtrl 5342;
 
 //get player's current balance for this custom value
 private _playerUID = getPlayerUID player;
-private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
+private _myCurrentValue = macp_customValues getOrDefault [_valueName, 0];
 
 //populate dialog fields
 _title ctrlSetText (format ["Give %1", _valueName]);
@@ -80,7 +80,7 @@ _display displayAddEventHandler ["Unload",
 
 	//get player's current balance for this custom value
 	_playerUID = getPlayerUID player;
-	private _myCurrentValue = macp_currentCampaignDataClient get "players" get _playerUID get "customValues" get _valueName get "value";
+	private _myCurrentValue = macp_customValues getOrDefault [_valueName, 0];
 
 	//make sure player has enough to give based on current client knowledge
 	if (_amountToGive > _myCurrentValue) exitWith {

@@ -31,7 +31,7 @@ private _currentHashmap = macp_currentCampaignDataServer;
 {
 	if (_forEachIndex isEqualTo ((count _path) - 1)) then
 	{
-		_oldValue = _currentHashmap getOrDefault [_x, "NONEGIVENTOUS", true];
+		_oldValue = _currentHashmap getOrDefault [_x, "NONEGIVENTOUS"];
 		if (_newValue isEqualTo "DELETETHISENTRY") then
 		{
 			_currentHashmap deleteAt _x;
@@ -45,43 +45,16 @@ private _currentHashmap = macp_currentCampaignDataServer;
 	};
 } forEach _path;
 
-if (_oldValue isEqualTo _newValue) exitWith {};
+if ((_oldValue isEqualTo _newValue) or ((_oldValue isEqualTo "NONEGIVENTOUS") and (_newValue isEqualTo "DELETETHISENTRY"))) exitWith {};
 
 if (_recordChangeToDisk) then {saveProfileNamespace;};
-
-//check if data is actually the same for the full data and we don't have to edit it
-_oldValue = "";
-_currentHashmap = macp_syncOriginalData;
-{
-	if (_forEachIndex isEqualTo ((count _path) - 1)) then
-	{
-		_oldValue = _currentHashmap getOrDefault [_x, "DELETETHISENTRY"];
-	} else {
-		_currentHashmap = _currentHashmap getOrDefault [_x, createHashMap];
-	};
-} forEach _path;
-
-private _fullDeltaCovered = false;
-if (_oldValue isEqualTo _newValue) then
-{
-	_fullDeltaCovered = true;
-};
-
-macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFullDelta]]);
 
 //check if deltas have a path already covering requested data (such as a higher folder)
 {
 	private _currentSync = _y;
-	private _isSyncFullDelta = false;
 	private _workingPath = [];
 	private _overArchingFolderFound = false;
 	private _workingHashmap = objNull;
-
-	//if this is the full delta we need to do additional checks
-	if (_x isEqualTo "syncFullDelta") then
-	{
-		_isSyncFullDelta = true;
-	};
 
 	{
 		_workingPath pushBack _x;
@@ -113,33 +86,26 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 			//overarching found! move to hashmap traversal
 			if (_temp isNotEqualTo "NONEGIVENTOUS") then
 			{
-				_overArchingFolderFound = true;
-				_workingHashmap = _temp;
+				if (_temp isEqualTo "DELETETHISENTRY") then
+				{
+						_temp = createHashMap;
+						_currentSync set [+_workingPath, _temp];
+				};
+				if (_temp isEqualType createHashMap) then
+				{
+						_overArchingFolderFound = true;
+						_workingHashmap = _temp;
+				};
 			};
 		};
 	} forEach _path;
 
-	//if no overarching found then set the data in the path, or remove if full delta and not needed
+	//if no overarching found then set the data in the path
 	if (not _overArchingFolderFound) then
 	{
-		if (_isSyncFullDelta) then
-		{
-			if (not _fullDeltaCovered) then
-			{
-				private _useValue = _newValue;
-				if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
-				_currentSync set [_path, _useValue];
-			} else {
-				if (_path in _currentSync) then
-				{
-					_currentSync deleteAt _path;
-				};
-			};
-		} else {
-			private _useValue = _newValue;
-			if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
-			_currentSync set [_path, _useValue];
-		};
+		private _useValue = _newValue;
+		if (_newValue isEqualTypeAny [[], createHashMap]) then { _useValue = +_newValue };
+		_currentSync set [_path, _useValue];
 	};
 
 } forEach macp_personalSyncs;
@@ -177,5 +143,3 @@ macp_personalSyncs merge (createHashMapFromArray [["syncFullDelta", macp_syncFul
 	} forEach _keysToDelete;
 
 } forEach macp_personalSyncs;
-
-macp_personalSyncs deleteAt "syncFullDelta";

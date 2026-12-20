@@ -20,6 +20,11 @@ params [
 //only run on server
 if (not isServer) exitWith {};
 
+//check there is only one campaign manager
+private _allLogic = allMissionObjects "Logic";
+private _allManagers = _allLogic select {(typeOf _x) isEqualTo "macp_campaignManager";};
+if (count _allManagers isNotEqualTo 1) exitWith {diag_log (text "MACP - ERROR: Multiple Campaign managers found, aborting");};
+
 //get all campaign data saved on server
 private _allCampaignData = profileNamespace getVariable ["macp_serverAllCampaignData", createHashMap];
 
@@ -41,14 +46,13 @@ private _campaignVersion = _rawCampaignData get "ver";
 if (_currentSaveFileVersion isNotEqualTo _campaignVersion) exitWith {diag_log (text "MACP - ERROR: Raw campaign data cannot be updated to latest save version, persistance is not active");};
 
 macp_currentCampaignDataServer = _rawCampaignData;
-macp_syncOriginalData = +_rawCampaignData;
-macp_syncFullDelta = createHashMap;
 macp_personalSyncs = createHashMap;
 
-[_logic] remoteExec ["macp_core_fnc_clientInit", 0, true];
+private _key = macp_currentCampaignDataServer get "key";
+
+[_key] remoteExec ["macp_core_fnc_clientInit", 0, true];
 
 //check if we have the current key already saved on the server
-private _key = macp_currentCampaignDataServer get "key";
 private _autosavedCampaignData = _allCampaignData getOrDefault [_key, macp_currentCampaignDataServer];
 
 //if it is, save it as a backup incase data was lost on client and this is a recovery effort
@@ -65,7 +69,7 @@ missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 
 //when mission is ended make sure all data is saved and distributed to clients
 addMissionEventHandler ["Ended", {
-	[true] call macp_core_fnc_saveAllKits;
+	call macp_core_fnc_saveAllKits;
 	{
 		if ([getPlayerUID _x] call macp_core_fnc_canSaveCampaignData) then
 		{
@@ -88,21 +92,9 @@ addMissionEventHandler ["HandleDisconnect", {
 //autosave after 5 seconds of grace at mission start (so we dont accidentally save the editor kit)
 [{
 	[{
-		[false] call macp_core_fnc_saveAllKits;
+		call macp_core_fnc_saveAllKits;
 	}, macp_autoSaveTime] call CBA_fnc_addPerFrameHandler;
 }, [], 4.2649] call CBA_fnc_waitAndExecute;
-
-//if player is server then autosave isnt needed, simply link the data correctly and go from there
-if (hasInterface) then
-{
-	_allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
-	if (_allCampaignData isEqualTo createHashMap) then
-	{
-		profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
-	};
-	_allCampaignData set [_key, macp_currentCampaignDataServer];
-	saveProfileNamespace;
-};
 
 //when an admin logs in or logs out tell them to either show or hide the admin menu
 addMissionEventHandler ["OnUserAdminStateChanged", {

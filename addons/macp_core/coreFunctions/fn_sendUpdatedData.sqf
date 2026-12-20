@@ -8,7 +8,6 @@
 		0: STRING - UID of player we're sending data to
 		1: STRING - (Optional, default "PLAYER") what level of data is sent, PLAYER is only custom values, SAVER is everything
 
-
 	Returns:
 		None
 
@@ -32,6 +31,7 @@ if ((isNull _target) and isRemoteExecuted) then
 if ((_target isEqualTo objNull) or (_target isEqualTo 0)) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData was called with no target to send to")};
 
 private _payload = createHashMap;
+private _style = "CUSTOMVALUES";
 
 switch (_level) do
 {
@@ -51,15 +51,16 @@ switch (_level) do
 
 			private _value = _y get "value";
 
-			_payload set [["players", _requestingUID, "customValues", _key, "value"], _value];
+			_payload set [_key, _value];
 		} forEach _customValues;
 	};
 
 	//anyone wanting to save the data
 	case "SAVER": {
-		_payload = macp_personalSyncs getOrDefault [_requestingUID, +macp_syncFullDelta, true];
+		if (_requestingUID in macp_personalSyncs) then {_style = "DELTA";} else {_style = "FULL";};
+		_payload = macp_personalSyncs getOrDefault [_requestingUID, +macp_currentCampaignDataServer];
 		macp_personalSyncs set [_requestingUID, createHashMap];
 	};
 };
 
-[_payload, _level] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
+[_payload, _level, _style] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
