@@ -367,7 +367,7 @@ private _checkHashCorrect = {
 		if (_wildcardHashmap) then
 		{
 			//if value is not a hashmap thats an issue
-			if ((typeName _y) isNotEqualTo "HASHMAP") then {macp_globalErrorCode = ("""" + _x + """ should be a hashmap, it is actually a " + (typeName _y));_errorDetected = true;break;};
+			if ((typeName _y) isNotEqualTo "HASHMAP") then {macp_globalErrorCode = (str(_x) + " should be a hashmap, it is actually a " + (typeName _y));_errorDetected = true;break;};
 
 			//next working level is stored in the expected items variable, grab it
 			private _workingLevelName = _expectedItems select 1;
@@ -388,7 +388,7 @@ private _checkHashCorrect = {
 		};
 
 		//if key not in the expected items its unexpected and can be thrown
-		if (not (_x in _expectedItems)) then {macp_globalErrorCode = ("""" + _x + """ should not be in hashmap " + _levelName);_errorDetected = true;break;};
+		if (not (_x in _expectedItems)) then {macp_globalErrorCode = (str(_x) + " should not be in hashmap " + _levelName);_errorDetected = true;break;};
 
 		//delete key from expected items to detect if something is missing from this level
 		_expectedItems deleteAt (_expectedItems find _x);
@@ -399,7 +399,7 @@ private _checkHashCorrect = {
 
 		//make sure value type is as expected, or error
 		private _typeName = _keyDataType select 0;
-		if ((typeName _y) isNotEqualTo _typeName) then {macp_globalErrorCode = ("""" + _x + """ should be a " + _typeName + ", it is actually a " + (typeName _y));_errorDetected = true;break;};
+		if ((typeName _y) isNotEqualTo _typeName) then {macp_globalErrorCode = (str(_x) + " should be a " + _typeName + ", it is actually a " + (typeName _y));_errorDetected = true;break;};
 
 		switch (_typeName) do
 		{
@@ -420,7 +420,7 @@ private _checkHashCorrect = {
 				private _size = _keyDataType select 1;
 				if (!((count _y) in _size)) then
 				{
-					macp_globalErrorCode = ("""" + _x + """ should be an array with size " + str(_size) + ", it is actually size " + str(count _y));
+					macp_globalErrorCode = (str(_x) + " should be an array with size " + str(_size) + ", it is actually size " + str(count _y));
 					_errorDetected = true;
 				} else {
 					if (_keyDataType select 2 isEqualTo "SCALAR") then
@@ -439,7 +439,7 @@ private _checkHashCorrect = {
 			};
 
 			//if none of the above somethings wrong
-			default {macp_globalErrorCode = ("""" + _x + """ is not a Hashmap, String, or Array, it should be one of these");_errorDetected = true;};
+			default {macp_globalErrorCode = (str(_x) + " is not a Hashmap, String, or Array, it should be one of these");_errorDetected = true;};
 		};
 		if (_errorDetected) then {break;};
 	} forEach _currentHashmap;
