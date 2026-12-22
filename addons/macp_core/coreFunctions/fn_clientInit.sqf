@@ -72,6 +72,13 @@ if (not hasInterface) exitWith {};
 		{
 			_result = true;
 		} else {
+			//check and remove null modules
+			private _checkingArray = macp_restrictPersonalVaultAreas select {isNull _x};
+			if (_checkingArray isNotEqualTo []) then
+			{
+				macp_restrictPersonalVaultAreas = macp_restrictPersonalVaultAreas - _checkingArray;
+			};
+
 			if (macp_restrictPersonalVaultAreas isEqualTo []) then
 			{
 				_result = true;
