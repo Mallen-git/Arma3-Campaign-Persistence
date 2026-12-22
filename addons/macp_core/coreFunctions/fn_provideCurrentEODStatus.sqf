@@ -45,4 +45,5 @@ private _currentEODStatus = _allPlayerProfiles get _requestedUID get "playerEODS
 if (macp_setEOD) then
 {
 	_requestedUIDUnit setVariable ["ACE_isEOD", _currentEODStatus, true];
+	_requestedUIDUnit setUnitTrait ["explosiveSpecialist", _currentEODStatus];
 };
