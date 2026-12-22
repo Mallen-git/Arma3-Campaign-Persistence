@@ -63,6 +63,13 @@ if (_selData in _arsenalItems) then
 		//wait until we are back in the eden interface
 		waitUntil {not (isNull (findDisplay 313))};
 
+		//if array is empty then usually its asking for kit on the unit the player is assigned to
+		//since we don't have that we just use an empty kit
+		if (_value isEqualTo []) then
+		{
+			_value = [[],[],[],[],[],[],"","",[],["","","","","",""]];
+		};
+
 		//set the dummys loadout to the current value
 		macp_dummy setUnitLoadout _value;
 
