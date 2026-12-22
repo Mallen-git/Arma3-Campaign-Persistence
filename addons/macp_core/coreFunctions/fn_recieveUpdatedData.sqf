@@ -22,7 +22,14 @@ if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_reci
 
 if ((_style in ["FULL", "DELTA"]) and _notify) then {systemChat "MACP - Saving Campaign Data...";};
 
-if (_recievedPayload isEqualTo createHashMap) exitWith {systemChat "MACP - Saved!";["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
+if (_recievedPayload isEqualTo createHashMap) exitWith
+{
+	if (_notify) then
+	{
+		systemChat "MACP - Saved!";
+	};
+	["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;
+};
 
 switch (_style) do {
 	case "CUSTOMVALUES":
