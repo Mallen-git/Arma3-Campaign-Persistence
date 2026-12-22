@@ -32,6 +32,7 @@ if ((_target isEqualTo objNull) or (_target isEqualTo 0)) exitWith {diag_log (te
 
 private _payload = createHashMap;
 private _style = "CUSTOMVALUES";
+private _issue = false;
 
 switch (_level) do
 {
@@ -39,7 +40,7 @@ switch (_level) do
 	case "PLAYER": {
 		//simply send the values of each of the custom values assigned to the player, its small so should be easy on the network
 		private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
-		if (not (_requestingUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested updated data for UID with no player profile")};
+		if (not (_requestingUID in _allPlayerProfiles)) exitWith {diag_log (text "MACP - ERROR: Requested updated data for UID with no player profile"); _issue = true;};
 
 		private _customValues = _allPlayerProfiles get _requestingUID get "customValues";
 
@@ -69,4 +70,7 @@ switch (_level) do
 	};
 };
 
-[_payload, _level, _style] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
+if (not _issue) then
+{
+	[_payload, _level, _style] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
+};
