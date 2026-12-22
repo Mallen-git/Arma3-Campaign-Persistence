@@ -5,7 +5,9 @@
 		recieves updated data delta and applies to local data
 
 	Parameter(s):
-		0: HASHMAP - A hashmap comprising of the path to a value, and what it shoulld be changed to
+		0: HASHMAP - The payload sent by the server
+		1: STRING - What type of data has been sent
+		2: BOOLEAN - (Optional, default false) Whether the player should recieve a notification when saving data
 
 	Returns:
 		None
@@ -13,12 +15,14 @@
 	Examples:
 		[_payload] call macp_core_fnc_recieveUpdatedData;
 */
-params [["_recievedPayload", createHashMap, [createHashMap]], ["_level", "PLAYER", [""]], ["_style", "CUSTOMVALUES", [""]]];
+params [["_recievedPayload", createHashMap, [createHashMap]], ["_style", "CUSTOMVALUES", [""]], ["_notify", false, [false]]];
 
 //always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_recieveUpdatedData ran on server, not client")};
 
-if (_recievedPayload isEqualTo createHashMap) exitWith {["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
+if ((_style in ["FULL", "DELTA"]) and _notify) then {systemChat "MACP - Saving Campaign Data...";};
+
+if (_recievedPayload isEqualTo createHashMap) exitWith {systemChat "MACP - Saved!";["macp_recievedUpdatedData", []] call CBA_fnc_localEvent;};
 
 switch (_style) do {
 	case "CUSTOMVALUES":
@@ -58,7 +62,7 @@ switch (_style) do {
 };
 
 //should data be commited to disk?
-if (([] call macp_core_fnc_canSaveCampaignData) and (_level isEqualTo "SAVER")) then
+if (([] call macp_core_fnc_canSaveCampaignData) and (_style in ["FULL", "DELTA"])) then
 {
 	private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 	if (_allCampaignData isEqualTo createHashMap) then
@@ -68,6 +72,9 @@ if (([] call macp_core_fnc_canSaveCampaignData) and (_level isEqualTo "SAVER")) 
 	private _key = macp_currentCampaignDataClient get "key";
 	_allCampaignData set [_key, macp_currentCampaignDataClient];
 	saveProfileNamespace;
+	if (_notify) then {systemChat "MACP - Saved!";};
+} else {
+	if ((_style in ["FULL", "DELTA"]) and _notify) then {systemChat "MACP - Saving failed, no premission";};
 };
 
 //tell anything waiting on updated data that it has been recieved

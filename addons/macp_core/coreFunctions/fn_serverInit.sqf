@@ -73,7 +73,7 @@ addMissionEventHandler ["MPEnded", {
 	{
 		if ([getPlayerUID _x] call macp_core_fnc_canSaveCampaignData) then
 		{
-			[getPlayerUID _x, "SAVER"] call macp_core_fnc_sendUpdatedData;
+			[getPlayerUID _x, "SAVER", true] call macp_core_fnc_sendUpdatedData;
 		};
 	} forEach allPlayers;
 }];

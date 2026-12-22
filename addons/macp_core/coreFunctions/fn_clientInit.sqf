@@ -30,7 +30,7 @@ if (not hasInterface) exitWith {};
 	{
 		private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 		macp_currentCampaignDataClient = _allCampaignData getOrDefault [_this, createHashMap];
-		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
+		[getPlayerUID player, "SAVER", false] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	};
 
 	//create player profile if it doesnt exist
@@ -55,7 +55,7 @@ if (not hasInterface) exitWith {};
 
 	//init custom values
 	macp_customValues = createHashMap;
-	[getPlayerUID player, "PLAYER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
+	[getPlayerUID player, "PLAYER", false] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	[getPlayerUID player] remoteExec ["macp_core_fnc_initCustomValues", 2];
 
 	//if admin, show admin menu
@@ -173,6 +173,6 @@ if (not hasInterface) exitWith {};
 	//setup client to ask for data on autosave +/- 2 seconds to space out saves between players
 	[{
 		if (not ([] call macp_core_fnc_canSaveCampaignData)) exitWith {};
-		[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
+		[getPlayerUID player, "SAVER", true] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
 	}, (macp_autoSaveTime - 2 + (random 4))] call CBA_fnc_addPerFrameHandler;
 }, _key] call CBA_fnc_waitUntilAndExecute;

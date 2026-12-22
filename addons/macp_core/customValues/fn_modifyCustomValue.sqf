@@ -42,4 +42,4 @@ if (not (_valueName in (_allPlayerProfiles get _requestedUID get "customValues")
 private _requestedUIDUnit = _requestedUID call BIS_fnc_getUnitByUID;
 if (isNull _requestedUIDUnit) exitWith {};
 
-[_requestedUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
+[_requestedUID, "PLAYER", false] call macp_core_fnc_sendUpdatedData;

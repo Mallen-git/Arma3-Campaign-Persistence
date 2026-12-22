@@ -7,6 +7,7 @@
 	Parameter(s):
 		0: STRING - UID of player we're sending data to
 		1: STRING - (Optional, default "PLAYER") what level of data is sent, PLAYER is only custom values, SAVER is everything
+		2: BOOLEAN - (Optional, default false) Whether the player should recieve a notification when saving data
 
 	Returns:
 		None
@@ -14,7 +15,7 @@
 	Examples:
 		["12345678"] call macp_core_fnc_sendUpdatedData;
 */
-params [["_requestingUID", "NOTSUPPLIED", [""]], ["_level", "PLAYER", [""]]];
+params [["_requestingUID", "NOTSUPPLIED", [""]], ["_level", "PLAYER", [""]], ["_notify", false, [false]]];
 
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_sendUpdatedData ran on client, not server")};
@@ -72,5 +73,5 @@ switch (_level) do
 
 if (not _issue) then
 {
-	[_payload, _level, _style] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
+	[_payload, _style, _notify] remoteExec ["macp_core_fnc_recieveUpdatedData", _target];
 };

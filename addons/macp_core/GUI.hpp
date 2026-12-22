@@ -575,6 +575,16 @@ class macp_adminMenu
 			onKillFocus = "params ['_control']; if ((ctrlText _control) isEqualTo '') then {_control ctrlSetText 'New Value...';};";
 		};
 
+		class ButtonSaveAndSync: ctrlButton
+		{
+			text = "Manual Save & Sync";
+			x = CENTER_X + 0.125 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H + 2 * CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			onButtonClick = "call macp_core_fnc_buttonSaveAndSyncPressed;";
+		};
+
 
 		class Close: ctrlButtonClose
 		{

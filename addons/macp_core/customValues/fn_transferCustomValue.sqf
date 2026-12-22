@@ -78,11 +78,11 @@ private _newTargetValue = (_targetHashmap get "value") + _amountToGive;
 //send updated data to both players
 if (not (isNull _giverUnit)) then
 {
-	[_giverUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
+	[_giverUID, "PLAYER", false] call macp_core_fnc_sendUpdatedData;
 	[format ["Gave %1 %2, you now have %3.", _amountToGive, _valueName, _newGiverValue]] remoteExec ["hint", _giverUnit];
 };
 if (not (isNull _targetUnit)) then
 {
-	[_targetUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
+	[_targetUID, "PLAYER", false] call macp_core_fnc_sendUpdatedData;
 	[format ["Recieved %1 %2, you now have %3.", _amountToGive, _valueName, _newTargetValue]] remoteExec ["hint", _targetUnit];
 };

@@ -83,6 +83,7 @@ class CfgFunctions
 			class buttonRestoreInvPressed {};
 			class buttonOpenVaultPressed {};
 			class buttonEditCustomValuePressed {};
+			class buttonSaveAndSyncPressed {};
 			class updatePlayerList {};
 			class updatePrevInvList {};
 			class updateCustomValuesList {};

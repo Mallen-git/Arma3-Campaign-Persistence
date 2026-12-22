@@ -94,5 +94,5 @@ if (isNull _requestedUIDUnit) then
 //send updated campaign data to the new player so client has their profile
 if (not (isNull _requestedUIDUnit)) then
 {
-	[_requestedUID, "PLAYER"] call macp_core_fnc_sendUpdatedData;
+	[_requestedUID, "PLAYER", false] call macp_core_fnc_sendUpdatedData;
 };

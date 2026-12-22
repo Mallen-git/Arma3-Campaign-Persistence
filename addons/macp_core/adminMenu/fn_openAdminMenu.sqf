@@ -62,4 +62,4 @@ _display displayAddEventHandler ["Unload", {
 }];
 
 //get updated campaign data from server
-[getPlayerUID player, "SAVER"] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
+[getPlayerUID player, "SAVER", false] remoteExec ["macp_core_fnc_sendUpdatedData", 2];
