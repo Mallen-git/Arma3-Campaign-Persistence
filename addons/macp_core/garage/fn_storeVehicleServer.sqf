@@ -55,6 +55,8 @@ if ((_limit > 0) and ((count _targetGarage) >= _limit)) exitWith
 	[format ["%1 is full (%2 / %3 vehicles).", _garageLabel, count _targetGarage, _limit]] remoteExec ["hint", _requesterUnit];
 };
 
+if (_vehicle getVariable ["macp_beingStored", false]) exitWith {["Vehicle is already being stored"] remoteExec ["hint", _requesterUnit];};
+
 //lock vehicle immediately to prevent concurrent store race conditions
 _vehicle setVariable ["macp_beingStored", true, true];
 
@@ -81,9 +83,12 @@ _vehicle setVariable ["ace_cargo_loaded", [], true];
 if (_loadedCargo isEqualType []) then
 {
 	{
-		if ((_x isEqualType objNull) and (not (isNull _x))) then
+		if (_x isEqualType objNull) then
 		{
-			deleteVehicle _x;
+			if (not (isNull _x)) then
+			{
+				deleteVehicle _x;
+			};
 		};
 	} forEach _loadedCargo;
 };
