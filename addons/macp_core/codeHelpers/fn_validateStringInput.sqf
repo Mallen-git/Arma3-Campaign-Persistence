@@ -76,7 +76,7 @@ private _correctDataLocation = createHashMapFromArray [
 	["customValue", ["displayFormat", "valueVisible", "valueTransferable", "valueParentFolder", "value"]],
 	["personalGarage", ["ALLHASHMAPS", "garageVehicle"]],
 	["sharedGarage", ["ALLHASHMAPS", "garageVehicle"]],
-	["garageVehicle", ["classname", "fuel", "damage", "hitPoints", "turretAmmo", "pylons", "inventory", "textures", "materials", "animations", "aceCargo", "supportCargo", "uavData", "storedBy", "storedTime"]]
+	["garageVehicle", ["classname", "fuel", "damage", "hitPoints", "turretAmmo", "pylons", "inventory", "textures", "materials", "animations", "aceCargo", "supportCargo", "uavData"]]
 ];
 
 //used to identify which keys are full of only hashmaps regardless of name

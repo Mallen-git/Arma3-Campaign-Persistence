@@ -62,9 +62,7 @@ private _displayNames = createHashMapFromArray [
 	["animations", "Animations"],
 	["aceCargo", "ACE Cargo"],
 	["supportCargo", "Support Cargo"],
-	["uavData", "UAV Data"],
-	["storedBy", "Stored By"],
-	["storedTime", "Stored Time"]
+	["uavData", "UAV Data"]
 ];
 
 private _listBox = _display displayCtrl 1500;
@@ -154,7 +152,7 @@ if (count _filePath >= 3) then
 		private _vehClass = _y getOrDefault ["classname", _x];
 		private _cfgName = getText (configFile >> "CfgVehicles" >> _vehClass >> "displayName");
 		if (_cfgName isEqualTo "") then {_cfgName = _vehClass;};
-		_displayName = _cfgName + " (" + (_y getOrDefault ["storedTime", _x]) + ")";
+		_displayName = _cfgName;
 	};
 
 	if (typeName _y isEqualTo "HASHMAP") then

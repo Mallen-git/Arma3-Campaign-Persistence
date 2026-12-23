@@ -63,9 +63,7 @@ private _displayNames = createHashMapFromArray [
 	["animations", "Animations"],
 	["aceCargo", "ACE Cargo"],
 	["supportCargo", "Support Cargo"],
-	["uavData", "UAV Data"],
-	["storedBy", "Stored By"],
-	["storedTime", "Stored Time"]
+	["uavData", "UAV Data"]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
@@ -112,9 +110,7 @@ private _availableOptionsPerItem = createHashMapFromArray [
 	["animations", [false, false, false]],
 	["aceCargo", [false, false, false]],
 	["supportCargo", [false, false, false]],
-	["uavData", [false, false, false]],
-	["storedBy", [false, false, false]],
-	["storedTime", [false, false, false]]
+	["uavData", [false, false, false]]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names
