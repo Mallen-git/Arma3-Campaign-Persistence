@@ -76,6 +76,17 @@ if (
 	[false, "Detach slingloads and ropes before storing"];
 };
 
+//vehicle-in-vehicle (ViV) cargo check
+if ((getVehicleCargo _vehicle) isNotEqualTo []) exitWith
+{
+	[false, "Unload vehicles from cargo before storing"];
+};
+
+if (not (isNull (isVehicleCargo _vehicle))) exitWith
+{
+	[false, "Unload this vehicle from its transport before storing"];
+};
+
 //garage restriction area check
 if (not ([_garageType, _playerUnit] call macp_core_fnc_isInGarageArea)) exitWith
 {
