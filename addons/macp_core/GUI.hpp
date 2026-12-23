@@ -1140,17 +1140,6 @@ class macp_garageDialog
 			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
 		};
 
-		class PreviewOverlay: ctrlStatic
-		{
-			idc = 6107;
-			text = "";
-			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
-			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
-			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
-			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
-			colorBackground[] = {0, 0, 0, 0};
-		};
-
 		class PreviewHint: ctrlStatic
 		{
 			idc = 6108;
