@@ -46,8 +46,10 @@ private _rawPylons = getAllPylonsInfo _vehicle;
 {
 	_x params ["_pylonIndex", "_pylonName", "_turretPath", "_magName", "_ammoCount", "_magID"];
 	_pylons pushBack [_pylonIndex, _turretPath, _magName, _ammoCount];
-	if ((_magName isNotEqualTo "") and (_magID isNotEqualTo -1)) then
+	if ((_magName isNotEqualTo "") and (_magID isNotEqualTo "")) then
 	{
+		private _magIDSplit = _magID splitString "([ ]/:)";
+		_magID = parseNumber (_magIDSplit select -1);
 		_pylonMagIDs pushBack _magID;
 	};
 } forEach _rawPylons;
@@ -127,15 +129,18 @@ if (_loadedCargo isEqualType []) then
 		{
 			_aceCargo pushBack ["CLASS", _x];
 		} else {
-			if ((_x isEqualType objNull) and (not (isNull _x))) then
+			if (_x isEqualType objNull) then
 			{
-				private _objClass = typeOf _x;
-				private _objInv = [_x] call macp_core_fnc_serializeInventory;
-				private _objDamage = damage _x;
-				if (not (finite _objDamage)) then {_objDamage = 0;};
-				private _objFuel = fuel _x;
-				if (not (finite _objFuel)) then {_objFuel = 1;};
-				_aceCargo pushBack ["OBJECT", _objClass, _objInv, _objDamage, _objFuel];
+				if (not (isNull _x)) then
+				{
+					private _objClass = typeOf _x;
+					private _objInv = [_x] call macp_core_fnc_serializeInventory;
+					private _objDamage = damage _x;
+					if (not (finite _objDamage)) then {_objDamage = 0;};
+					private _objFuel = fuel _x;
+					if (not (finite _objFuel)) then {_objFuel = 1;};
+					_aceCargo pushBack ["OBJECT", _objClass, _objInv, _objDamage, _objFuel];
+				};
 			};
 		};
 	} forEach _loadedCargo;
@@ -152,10 +157,26 @@ private _repairCargo = getRepairCargo _vehicle;
 if (not (finite _repairCargo)) then {_repairCargo = -1;};
 
 private _aceFuelCargo = _vehicle getVariable ["ace_refuel_currentFuelCargo", -1];
-if ((not (_aceFuelCargo isEqualType 0)) or (not (finite _aceFuelCargo))) then {_aceFuelCargo = -1;};
+if (not (_aceFuelCargo isEqualType 0)) then
+{
+	_aceFuelCargo = -1;
+} else {
+	if (not (finite _aceFuelCargo)) then
+	{
+		_aceFuelCargo = -1;
+	}
+};
 
 private _aceRearmSupply = _vehicle getVariable ["ace_rearm_currentSupply", -1];
-if ((not (_aceRearmSupply isEqualType 0)) or (not (finite _aceRearmSupply))) then {_aceRearmSupply = -1;};
+if (not (_aceRearmSupply isEqualType 0)) then
+{
+	_aceRearmSupply = -1;
+} else {
+	if (not (finite _aceRearmSupply)) then
+	{
+		_aceRearmSupply = -1;
+	}
+};
 
 private _supportCargo = [_fuelCargo, _ammoCargo, _repairCargo, _aceFuelCargo, _aceRearmSupply];
 
@@ -180,22 +201,6 @@ if (unitIsUAV _vehicle) then
 	};
 };
 private _uavData = [_isUAVCrewed, _uavSideStr];
-
-//format zero-padded UTC timestamp
-systemTimeUTC params ["_year", "_month", "_day", "_hour", "_minute", "_second"];
-private _pad2 = {
-	params ["_num"];
-	if (_num < 10) then { "0" + str _num } else { str _num };
-};
-private _storedTime = format [
-	"%1:%2:%3, %4-%5-%6",
-	[_hour] call _pad2,
-	[_minute] call _pad2,
-	[_second] call _pad2,
-	[_day] call _pad2,
-	[_month] call _pad2,
-	_year
-];
 
 createHashMapFromArray [
 	["classname", _classname],

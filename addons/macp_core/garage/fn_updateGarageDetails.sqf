@@ -147,8 +147,6 @@ if (_damagedHPs isEqualTo []) then
 	_lines pushBack format ["<t size='0.88' color='#DDDDDD'>Damaged Parts:</t> <t size='0.85'>%1</t>", _damagedHPs joinString ", "];
 };
 
-private _usedMagNames = [];
-
 //pylons breakdown
 private _pylons = _vehicleData getOrDefault ["pylons", []];
 if (_pylons isNotEqualTo []) then
@@ -166,24 +164,12 @@ if (_pylons isNotEqualTo []) then
 			private _magDisp = getText (configFile >> "CfgMagazines" >> _magName >> "displayName");
 			if (_magDisp isEqualTo "") then {_magDisp = _magName;};
 			_pylonLines pushBack format ["P%1 (%2): %3 (%4)", _pylonIdx, _ownerLabel, [_magDisp] call _escapeXml, _ammoCount];
-			_usedMagNames pushBack [_magName, _turretPath, _ammoCount];
 		};
 	} forEach _pylons;
 	_lines pushBack format ["<t size='0.88' color='#DDDDDD'>Pylons:</t> <t size='0.84' color='#CCCCCC'>%1</t>", _pylonLines joinString " | "];
 };
 
 private _turretAmmo = _vehicleData getOrDefault ["turretAmmo", []];
-
-//remove mags shown in the pylon section, no repeats
-{
-	private _idx = _turretAmmo find _x;
-	if (_idx isNotEqualTo -1) then
-	{
-		_turretAmmo set [_idx, objNull];
-	};
-} forEach _usedMagNames;
-_turretAmmo = _turretAmmo - [objNull];
-
 //turret ammo summary (grouped by magazine class)
 if (_turretAmmo isNotEqualTo []) then
 {
