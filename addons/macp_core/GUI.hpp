@@ -575,11 +575,30 @@ class macp_adminMenu
 			onKillFocus = "params ['_control']; if ((ctrlText _control) isEqualTo '') then {_control ctrlSetText 'New Value...';};";
 		};
 
+		class ButtonOpenGarage: ctrlButton
+		{
+			text = "Open Personal Garage";
+			x = CENTER_X;
+			y = WINDOW_TOPAbs + 3 * GRID_H + 2 * CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonOpenGaragePressed;";
+		};
+		class ButtonOpenSharedGarage: ctrlButton
+		{
+			text = "Open Shared Garage";
+			x = CENTER_X + 0.25 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + 3 * GRID_H + 2 * CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			onButtonClick = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_buttonOpenSharedGaragePressed;";
+		};
+
 		class ButtonSaveAndSync: ctrlButton
 		{
 			text = "Manual Save & Sync";
 			x = CENTER_X + 0.125 * WINDOW_W_WIDE * GRID_W;
-			y = WINDOW_TOPAbs + 6 * GRID_H + 2 * CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
+			y = WINDOW_TOPAbs + 6 * GRID_H + 3 * CTRL_DEFAULT_H + 0.5 * WINDOW_HAbs;
 			w = 0.25 * WINDOW_W_WIDE * GRID_W - GRID_W;
 			h = CTRL_DEFAULT_H;
 			onButtonClick = "call macp_core_fnc_buttonSaveAndSyncPressed;";
@@ -1003,6 +1022,363 @@ class macp_campaignManagerNewCustomValue
 			y = WINDOW_TOPAbs + 61 * GRID_H;
 			w = 25 * GRID_W;
 			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class macp_garageDialog
+{
+	idd = 61000;
+	class ControlsBackground
+	{
+		class Header: ctrlStaticTitle
+		{
+			idc = 6101;
+			text = "MACP - Garage";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = WINDOW_W_WIDE * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = WINDOW_W_WIDE * GRID_W;
+			h = WINDOW_HAbs - 3 * CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W;
+			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - 2 * GRID_H;
+			w = WINDOW_W_WIDE * GRID_W;
+			h = 7 * GRID_H;
+		};
+
+		class PreviewBackground: ctrlStatic
+		{
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+			colorBackground[] = {0.06, 0.06, 0.06, 0.95};
+		};
+
+		class DetailsBackground: ctrlStatic
+		{
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + 2 * GRID_H + 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H) - 2 * GRID_H;
+			colorBackground[] = {0.08, 0.08, 0.08, 0.85};
+		};
+	};
+	class Controls
+	{
+		class CategoryFilter: ctrlCombo
+		{
+			idc = 6102;
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
+			w = 0.34 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
+			h = CTRL_DEFAULT_H;
+			onLBSelChanged = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updateGarageList;";
+			class Items
+			{
+				class catAll { text = "All Vehicles"; data = "ALL"; default = 1; };
+				class catCar { text = "Cars / Wheeled"; data = "CAR"; };
+				class catArmor { text = "Armor / Tracked"; data = "TANK"; };
+				class catHeli { text = "Helicopters"; data = "HELI"; };
+				class catPlane { text = "Planes"; data = "PLANE"; };
+				class catShip { text = "Naval / Ships"; data = "SHIP"; };
+				class catStatic { text = "Static / Drones"; data = "STATIC"; };
+			};
+		};
+
+		class SearchBar: ctrlEdit
+		{
+			idc = 6103;
+			text = "Search...";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 2 * CTRL_DEFAULT_H + 2 * GRID_H;
+			w = 0.34 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
+			h = CTRL_DEFAULT_H;
+			onSetFocus = "params ['_control']; if ((ctrlText _control) isEqualTo 'Search...') then {_control ctrlSetText '';};";
+			onKillFocus = "params ['_control']; if ((ctrlText _control) isEqualTo '') then {_control ctrlSetText 'Search...';};";
+			onEditChanged = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updateGarageList;";
+		};
+
+		class VehicleList: ctrlListbox
+		{
+			idc = 6104;
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 3 * CTRL_DEFAULT_H + 3 * GRID_H;
+			w = 0.34 * WINDOW_W_WIDE * GRID_W - 2 * GRID_W;
+			h = WINDOW_HAbs - 6 * CTRL_DEFAULT_H - 6 * GRID_H;
+			onLBSelChanged = "params ['_control']; private _display = ctrlParent _control; [_display] call macp_core_fnc_updateGarageDetails;";
+		};
+
+		class PreviewRTT: ctrlStaticPicture
+		{
+			idc = 6105;
+			text = "#(rgb,8,8,3)color(0.06,0.06,0.06,1)";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+		};
+
+		class PreviewStatic: ctrlStaticPictureKeepAspect
+		{
+			idc = 6106;
+			text = "";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+		};
+
+		class PreviewOverlay: ctrlStatic
+		{
+			idc = 6107;
+			text = "";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H;
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+			colorBackground[] = {0, 0, 0, 0};
+		};
+
+		class PreviewHint: ctrlStatic
+		{
+			idc = 6108;
+			text = "";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + GRID_H + 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H) - CTRL_DEFAULT_H;
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - GRID_W;
+			h = CTRL_DEFAULT_H;
+			colorBackground[] = {0, 0, 0, 0.55};
+		};
+
+		class DetailsGroup: ctrlControlsGroup
+		{
+			idc = 6109;
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 0.34 * WINDOW_W_WIDE * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H + 3 * GRID_H + 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H);
+			w = 0.66 * WINDOW_W_WIDE * GRID_W - 3 * GRID_W;
+			h = 0.50 * (WINDOW_HAbs - 4 * CTRL_DEFAULT_H - 3 * GRID_H) - 4 * GRID_H;
+			class Controls
+			{
+				class DetailsText: ctrlStructuredText
+				{
+					idc = 6110;
+					text = "";
+					x = 0;
+					y = 0;
+					w = 0.66 * WINDOW_W_WIDE * GRID_W - 6 * GRID_W;
+					h = 0.4;
+				};
+			};
+		};
+
+		class ButtonRetrieve: ctrlButton
+		{
+			idc = 6111;
+			text = "Retrieve (Place)";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
+			w = 34 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class ButtonTransfer: ctrlButton
+		{
+			idc = 6112;
+			text = "Transfer...";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 37 * GRID_W;
+			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
+			w = 28 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class ButtonDelete: ctrlButton
+		{
+			idc = 6113;
+			text = "Delete";
+			x = CENTER_X - WINDOW_W_WIDE * 0.5 * GRID_W + 67 * GRID_W;
+			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Close: ctrlButtonClose
+		{
+			x = CENTER_X + 0.5 * WINDOW_W_WIDE * GRID_W - 26 * GRID_W;
+			y = WINDOW_TOPAbs + WINDOW_HAbs - 3 * CTRL_DEFAULT_H - GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class macp_garageConfirmPopup
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 60 * GRID_W;
+			h = 22 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 6201;
+			text = "MACP - Confirm Delete";
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 60 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 60 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		class Text: ctrlStaticMulti
+		{
+			idc = 6202;
+			text = "Are you sure you want to delete this vehicle?";
+			x = CENTER_X - 0.5 * 60 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 58 * GRID_W;
+			h = 2 * CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			text = "Delete";
+			x = CENTER_X - 0.5 * 60 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			x = CENTER_X + 0.5 * 60 * GRID_W - 26 * GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class macp_garageTransferPopup
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 74 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 74 * GRID_W;
+			h = 22 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 6211;
+			text = "MACP - Transfer Vehicle";
+			x = CENTER_X - 0.5 * 74 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 74 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 74 * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 74 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		class Text: ctrlStatic
+		{
+			idc = 6212;
+			text = "Select destination garage:";
+			x = CENTER_X - 0.5 * 74 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 72 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class DestCombo: ctrlCombo
+		{
+			idc = 6213;
+			x = CENTER_X - 0.5 * 74 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 12 * GRID_H;
+			w = 72 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			text = "Transfer";
+			x = CENTER_X - 0.5 * 74 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			x = CENTER_X + 0.5 * 74 * GRID_W - 26 * GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
+class RscTitles
+{
+	class macp_garagePlacementHUD
+	{
+		idd = -1;
+		duration = 1e10;
+		fadeIn = 0;
+		fadeOut = 0;
+		onLoad = "uiNamespace setVariable ['macp_garagePlacementHUD', _this select 0];";
+		onUnload = "uiNamespace setVariable ['macp_garagePlacementHUD', displayNull];";
+		class Controls
+		{
+			class StatusBar: ctrlStructuredText
+			{
+				idc = 6301;
+				text = "";
+				x = safeZoneX + safeZoneW * 0.25;
+				y = safeZoneY + safeZoneH - 22 * GRID_H;
+				w = safeZoneW * 0.5;
+				h = 16 * GRID_H;
+				colorBackground[] = {0, 0, 0, 0.72};
+			};
 		};
 	};
 };

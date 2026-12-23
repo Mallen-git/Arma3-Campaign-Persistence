@@ -71,6 +71,7 @@ private _defaultPlayerProfileArray = [
 	["currentInventory", _defaultKit],
 	["previousInventorys", createHashMap],
 	["personalVault", [[],[],[],[]]],
+	["personalGarage", createHashMap],
 	["playerEngineerLevel", _defaultEngineerLevel],
 	["playerMedicalLevel", _defaultMedicalLevel],
 	["playerEODStatus", _defaultEODStatus],

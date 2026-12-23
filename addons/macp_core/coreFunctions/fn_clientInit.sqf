@@ -107,6 +107,69 @@ if (not hasInterface) exitWith {};
 	private _action = ["openPersonalVault", "Open Personal Vault", "\a3\ui_f\data\igui\cfg\simpletasks\types\Container_ca.paa", _statement, _condition] call ace_interact_menu_fnc_createAction;
 	[player, 1, ["ACE_SelfActions"], _action] call ace_interact_menu_fnc_addActionToObject;
 
+	//register ACE garage self-actions and vehicle store actions once per client session
+	if (isNil "macp_garageActionsRegistered") then
+	{
+		macp_garageActionsRegistered = true;
+
+		//self-actions registered on CAManBase so they persist across player respawns
+		private _personalGarageCondition =
+		{
+			(_player isEqualTo _target) and {[_player, _target, []] call ace_common_fnc_canInteractWith} and {isNull objectParent _player} and {isNil "macp_garagePlacementState"} and {["PERSONAL", _player] call macp_core_fnc_isInGarageArea}
+		};
+		private _personalGarageStatement =
+		{
+			[getPlayerUID player, "PERSONAL", getPlayerUID player, false] remoteExec ["macp_core_fnc_requestGarageData", 2];
+		};
+		private _personalGarageAction = ["openPersonalGarage", "Open Personal Garage", "\a3\ui_f\data\igui\cfg\simpletasks\types\car_ca.paa", _personalGarageStatement, _personalGarageCondition] call ace_interact_menu_fnc_createAction;
+		["CAManBase", 1, ["ACE_SelfActions"], _personalGarageAction, true] call ace_interact_menu_fnc_addActionToClass;
+
+		private _sharedGarageCondition =
+		{
+			(_player isEqualTo _target) and {[_player, _target, []] call ace_common_fnc_canInteractWith} and {isNull objectParent _player} and {isNil "macp_garagePlacementState"} and {["SHARED", _player] call macp_core_fnc_isInGarageArea}
+		};
+		private _sharedGarageStatement =
+		{
+			[getPlayerUID player, "SHARED", "", false] remoteExec ["macp_core_fnc_requestGarageData", 2];
+		};
+		private _sharedGarageAction = ["openSharedGarage", "Open Shared Garage", "\a3\ui_f\data\igui\cfg\simpletasks\types\truck_ca.paa", _sharedGarageStatement, _sharedGarageCondition] call ace_interact_menu_fnc_createAction;
+		["CAManBase", 1, ["ACE_SelfActions"], _sharedGarageAction, true] call ace_interact_menu_fnc_addActionToClass;
+
+		//vehicle interactions registered on all Arma 3 vehicle base classes
+		private _storeParentCond =
+		{
+			(isNil "macp_garagePlacementState") and
+			{(([_target, _player, "PERSONAL"] call macp_core_fnc_canStoreVehicle) select 0) or {([_target, _player, "SHARED"] call macp_core_fnc_canStoreVehicle) select 0}}
+		};
+		private _storeParentAction = ["macp_garageVehicleMenu", "MACP Garage", "\a3\ui_f\data\igui\cfg\simpletasks\types\car_ca.paa", {}, _storeParentCond, {}, [], [0, 0, 0], 50] call ace_interact_menu_fnc_createAction;
+
+		private _storePersonalCond =
+		{
+			(isNil "macp_garagePlacementState") and {([_target, _player, "PERSONAL"] call macp_core_fnc_canStoreVehicle) select 0}
+		};
+		private _storePersonalStmt =
+		{
+			[_target, "PERSONAL"] call macp_core_fnc_storeVehicleClient;
+		};
+		private _storePersonalAction = ["macp_storePersonalGarage", "Store in Personal Garage", "\a3\ui_f\data\igui\cfg\simpletasks\types\car_ca.paa", _storePersonalStmt, _storePersonalCond, {}, [], [0, 0, 0], 50] call ace_interact_menu_fnc_createAction;
+
+		private _storeSharedCond =
+		{
+			(isNil "macp_garagePlacementState") and {([_target, _player, "SHARED"] call macp_core_fnc_canStoreVehicle) select 0}
+		};
+		private _storeSharedStmt =
+		{
+			[_target, "SHARED"] call macp_core_fnc_storeVehicleClient;
+		};
+		private _storeSharedAction = ["macp_storeSharedGarage", "Store in Shared Garage", "\a3\ui_f\data\igui\cfg\simpletasks\types\truck_ca.paa", _storeSharedStmt, _storeSharedCond, {}, [], [0, 0, 0], 50] call ace_interact_menu_fnc_createAction;
+
+		{
+			[_x, 0, ["ACE_MainActions"], _storeParentAction, true] call ace_interact_menu_fnc_addActionToClass;
+			[_x, 0, ["ACE_MainActions", "macp_garageVehicleMenu"], _storePersonalAction, true] call ace_interact_menu_fnc_addActionToClass;
+			[_x, 0, ["ACE_MainActions", "macp_garageVehicleMenu"], _storeSharedAction, true] call ace_interact_menu_fnc_addActionToClass;
+		} forEach ["LandVehicle", "Air", "Ship"];
+	};
+
 	//set kit to default on respawn
 	player addEventHandler ["Respawn", {
 		params ["_unit", "_corpse"];
@@ -135,6 +198,10 @@ if (not hasInterface) exitWith {};
 	//save kit to previous inventorys when killed
 	player addEventHandler ["Killed", {
 		params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
+		if (not (isNil "macp_garagePlacementState")) then
+		{
+			[false, ""] call macp_core_fnc_endGhostPlacement;
+		};
 		if (serverTime > (5 + macp_initialStartTime)) then
 		{
 			[{

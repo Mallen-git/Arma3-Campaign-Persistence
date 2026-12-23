@@ -70,6 +70,8 @@ class CfgFunctions
 			class buttonImportPressed {};
 			class buttonImportActualPressed {};
 			class restrictPersonalVaultModule {};
+			class restrictPersonalGarageModule {};
+			class restrictSharedGarageModule {};
 			class updateModuleAttributes {};
 			class newCustomValue {};
 			class propagateCustomValue {};
@@ -82,6 +84,8 @@ class CfgFunctions
 			class hideAdminMenu {};
 			class buttonRestoreInvPressed {};
 			class buttonOpenVaultPressed {};
+			class buttonOpenGaragePressed {};
+			class buttonOpenSharedGaragePressed {};
 			class buttonEditCustomValuePressed {};
 			class buttonSaveAndSyncPressed {};
 			class updatePlayerList {};
@@ -94,6 +98,7 @@ class CfgFunctions
 			class checkAndUpgradeSave {};
 			class upgrade101To130 {};
 			class upgrade130To140 {};
+			class upgrade140To150 {};
 		};
 		class customValues
 		{
@@ -103,6 +108,34 @@ class CfgFunctions
 			class modifyCustomValue {};
 			class transferCustomValue {};
 			class openCustomGivingMenu {};
+		};
+		class garage
+		{
+			file = "macp_core\garageFunctions";
+			class isInGarageArea {};
+			class serializeInventory {};
+			class deserializeInventory {};
+			class serializeVehicle {};
+			class spawnVehicleFromData {};
+			class canStoreVehicle {};
+			class storeVehicleClient {};
+			class storeVehicleServer {};
+			class requestGarageData {};
+			class receiveGarageData {};
+			class notifyGarageViewers {};
+			class unregisterGarageViewer {};
+			class openGarageGUI {};
+			class updateGarageList {};
+			class updateGarageDetails {};
+			class garagePreviewCreate {};
+			class garagePreviewUpdate {};
+			class garagePreviewDestroy {};
+			class startGhostPlacement {};
+			class updateGhostPlacement {};
+			class endGhostPlacement {};
+			class retrieveVehicleServer {};
+			class deleteGarageVehicleServer {};
+			class transferGarageVehicleServer {};
 		};
 	};
 };

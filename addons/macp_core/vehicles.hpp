@@ -83,6 +83,56 @@ class CfgVehicles
 			isRectangle = 0;				// Sets if the default shape should be a rectangle or ellipse
 		};
 	};
+	class macp_restrictPersonalGarage : Module_F
+	{
+		author = "Mallen";
+		category = "macp_standardCategory";
+		displayName = "MACP - Restrict Personal Garage";
+		scope = 2;
+		scopeCurator = 1;
+
+		function = "macp_core_fnc_restrictPersonalGarageModule";
+		functionPriority = 1;
+		isGlobal = 2;						// 0 for server only execution, 1 for global execution, 2 for persistent global execution
+		isTriggerActivated = 1;				// 1 for module waiting until all synced triggers are activated
+		isDisposable = 1;					// 1 if modules is to be disabled once it is activated (i.e. repeated trigger activation will not work)
+		is3DEN = 0;							// 1 to run init function in Eden Editor as well
+
+		canSetArea = 1;						// Allows for setting the area values in the Attributes menu in 3DEN
+		canSetAreaShape = 1;				// Allows for setting "Rectangle" or "Ellipse" in Attributes menu in 3DEN
+		canSetAreaHeight = 1;				// Allows for setting height or Z value in Attributes menu in 3DEN
+		class AttributeValues
+		{
+			// This section allows you to set the default values for the attributes menu in 3DEN
+			size3[] = { 100, 100, 100 };		// 3D size (x-axis radius, y-axis radius, z-axis radius)
+			isRectangle = 0;				// Sets if the default shape should be a rectangle or ellipse
+		};
+	};
+	class macp_restrictSharedGarage : Module_F
+	{
+		author = "Mallen";
+		category = "macp_standardCategory";
+		displayName = "MACP - Restrict Shared Garage";
+		scope = 2;
+		scopeCurator = 1;
+
+		function = "macp_core_fnc_restrictSharedGarageModule";
+		functionPriority = 1;
+		isGlobal = 2;						// 0 for server only execution, 1 for global execution, 2 for persistent global execution
+		isTriggerActivated = 1;				// 1 for module waiting until all synced triggers are activated
+		isDisposable = 1;					// 1 if modules is to be disabled once it is activated (i.e. repeated trigger activation will not work)
+		is3DEN = 0;							// 1 to run init function in Eden Editor as well
+
+		canSetArea = 1;						// Allows for setting the area values in the Attributes menu in 3DEN
+		canSetAreaShape = 1;				// Allows for setting "Rectangle" or "Ellipse" in Attributes menu in 3DEN
+		canSetAreaHeight = 1;				// Allows for setting height or Z value in Attributes menu in 3DEN
+		class AttributeValues
+		{
+			// This section allows you to set the default values for the attributes menu in 3DEN
+			size3[] = { 100, 100, 100 };		// 3D size (x-axis radius, y-axis radius, z-axis radius)
+			isRectangle = 0;				// Sets if the default shape should be a rectangle or ellipse
+		};
+	};
 
 	class B_Slingload_01_Cargo_F;
 	class macp_sharedCampaignVault : B_Slingload_01_Cargo_F

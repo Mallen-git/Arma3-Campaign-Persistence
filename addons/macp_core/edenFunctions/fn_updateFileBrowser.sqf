@@ -47,7 +47,24 @@ private _displayNames = createHashMapFromArray [
 	["value", "Value"],
 	["customValueKey", "Name (Key)"],
 	["rationValues", "Ration Values (Thirst and Hunger)"],
-	["sharedVault", "Shared Vault"]
+	["sharedVault", "Shared Vault"],
+	["personalGarage", "Personal Garage"],
+	["sharedGarage", "Shared Garage"],
+	["classname", "Vehicle Classname"],
+	["fuel", "Fuel"],
+	["damage", "Damage"],
+	["hitPoints", "Hit Points"],
+	["turretAmmo", "Turret Ammo"],
+	["pylons", "Pylons"],
+	["inventory", "Inventory"],
+	["textures", "Textures"],
+	["materials", "Materials"],
+	["animations", "Animations"],
+	["aceCargo", "ACE Cargo"],
+	["supportCargo", "Support Cargo"],
+	["uavData", "UAV Data"],
+	["storedBy", "Stored By"],
+	["storedTime", "Stored Time"]
 ];
 
 private _listBox = _display displayCtrl 1500;
@@ -83,6 +100,15 @@ private _playerUIDNext = false;
 	if (_playerUIDNext) then
 	{
 		_displayName = (_workingHashMap get "lastUsedName") + " (" + _x + ")";
+	};
+
+	//if inside a garage folder show vehicle display name
+	if ((_forEachIndex > 0) and {(_filePath select (_forEachIndex - 1)) in ["personalGarage", "sharedGarage"]}) then
+	{
+		private _vehClass = _workingHashMap getOrDefault ["classname", _x];
+		private _cfgName = getText (configFile >> "CfgVehicles" >> _vehClass >> "displayName");
+		if (_cfgName isEqualTo "") then {_cfgName = _vehClass;};
+		_displayName = _cfgName + " (" + _x + ")";
 	};
 
 	//add the >> to signify the next item
@@ -121,6 +147,14 @@ if (count _filePath >= 3) then
 	if (_playerUIDNext) then
 	{
 		_displayName = (_y get "lastUsedName") + " (" + _x + ")";
+	};
+
+	if ((_filePath isNotEqualTo []) and {(_filePath select -1) in ["personalGarage", "sharedGarage"]}) then
+	{
+		private _vehClass = _y getOrDefault ["classname", _x];
+		private _cfgName = getText (configFile >> "CfgVehicles" >> _vehClass >> "displayName");
+		if (_cfgName isEqualTo "") then {_cfgName = _vehClass;};
+		_displayName = _cfgName + " (" + (_y getOrDefault ["storedTime", _x]) + ")";
 	};
 
 	if (typeName _y isEqualTo "HASHMAP") then

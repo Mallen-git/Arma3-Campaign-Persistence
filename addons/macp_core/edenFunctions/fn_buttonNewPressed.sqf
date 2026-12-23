@@ -65,7 +65,7 @@ switch (_workingDirName) do
 			private _allCampaignData = profileNamespace getVariable ["macp_clientAllCampaignData", createHashMap];
 			if (_text in _allCampaignData) exitWith {};
 			profileNamespace setVariable ["macp_clientAllCampaignData", _allCampaignData];
-			private _currentSaveFileVersion = [1,4,0];
+			private _currentSaveFileVersion = [1,5,0];
 			_allCampaignData set [_text, createHashMapFromArray [
 				["key", _text],
 				["players", createHashMap],
@@ -75,6 +75,7 @@ switch (_workingDirName) do
 				["defaultEODStatus", false],
 				["defaultCustomValues", createHashMap],
 				["sharedVault", [[],[],[],[]]],
+				["sharedGarage", createHashMap],
 				["ver", _currentSaveFileVersion]
 			]];
 			saveProfileNamespace;

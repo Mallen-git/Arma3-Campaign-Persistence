@@ -43,20 +43,40 @@ private _correctDataChecking = createHashMapFromArray [
 	["valueParentFolder", ["STRING"]],
 	["value", ["SCALAR"]],
 	["rationValues", ["ARRAY", [2], "SCALAR"]],
-	["sharedVault", ["ARRAY", [4], "VAULT"]]
+	["sharedVault", ["ARRAY", [4], "VAULT"]],
+	["personalGarage", ["HASHMAP"]],
+	["sharedGarage", ["HASHMAP"]],
+	["classname", ["STRING"]],
+	["fuel", ["SCALAR"]],
+	["damage", ["SCALAR"]],
+	["hitPoints", ["ARRAY", [], "ANY"]],
+	["turretAmmo", ["ARRAY", [], "ANY"]],
+	["pylons", ["ARRAY", [], "ANY"]],
+	["inventory", ["ARRAY", [4], "VAULT"]],
+	["textures", ["ARRAY", [], "STRING"]],
+	["materials", ["ARRAY", [], "STRING"]],
+	["animations", ["ARRAY", [], "ANY"]],
+	["aceCargo", ["ARRAY", [], "ANY"]],
+	["supportCargo", ["ARRAY", [5], "SCALAR"]],
+	["uavData", ["ARRAY", [2], "ANY"]],
+	["storedBy", ["STRING"]],
+	["storedTime", ["STRING"]]
 ];
 
 //used to make sure each hashmap has the correct items in it
 private _correctDataLocation = createHashMapFromArray [
-	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues", "sharedVault"]],
+	["root", ["key", "players", "ver", "defaultKit", "defaultEngineerLevel", "defaultMedicalLevel", "defaultEODStatus", "defaultCustomValues", "sharedVault", "sharedGarage"]],
 	["players", ["ALLHASHMAPS", "playerProfile"]],
-	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus", "customValues", "rationValues"]],
+	["playerProfile", ["previousInventorys", "currentInventory", "lastUsedName", "personalVault", "personalGarage", "playerEngineerLevel", "playerMedicalLevel", "playerEODStatus", "medicalStatus", "customValues", "rationValues"]],
 	["previousInventorys", ["ALLHASHMAPS", "prevInv"]],
 	["prevInv", ["previousInventory", "storageReason"]],
 	["defaultCustomValues", ["ALLHASHMAPS", "customValueItem"]],
 	["customValues", ["ALLHASHMAPS", "customValueItem"]],
 	["customValueFolder", ["folderTransferable"]],
-	["customValue", ["displayFormat", "valueVisible", "valueTransferable", "valueParentFolder", "value"]]
+	["customValue", ["displayFormat", "valueVisible", "valueTransferable", "valueParentFolder", "value"]],
+	["personalGarage", ["ALLHASHMAPS", "garageVehicle"]],
+	["sharedGarage", ["ALLHASHMAPS", "garageVehicle"]],
+	["garageVehicle", ["classname", "fuel", "damage", "hitPoints", "turretAmmo", "pylons", "inventory", "textures", "materials", "animations", "aceCargo", "supportCargo", "uavData", "storedBy", "storedTime"]]
 ];
 
 //used to identify which keys are full of only hashmaps regardless of name
@@ -64,7 +84,9 @@ private _hashmapIdentifiers = createHashMapFromArray [
 	["players", true],
 	["previousInventorys", true],
 	["defaultCustomValues", true],
-	["customValues", true]
+	["customValues", true],
+	["personalGarage", true],
+	["sharedGarage", true]
 ];
 
 //setup variables for string checking
@@ -418,18 +440,19 @@ private _checkHashCorrect = {
 			//if its an array make sure its size is correct, if its not this will be caught and thrown
 			case "ARRAY": {
 				private _size = _keyDataType select 1;
-				if (!((count _y) in _size)) then
+				if ((_size isNotEqualTo []) and {!((count _y) in _size)}) then
 				{
 					macp_globalErrorCode = (str(_x) + " should be an array with size " + str(_size) + ", it is actually size " + str(count _y));
 					_errorDetected = true;
 				} else {
-					if (_keyDataType select 2 isEqualTo "SCALAR") then
+					private _elementType = _keyDataType select 2;
+					if (_elementType in ["SCALAR", "STRING"]) then
 					{
 						private _keyName = _x;
 						{
-							if ((typeName _x) isNotEqualTo "SCALAR") then
+							if ((typeName _x) isNotEqualTo _elementType) then
 							{
-								macp_globalErrorCode = ("""" + _keyName + """ should contain only SCALAR values, found " + (typeName _x) + " at index " + str(_forEachIndex));
+								macp_globalErrorCode = ("""" + _keyName + """ should contain only " + _elementType + " values, found " + (typeName _x) + " at index " + str(_forEachIndex));
 								_errorDetected = true;
 								break;
 							};

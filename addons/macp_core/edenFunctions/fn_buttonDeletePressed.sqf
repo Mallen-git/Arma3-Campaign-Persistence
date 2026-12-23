@@ -65,7 +65,7 @@ _popUpDisplay displayAddEventHandler ["Unload",
 	if (_exitCode isNotEqualTo 1) exitWith {};
 
 	//these options dont delete the item, just the stuff in the item
-	private _itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues", "sharedVault"];
+	private _itemDeleteOptions = ["currentInventory", "personalVault", "medicalStatus", "rationValues", "sharedVault", "personalGarage", "sharedGarage"];
 
 	//track whether we are deleting an entry inside defaultCustomValues or customValues
 	private _deletedCustomValueData = createHashMap;
@@ -107,6 +107,16 @@ _popUpDisplay displayAddEventHandler ["Unload",
 			{
 				//set players vault to empty
 				_workingHashmap set [_selData, [0, 0]];
+			};
+			case "personalGarage":
+			{
+				//set players personal garage to empty
+				_workingHashmap set [_selData, createHashMap];
+			};
+			case "sharedGarage":
+			{
+				//set shared garage to empty
+				_workingHashmap set [_selData, createHashMap];
 			};
 		};
 	} else {

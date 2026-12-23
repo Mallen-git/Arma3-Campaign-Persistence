@@ -1,0 +1,23 @@
+/*
+	Author: Mallen
+
+	Description:
+		Handles what happens when the Open Shared Garage button is pressed in the Admin Menu
+
+	Parameter(s):
+		0: DISPLAY - The display used for the admin menu
+
+	Returns:
+		None
+
+	Examples:
+		[_display] call macp_core_fnc_buttonOpenSharedGaragePressed;
+*/
+params [["_display", displayNull, [displayNull]]];
+
+//no display? how did we get here...
+if (isNull _display) exitWith {};
+
+_display closeDisplay 1;
+
+[getPlayerUID player, "SHARED", "", true] remoteExec ["macp_core_fnc_requestGarageData", 2];

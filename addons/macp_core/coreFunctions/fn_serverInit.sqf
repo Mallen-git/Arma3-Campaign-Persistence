@@ -41,7 +41,7 @@ if (_rawCampaignData isEqualTo "NOCAMPAIGNSFOUNDRIP") exitWith {diag_log (text "
 
 //upgrade save if needed, if upgrade failed abort
 [_rawCampaignData] call macp_core_fnc_checkAndUpgradeSave;
-private _currentSaveFileVersion = [1,4,0];
+private _currentSaveFileVersion = [1,5,0];
 private _campaignVersion = _rawCampaignData get "ver";
 if (_currentSaveFileVersion isNotEqualTo _campaignVersion) exitWith {diag_log (text "MACP - ERROR: Raw campaign data cannot be updated to latest save version, persistance is not active");};
 
@@ -64,6 +64,8 @@ if (_autosavedCampaignData isNotEqualTo macp_currentCampaignDataServer) then
 _allCampaignData set [_key, macp_currentCampaignDataServer];
 
 macp_personalVaultLists = createHashMap;
+macp_garageOpenViewers = createHashMap;
+macp_garageIdCounter = 0;
 missionNamespace setVariable ["macp_sharedVaultInventory", objNull, true];
 [] call macp_core_fnc_initSharedVault;
 
@@ -84,6 +86,12 @@ addMissionEventHandler ["HandleDisconnect", {
 	private _allPlayerProfiles = macp_currentCampaignDataServer get "players";
 	if (not (_uid in _allPlayerProfiles)) exitWith {false;};
 	if (_uid in macp_personalSyncs) then {macp_personalSyncs deleteAt _uid};
+	if (not (isNil "macp_garageOpenViewers")) then
+	{
+		{
+			if (_uid in _y) then {_y deleteAt _uid;};
+		} forEach macp_garageOpenViewers;
+	};
 	[_uid, _unit] call macp_core_fnc_saveToCurrentInventory;
 	[_uid, "DISCONNECT", _unit] call macp_core_fnc_saveToPreviousInventorys;
 	false;

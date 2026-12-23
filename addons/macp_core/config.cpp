@@ -2,7 +2,7 @@ class CfgPatches
 {
 	class macp_core
 	{
-		units[] = {"macp_campaignManager", "macp_restrictPersonalVault", "macp_sharedCampaignVault"};
+		units[] = {"macp_campaignManager", "macp_restrictPersonalVault", "macp_restrictPersonalGarage", "macp_restrictSharedGarage", "macp_sharedCampaignVault"};
 		weapons[] = {};
 		requiredVersion = 0.1;
 		requiredAddons[] = {"A3_3DEN", "3DEN", "A3_Data_F_Decade_Loadorder", "cba_main", "cba_settings", "cba_xeh", "ace_common", "ace_interact_menu", "ace_arsenal", "ace_medical"};

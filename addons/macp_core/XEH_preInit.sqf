@@ -104,3 +104,39 @@
 	true, // data for this setting: [min, max, default, number of shown trailing decimals]
 	true // "_isGlobal" flag. Set this to true to always have this setting synchronized between all clients in multiplayer
 ] call CBA_fnc_addSetting;
+
+[
+	"macp_personalGarageLimit", // Internal setting name, should always contain a tag! This will be the global variable which takes the value of the setting.
+	"SLIDER", // setting type
+	["Personal Garage Vehicle Limit", "Maximum number of vehicles a player can store in their Personal Garage (0 = Unlimited)"],
+	"MACP - Campaign Persistence", // Pretty name of the category where the setting can be found. Can be stringtable entry.
+	[0, 100, 0, 0], // data for this setting: [min, max, default, number of shown trailing decimals]
+	true // "_isGlobal" flag. Set this to true to always have this setting synchronized between all clients in multiplayer
+] call CBA_fnc_addSetting;
+
+[
+	"macp_sharedGarageLimit", // Internal setting name, should always contain a tag! This will be the global variable which takes the value of the setting.
+	"SLIDER", // setting type
+	["Shared Garage Vehicle Limit", "Maximum number of vehicles that can be stored in the Shared Garage (0 = Unlimited)"],
+	"MACP - Campaign Persistence", // Pretty name of the category where the setting can be found. Can be stringtable entry.
+	[0, 200, 0, 0], // data for this setting: [min, max, default, number of shown trailing decimals]
+	true // "_isGlobal" flag. Set this to true to always have this setting synchronized between all clients in multiplayer
+] call CBA_fnc_addSetting;
+
+[
+	"macp_garageStoreRange", // Internal setting name, should always contain a tag! This will be the global variable which takes the value of the setting.
+	"SLIDER", // setting type
+	["Garage Store Range (m)", "Maximum distance (in meters) from a vehicle to store it in a garage"],
+	"MACP - Campaign Persistence", // Pretty name of the category where the setting can be found. Can be stringtable entry.
+	[5, 50, 15, 0], // data for this setting: [min, max, default, number of shown trailing decimals]
+	true // "_isGlobal" flag. Set this to true to always have this setting synchronized between all clients in multiplayer
+] call CBA_fnc_addSetting;
+
+[
+	"macp_garagePlaceRange", // Internal setting name, should always contain a tag! This will be the global variable which takes the value of the setting.
+	"SLIDER", // setting type
+	["Garage Placement Range (m)", "Maximum distance (in meters) from the player to place a ghost vehicle when retrieving from a garage"],
+	"MACP - Campaign Persistence", // Pretty name of the category where the setting can be found. Can be stringtable entry.
+	[10, 100, 35, 0], // data for this setting: [min, max, default, number of shown trailing decimals]
+	true // "_isGlobal" flag. Set this to true to always have this setting synchronized between all clients in multiplayer
+] call CBA_fnc_addSetting;

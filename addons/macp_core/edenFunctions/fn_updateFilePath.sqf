@@ -48,7 +48,24 @@ private _displayNames = createHashMapFromArray [
 	["value", "Value"],
 	["customValueKey", "Name (Key)"],
 	["rationValues", "Ration Values (Thirst and Hunger)"],
-	["sharedVault", "Shared Vault"]
+	["sharedVault", "Shared Vault"],
+	["personalGarage", "Personal Garage"],
+	["sharedGarage", "Shared Garage"],
+	["classname", "Vehicle Classname"],
+	["fuel", "Fuel"],
+	["damage", "Damage"],
+	["hitPoints", "Hit Points"],
+	["turretAmmo", "Turret Ammo"],
+	["pylons", "Pylons"],
+	["inventory", "Inventory"],
+	["textures", "Textures"],
+	["materials", "Materials"],
+	["animations", "Animations"],
+	["aceCargo", "ACE Cargo"],
+	["supportCargo", "Support Cargo"],
+	["uavData", "UAV Data"],
+	["storedBy", "Stored By"],
+	["storedTime", "Stored Time"]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per item selected
@@ -80,7 +97,24 @@ private _availableOptionsPerItem = createHashMapFromArray [
 	["valueParentFolder", [false, false, true]],
 	["value", [false, false, true]],
 	["rationValues", [false, true, false]],
-	["sharedVault", [false, true, false]]
+	["sharedVault", [false, true, false]],
+	["personalGarage", [false, true, true]],
+	["sharedGarage", [false, true, true]],
+	["classname", [false, false, false]],
+	["fuel", [false, false, false]],
+	["damage", [false, false, false]],
+	["hitPoints", [false, false, false]],
+	["turretAmmo", [false, false, false]],
+	["pylons", [false, false, false]],
+	["inventory", [false, false, false]],
+	["textures", [false, false, false]],
+	["materials", [false, false, false]],
+	["animations", [false, false, false]],
+	["aceCargo", [false, false, false]],
+	["supportCargo", [false, false, false]],
+	["uavData", [false, false, false]],
+	["storedBy", [false, false, false]],
+	["storedTime", [false, false, false]]
 ];
 
 //used to determine what buttons (New, Delete, Edit) are available per folder, for folders with unknowable item names
@@ -89,7 +123,9 @@ private _availableOptionsPerFolder = createHashMapFromArray [
 	["players", [false, true, true]],
 	["previousInventorys", [false, true, true]],
 	["defaultCustomValues", [true, true, true]],
-	["customValues", [true, true, true]]
+	["customValues", [true, true, true]],
+	["personalGarage", [false, true, true]],
+	["sharedGarage", [false, true, true]]
 ];
 
 private _listBox = _display displayCtrl 1500;
@@ -119,6 +155,15 @@ private _playerUIDNext = false;
 	if (_playerUIDNext) then
 	{
 		_displayName = (_workingHashMap get "lastUsedName") + " (" + _x + ")";
+	};
+
+	//if inside a garage folder show vehicle display name
+	if ((_forEachIndex > 0) and {(_filePath select (_forEachIndex - 1)) in ["personalGarage", "sharedGarage"]}) then
+	{
+		private _vehClass = _workingHashMap getOrDefault ["classname", _x];
+		private _cfgName = getText (configFile >> "CfgVehicles" >> _vehClass >> "displayName");
+		if (_cfgName isEqualTo "") then {_cfgName = _vehClass;};
+		_displayName = _cfgName + " (" + _x + ")";
 	};
 
 	//add the >> to signify the next item
