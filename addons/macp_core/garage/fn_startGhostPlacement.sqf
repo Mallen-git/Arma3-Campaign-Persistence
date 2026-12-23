@@ -28,6 +28,18 @@ params [
 //always on client
 if (not hasInterface) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_startGhostPlacement ran on server, not client");};
 
+//check if player is in zeus, if they are exit zeus and restart
+private _zeusDisplay = findDisplay 312;
+if (not (isNull _zeusDisplay)) exitWith
+{
+	_zeusDisplay closeDisplay 2;
+	[{
+		(isNull (findDisplay 312)) and {isNull curatorCamera}
+	}, {
+		_this call macp_core_fnc_startGhostPlacement;
+	}, [_garageType, _targetUID, _vehicleId, _vehicleData, _isAdminMode], 2] call CBA_fnc_waitUntilAndExecute;
+};
+
 //cancel any existing placement session cleanly
 if (not (isNil "macp_garagePlacementState")) then
 {

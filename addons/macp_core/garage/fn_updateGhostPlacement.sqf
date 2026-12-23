@@ -29,7 +29,8 @@ private _isAdminMode = _state get "isAdminMode";
 if (
 	(not (alive player)) or
 	(not (isNull objectParent player)) or
-	(player getVariable ["ACE_isUnconscious", false])
+	(player getVariable ["ACE_isUnconscious", false]) or
+	(not (isNull (findDisplay 312)))
 ) exitWith
 {
 	[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
