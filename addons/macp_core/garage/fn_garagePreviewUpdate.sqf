@@ -19,10 +19,13 @@ params [["_display", displayNull, [displayNull]], ["_vehicleData", createHashMap
 if (isNull _display) exitWith {};
 
 //delete any previous local preview vehicle
-if ((not (isNil "macp_garagePreviewVeh")) and {not (isNull macp_garagePreviewVeh)}) then
+if (not (isNil "macp_garagePreviewVeh")) then
 {
-	deleteVehicle macp_garagePreviewVeh;
-	macp_garagePreviewVeh = objNull;
+	if (not (isNull macp_garagePreviewVeh)) then
+	{
+		deleteVehicle macp_garagePreviewVeh;
+		macp_garagePreviewVeh = objNull;
+	};
 };
 
 private _rttCtrl = _display displayCtrl 6105;
@@ -161,9 +164,12 @@ _display setVariable ["macp_garagePreviewTargetAGL", _targetAGL];
 _display setVariable ["macp_garagePreviewBaseDist", _baseDist];
 
 //adjust light attenuation range for vehicle size
-if ((not (isNil "macp_garagePreviewLight")) and (not (isNull macp_garagePreviewLight))) then
+if (not (isNil "macp_garagePreviewLight")) then
 {
-	macp_garagePreviewLight setLightAttenuation [(_bRadius * 3) max 15, 0, 0, 0];
+	if (not (isNull macp_garagePreviewLight)) then
+	{
+		macp_garagePreviewLight setLightAttenuation [(_bRadius * 3) max 15, 0, 0, 0];
+	};
 };
 
 private _aspect = _display getVariable ["macp_garageRTTAspect", 1.6];
