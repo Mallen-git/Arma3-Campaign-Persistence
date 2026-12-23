@@ -26,6 +26,8 @@ private _playerUID = _playerListBox lbData (lbCurSel _playerListBox);
 
 if (_playerUID isEqualTo "NOSELECTION") exitWith {};
 
+if (not (isNil "macp_garagePlacementState")) exitWith {};
+
 _display closeDisplay 1;
 
 [getPlayerUID player, "PERSONAL", _playerUID, true] remoteExec ["macp_core_fnc_requestGarageData", 2];

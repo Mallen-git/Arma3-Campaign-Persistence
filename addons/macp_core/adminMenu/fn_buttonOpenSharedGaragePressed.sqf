@@ -18,6 +18,8 @@ params [["_display", displayNull, [displayNull]]];
 //no display? how did we get here...
 if (isNull _display) exitWith {};
 
+if (not (isNil "macp_garagePlacementState")) exitWith {};
+
 _display closeDisplay 1;
 
 [getPlayerUID player, "SHARED", "", true] remoteExec ["macp_core_fnc_requestGarageData", 2];
