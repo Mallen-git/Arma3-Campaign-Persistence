@@ -32,13 +32,8 @@ if (not (_garageType in ["PERSONAL", "SHARED"])) exitWith {};
 private _requesterUnit = _requesterUID call BIS_fnc_getUnitByUID;
 if (isNull _requesterUnit) exitWith {};
 
-private _isAdmin = ((admin (owner _requesterUnit)) > 0) or (hasInterface and (_requesterUnit isEqualTo player));
-if (not _isAdmin) exitWith
-{
-	diag_log (text "MACP - ERROR: Non-admin attempted to delete a garage vehicle");
-};
-
 private _garage = createHashMap;
+
 private _dataPath = [];
 if (_garageType isEqualTo "PERSONAL") then
 {

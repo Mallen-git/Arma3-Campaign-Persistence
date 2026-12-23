@@ -158,7 +158,7 @@ private _playerUIDNext = false;
 	};
 
 	//if inside a garage folder show vehicle display name
-	if ((_forEachIndex > 0) and {(_filePath select (_forEachIndex - 1)) in ["personalGarage", "sharedGarage"]}) then
+	if ((_forEachIndex > 0) and ((_filePath select (_forEachIndex - 1)) in ["personalGarage", "sharedGarage"])) then
 	{
 		private _vehClass = _workingHashMap getOrDefault ["classname", _x];
 		private _cfgName = getText (configFile >> "CfgVehicles" >> _vehClass >> "displayName");

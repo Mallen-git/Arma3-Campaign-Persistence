@@ -111,7 +111,7 @@ class CfgFunctions
 		};
 		class garage
 		{
-			file = "macp_core\garageFunctions";
+			file = "macp_core\garage";
 			class isInGarageArea {};
 			class serializeInventory {};
 			class deserializeInventory {};

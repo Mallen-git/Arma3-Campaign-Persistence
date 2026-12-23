@@ -25,19 +25,19 @@ if (not (isNull _display)) then
 	};
 };
 
-if ((not (isNil "macp_garagePreviewVeh")) and {not (isNull macp_garagePreviewVeh)}) then
+if ((not (isNil "macp_garagePreviewVeh")) and (not (isNull macp_garagePreviewVeh))) then
 {
 	deleteVehicle macp_garagePreviewVeh;
 };
 macp_garagePreviewVeh = nil;
 
-if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
+if ((not (isNil "macp_garagePreviewLight")) and (not (isNull macp_garagePreviewLight))) then
 {
 	deleteVehicle macp_garagePreviewLight;
 };
 macp_garagePreviewLight = nil;
 
-if ((not (isNil "macp_garagePreviewCam")) and {not (isNull macp_garagePreviewCam)}) then
+if ((not (isNil "macp_garagePreviewCam")) and (not (isNull macp_garagePreviewCam))) then
 {
 	macp_garagePreviewCam cameraEffect ["terminate", "back"];
 	camDestroy macp_garagePreviewCam;

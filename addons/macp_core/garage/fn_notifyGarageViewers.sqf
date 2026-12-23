@@ -40,11 +40,11 @@ if (_garageType isEqualTo "PERSONAL") then
 	if (not (_targetUID in _allPlayerProfiles)) exitWith {_garageData = "NO_PROFILE";};
 	private _profile = _allPlayerProfiles get _targetUID;
 	_garageData = _profile get "personalGarage";
-	_ownerDisplayName = (_profile getOrDefault ["lastUsedName", "Unknown"]) + " (" + _targetUID + ")";
-	_limit = round (if (isNil "macp_personalGarageLimit") then {0} else {macp_personalGarageLimit});
+	_ownerDisplayName = (_profile getOrDefault ["lastUsedName", "Unknown"]);
+	_limit = round macp_personalGarageLimit;
 } else {
 	_garageData = macp_currentCampaignDataServer get "sharedGarage";
-	_limit = round (if (isNil "macp_sharedGarageLimit") then {0} else {macp_sharedGarageLimit});
+	_limit = round macp_sharedGarageLimit;
 };
 
 if (_garageData isEqualTo "NO_PROFILE") exitWith {};
@@ -71,7 +71,9 @@ private _staleUIDs = [];
 		} forEach _allPlayerProfiles;
 	};
 
-	private _playersPayload = if (_viewerIsAdmin) then {_allPlayersList} else {[]};
+	private _playersPayload = [];
+	if (_viewerIsAdmin) then {_playersPayload = _allPlayersList;};
+
 	[+_garageData, _garageType, _targetUID, _ownerDisplayName, _viewerIsAdmin, _limit, _playersPayload, true] remoteExec ["macp_core_fnc_receiveGarageData", _viewerUnit];
 } forEach _viewers;
 

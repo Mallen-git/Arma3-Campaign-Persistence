@@ -36,12 +36,6 @@ if ((not (_sourceType in ["PERSONAL", "SHARED"])) or {not (_destType in ["PERSON
 private _requesterUnit = _requesterUID call BIS_fnc_getUnitByUID;
 if (isNull _requesterUnit) exitWith {};
 
-private _isAdmin = ((admin (owner _requesterUnit)) > 0) or (hasInterface and (_requesterUnit isEqualTo player));
-if (not _isAdmin) exitWith
-{
-	diag_log (text "MACP - ERROR: Non-admin attempted to transfer a garage vehicle");
-};
-
 //ignore transferring to the exact same garage
 if ((_sourceType isEqualTo _destType) and {(_sourceType isEqualTo "SHARED") or {_sourceUID isEqualTo _destUID}}) exitWith
 {
@@ -79,10 +73,10 @@ if (_destType isEqualTo "PERSONAL") then
 	private _destProfile = _allPlayerProfiles get _destUID;
 	_destGarage = _destProfile get "personalGarage";
 	_destLabel = (_destProfile getOrDefault ["lastUsedName", _destUID]) + "'s Personal Garage";
-	_destLimit = round (if (isNil "macp_personalGarageLimit") then {0} else {macp_personalGarageLimit});
+	_destLimit = round macp_personalGarageLimit;
 } else {
 	_destGarage = macp_currentCampaignDataServer get "sharedGarage";
-	_destLimit = round (if (isNil "macp_sharedGarageLimit") then {0} else {macp_sharedGarageLimit});
+	_destLimit = round macp_sharedGarageLimit;
 };
 
 if (_destGarage isEqualTo "NO_PROFILE") exitWith
@@ -104,14 +98,12 @@ if (_destVehicleId in _destGarage) then
 	};
 };
 
-private _destPath = if (_destType isEqualTo "PERSONAL") then
+private _destPath = ["sharedGarage", _destVehicleId];
+if (_destType isEqualTo "PERSONAL") then
 {
-	["players", _destUID, "personalGarage", _destVehicleId];
-} else {
-	["sharedGarage", _destVehicleId];
+	_destPath = ["players", _destUID, "personalGarage", _destVehicleId];
 };
 
-//move atomically
 [_destPath, _vehicleData] call macp_core_fnc_recordDataChange;
 [_sourcePath, "DELETETHISENTRY"] call macp_core_fnc_recordDataChange;
 

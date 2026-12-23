@@ -39,7 +39,10 @@ private _existingDisplay = findDisplay 61000;
 //if this is a live push refresh, ignore if the dialog is closed or viewing a different garage
 if (_refreshOnly) exitWith
 {
+	//check display exists
 	if (isNull _existingDisplay) exitWith {};
+
+	//check data recieved is same as what we are viewing
 	private _openType = _existingDisplay getVariable ["macp_garageType", ""];
 	private _openTargetUID = _existingDisplay getVariable ["macp_garageTargetUID", ""];
 	if ((_openType isNotEqualTo _garageType) or {(_garageType isEqualTo "PERSONAL") and {_openTargetUID isNotEqualTo _targetUID}}) exitWith {};

@@ -48,12 +48,18 @@ private _entries = [];
 	private _cfg = configFile >> "CfgVehicles" >> _classname;
 	private _isMissingMod = not (isClass _cfg);
 
-	private _displayName = if (_isMissingMod) then
+	private _displayName = "[NO DISPLAY NAME]";
+	if (_isMissingMod) then
 	{
-		"[MISSING MOD] " + _classname;
+		_displayName = "[MISSING MOD] " + _classname;
 	} else {
 		private _dn = getText (_cfg >> "displayName");
-		if (_dn isEqualTo "") then {_classname} else {_dn};
+		if (_dn isEqualTo "") then
+		{
+			_displayName = _classname;
+		} else {
+			_displayName = _dn;
+		};
 	};
 
 	//category filtering
@@ -75,25 +81,17 @@ private _entries = [];
 		if (not _matchesCat) then {continue;};
 	};
 
-	//search filter matches display name, classname, or storedBy
+	//search filter matches display name or classname
 	if (_searchTerm isNotEqualTo "") then
 	{
-		private _storedBy = toLower (_vehicleData getOrDefault ["storedBy", ""]);
-		if (
-			((toLower _displayName) find _searchTerm isEqualTo -1) and
-			{((toLower _classname) find _searchTerm) isEqualTo -1} and
-			{(_storedBy find _searchTerm) isEqualTo -1}
-		) then
-		{
-			continue;
-		};
+		if ((((toLower _displayName) find _searchTerm) isEqualTo -1) and (((toLower _classname) find _searchTerm) isEqualTo -1)) then {continue;};
 	};
 
 	private _icon = "";
 	if (not _isMissingMod) then
 	{
 		_icon = getText (_cfg >> "picture");
-		if ((_icon isEqualTo "") or {_icon isEqualTo "pictureThing"}) then
+		if ((_icon isEqualTo "") or (_icon isEqualTo "pictureThing")) then
 		{
 			_icon = getText (_cfg >> "icon");
 		};

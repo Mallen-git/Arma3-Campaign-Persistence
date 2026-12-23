@@ -26,14 +26,22 @@ if (_garageType isEqualTo "SHARED") then
 
 if (isNil _areaVarName) exitWith {true;};
 
-private _areas = missionNamespace getVariable [_areaVarName, []];
+private _areas = [];
+
+switch (_garageType) do {
+	case "PERSONAL": {
+		_areas = macp_restrictPersonalGarageAreas;
+	};
+	case "SHARED": {
+		_areas = macp_restrictSharedGarageAreas;
+	};
+};
 
 //check and remove null modules
 private _nullAreas = _areas select {isNull _x};
 if (_nullAreas isNotEqualTo []) then
 {
 	_areas = _areas - _nullAreas;
-	missionNamespace setVariable [_areaVarName, _areas];
 };
 
 if (_areas isEqualTo []) exitWith {true;};

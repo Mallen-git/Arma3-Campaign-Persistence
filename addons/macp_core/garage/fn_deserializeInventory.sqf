@@ -41,7 +41,6 @@ _inventoryData params ["_containers", "_weapons", "_mags", "_items"];
 
 //populate each added container
 private _containerObjects = everyContainer _container;
-if (isNil "_containerObjects") then {_containerObjects = [];};
 private _remainingContainers = +_containers;
 
 {

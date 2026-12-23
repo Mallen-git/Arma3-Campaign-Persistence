@@ -6,15 +6,14 @@
 
 	Parameter(s):
 		0: OBJECT - The vehicle to serialize
-		1: STRING - (Optional, default "UNKNOWN") Display name of the player storing the vehicle
 
 	Returns:
 		HASHMAP - Serialized vehicle data
 
 	Examples:
-		[_vehicle, name player] call macp_core_fnc_serializeVehicle;
+		[_vehicle] call macp_core_fnc_serializeVehicle;
 */
-params [["_vehicle", objNull, [objNull]], ["_storedBy", "UNKNOWN", [""]]];
+params [["_vehicle", objNull, [objNull]]];
 
 if (isNull _vehicle) exitWith {createHashMap;};
 
@@ -28,7 +27,7 @@ if (not (finite _damage)) then {_damage = 0;};
 //capture hitpoint damage
 private _hitPoints = [];
 private _allHP = getAllHitPointsDamage _vehicle;
-if ((_allHP isEqualType []) and {(count _allHP) >= 3}) then
+if ((count _allHP) >= 3) then
 {
 	private _hpNames = _allHP select 0;
 	private _hpDamages = _allHP select 2;
@@ -43,11 +42,11 @@ if ((_allHP isEqualType []) and {(count _allHP) >= 3}) then
 private _pylons = [];
 private _pylonMagIDs = [];
 private _rawPylons = getAllPylonsInfo _vehicle;
-if (isNil "_rawPylons") then {_rawPylons = [];};
+
 {
 	_x params ["_pylonIndex", "_pylonName", "_turretPath", "_magName", "_ammoCount", "_magID"];
 	_pylons pushBack [_pylonIndex, _turretPath, _magName, _ammoCount];
-	if ((_magName isNotEqualTo "") and {_magID isNotEqualTo -1}) then
+	if ((_magName isNotEqualTo "") and (_magID isNotEqualTo -1)) then
 	{
 		_pylonMagIDs pushBack _magID;
 	};
@@ -56,7 +55,7 @@ if (isNil "_rawPylons") then {_rawPylons = [];};
 //capture non-pylon turret magazines (stripping non-serializable creator object)
 private _turretAmmo = [];
 private _rawTurretMags = magazinesAllTurrets _vehicle;
-if (isNil "_rawTurretMags") then {_rawTurretMags = [];};
+
 {
 	_x params ["_magClass", "_turretPath", "_ammoCount", "_magID"];
 	if (not (_magID in _pylonMagIDs)) then
@@ -80,7 +79,7 @@ private _animMap = createHashMap;
 
 //first capture animation sources reported by BIS_fnc_getVehicleCustomization
 private _customization = [_vehicle] call BIS_fnc_getVehicleCustomization;
-if ((_customization isEqualType []) and {(count _customization) >= 2}) then
+if ((count _customization) >= 2) then
 {
 	private _rawAnims = _customization select 1;
 	if (_rawAnims isEqualType []) then
@@ -128,7 +127,7 @@ if (_loadedCargo isEqualType []) then
 		{
 			_aceCargo pushBack ["CLASS", _x];
 		} else {
-			if ((_x isEqualType objNull) and {not (isNull _x)}) then
+			if ((_x isEqualType objNull) and (not (isNull _x))) then
 			{
 				private _objClass = typeOf _x;
 				private _objInv = [_x] call macp_core_fnc_serializeInventory;
@@ -144,19 +143,19 @@ if (_loadedCargo isEqualType []) then
 
 //capture support truck cargos (vanilla + ACE Refuel/Rearm)
 private _fuelCargo = getFuelCargo _vehicle;
-if ((isNil "_fuelCargo") or {not (finite _fuelCargo)}) then {_fuelCargo = -1;};
+if (not (finite _fuelCargo)) then {_fuelCargo = -1;};
 
 private _ammoCargo = getAmmoCargo _vehicle;
-if ((isNil "_ammoCargo") or {not (finite _ammoCargo)}) then {_ammoCargo = -1;};
+if (not (finite _ammoCargo)) then {_ammoCargo = -1;};
 
 private _repairCargo = getRepairCargo _vehicle;
-if ((isNil "_repairCargo") or {not (finite _repairCargo)}) then {_repairCargo = -1;};
+if (not (finite _repairCargo)) then {_repairCargo = -1;};
 
 private _aceFuelCargo = _vehicle getVariable ["ace_refuel_currentFuelCargo", -1];
-if ((not (_aceFuelCargo isEqualType 0)) or {not (finite _aceFuelCargo)}) then {_aceFuelCargo = -1;};
+if ((not (_aceFuelCargo isEqualType 0)) or (not (finite _aceFuelCargo))) then {_aceFuelCargo = -1;};
 
 private _aceRearmSupply = _vehicle getVariable ["ace_rearm_currentSupply", -1];
-if ((not (_aceRearmSupply isEqualType 0)) or {not (finite _aceRearmSupply)}) then {_aceRearmSupply = -1;};
+if ((not (_aceRearmSupply isEqualType 0)) or (not (finite _aceRearmSupply))) then {_aceRearmSupply = -1;};
 
 private _supportCargo = [_fuelCargo, _ammoCargo, _repairCargo, _aceFuelCargo, _aceRearmSupply];
 
@@ -211,7 +210,5 @@ createHashMapFromArray [
 	["animations", _animations],
 	["aceCargo", _aceCargo],
 	["supportCargo", _supportCargo],
-	["uavData", _uavData],
-	["storedBy", _storedBy],
-	["storedTime", _storedTime]
+	["uavData", _uavData]
 ];

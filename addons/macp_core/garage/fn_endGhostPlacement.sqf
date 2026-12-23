@@ -31,7 +31,7 @@ if (_draw3DEH isNotEqualTo -1) then
 //remove ACE DefaultAction interceptor
 private _aceActionID = _state getOrDefault ["aceActionID", -1];
 private _placingUnit = _state getOrDefault ["placingUnit", player];
-if ((_aceActionID isNotEqualTo -1) and {not (isNull _placingUnit)}) then
+if ((_aceActionID isNotEqualTo -1) and (not (isNull _placingUnit))) then
 {
 	[_placingUnit, "DefaultAction", _aceActionID] call ace_common_fnc_removeActionEventHandler;
 };

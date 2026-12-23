@@ -35,7 +35,7 @@ if (not (isNil "macp_garagePlacementState")) then
 };
 
 private _classname = _vehicleData getOrDefault ["classname", ""];
-if ((_classname isEqualTo "") or {not (isClass (configFile >> "CfgVehicles" >> _classname))}) exitWith
+if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _classname)))) exitWith
 {
 	hint "Cannot place vehicle: classname not loaded.";
 };
@@ -65,7 +65,7 @@ private _applyGhostAnims = {
 	private _flatAnims = [];
 	{
 		_x params [["_animName", "", [""]], ["_animPhase", 0, [0]]];
-		if ((_animName isNotEqualTo "") and {isClass (_animSourcesCfg >> _animName)} and {(_animPhase isEqualTo 0) or {_animPhase isEqualTo 1}}) then
+		if ((_animName isNotEqualTo "") and (isClass (_animSourcesCfg >> _animName)) and ((_animPhase isEqualTo 0) or (_animPhase isEqualTo 1))) then
 		{
 			_flatAnims pushBack _animName;
 			_flatAnims pushBack _animPhase;
@@ -102,7 +102,7 @@ private _applyGhostAnims = {
 //compute bounding box metrics
 (boundingBoxReal _ghost) params ["_bMin", "_bMax", "_bRadius"];
 private _minDist = (_bRadius + 1.5) max 3.5;
-private _cfgMaxRange = if (isNil "macp_garagePlaceRange") then {35} else {macp_garagePlaceRange};
+private _cfgMaxRange = macp_garagePlaceRange;
 private _maxDist = _cfgMaxRange max (_minDist + 8);
 private _startDist = ((_bRadius + 3.5) max 6) min _maxDist;
 
@@ -171,102 +171,104 @@ macp_garagePlacementState set ["aceActionID", _aceActionID];
 
 //bind keyboard & mouse controls on main mission display
 private _mainDisplay = findDisplay 46;
-if (not (isNull _mainDisplay)) then
-{
-	private _keyDownEH = _mainDisplay displayAddEventHandler ["KeyDown", {
-		params ["_display", "_key", "_shift", "_ctrl", "_alt"];
-		if (isNil "macp_garagePlacementState") exitWith {false;};
+if (isNull _mainDisplay) exitWith {};
 
-		macp_garagePlacementState set ["shiftHeld", _shift];
-		macp_garagePlacementState set ["altHeld", _alt];
+private _keyDownEH = _mainDisplay displayAddEventHandler ["KeyDown", {
+	params ["_display", "_key", "_shift", "_ctrl", "_alt"];
+	if (isNil "macp_garagePlacementState") exitWith {false;};
 
-		private _handled = false;
-		private _rotStep = if (_shift) then {1} else {5};
-		private _distStep = if (_shift) then {0.5} else {1.5};
+	macp_garagePlacementState set ["shiftHeld", _shift];
+	macp_garagePlacementState set ["altHeld", _alt];
 
-		switch (_key) do
-		{
-			//Escape -> cancel placement
-			case 1:
-			{
-				[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
-				_handled = true;
-			};
-			//Q -> rotate counter-clockwise
-			case 16:
-			{
-				private _yaw = ((macp_garagePlacementState get "yaw") - _rotStep) % 360;
-				macp_garagePlacementState set ["yaw", _yaw];
-				_handled = true;
-			};
-			//E -> rotate clockwise
-			case 18:
-			{
-				private _yaw = ((macp_garagePlacementState get "yaw") + _rotStep) % 360;
-				macp_garagePlacementState set ["yaw", _yaw];
-				_handled = true;
-			};
-			//R -> move ghost further away
-			case 19:
-			{
-				private _dist = ((macp_garagePlacementState get "distance") + _distStep) min (macp_garagePlacementState get "maxDistance");
-				macp_garagePlacementState set ["distance", _dist];
-				_handled = true;
-			};
-			//F -> pull ghost closer
-			case 33:
-			{
-				private _dist = ((macp_garagePlacementState get "distance") - _distStep) max (macp_garagePlacementState get "minDistance");
-				macp_garagePlacementState set ["distance", _dist];
-				_handled = true;
-			};
-		};
-		_handled;
-	}];
+	private _handled = false;
+	private _rotStep = if (_shift) then {1} else {5};
+	private _distStep = if (_shift) then {0.5} else {1.5};
 
-	private _keyUpEH = _mainDisplay displayAddEventHandler ["KeyUp", {
-		params ["_display", "_key", "_shift", "_ctrl", "_alt"];
-		if (isNil "macp_garagePlacementState") exitWith {false;};
-		macp_garagePlacementState set ["shiftHeld", _shift];
-		macp_garagePlacementState set ["altHeld", _alt];
-		false;
-	}];
-
-	private _mouseBtnEH = _mainDisplay displayAddEventHandler ["MouseButtonDown", {
-		params ["_display", "_button"];
-		if (isNil "macp_garagePlacementState") exitWith {false;};
-		//Right-click cancels placement
-		if (_button isEqualTo 1) exitWith
+	switch (_key) do
+	{
+		//Escape -> cancel placement
+		case 1:
 		{
 			[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
-			true;
+			_handled = true;
 		};
-		false;
-	}];
-
-	private _mouseZEH = _mainDisplay displayAddEventHandler ["MouseZChanged", {
-		params ["_display", "_scroll"];
-		if (isNil "macp_garagePlacementState") exitWith {false;};
-
-		private _shift = macp_garagePlacementState getOrDefault ["shiftHeld", false];
-		private _alt = macp_garagePlacementState getOrDefault ["altHeld", false];
-
-		if (_alt) then
+		//Q -> rotate counter-clockwise
+		case 16:
 		{
-			private _step = if (_shift) then {0.5} else {2.0};
-			private _dist = (macp_garagePlacementState get "distance") + (_scroll * _step);
-			_dist = (_dist max (macp_garagePlacementState get "minDistance")) min (macp_garagePlacementState get "maxDistance");
-			macp_garagePlacementState set ["distance", _dist];
-		} else {
-			private _step = if (_shift) then {2} else {10};
-			private _yaw = ((macp_garagePlacementState get "yaw") + (_scroll * _step)) % 360;
+			private _yaw = ((macp_garagePlacementState get "yaw") - _rotStep) % 360;
 			macp_garagePlacementState set ["yaw", _yaw];
+			_handled = true;
 		};
-		true;
-	}];
+		//E -> rotate clockwise
+		case 18:
+		{
+			private _yaw = ((macp_garagePlacementState get "yaw") + _rotStep) % 360;
+			macp_garagePlacementState set ["yaw", _yaw];
+			_handled = true;
+		};
+		//R -> move ghost further away
+		case 19:
+		{
+			private _dist = ((macp_garagePlacementState get "distance") + _distStep) min (macp_garagePlacementState get "maxDistance");
+			macp_garagePlacementState set ["distance", _dist];
+			_handled = true;
+		};
+		//F -> pull ghost closer
+		case 33:
+		{
+			private _dist = ((macp_garagePlacementState get "distance") - _distStep) max (macp_garagePlacementState get "minDistance");
+			macp_garagePlacementState set ["distance", _dist];
+			_handled = true;
+		};
+	};
+	_handled;
+}];
 
-	macp_garagePlacementState set ["keyDownEH", _keyDownEH];
-	macp_garagePlacementState set ["keyUpEH", _keyUpEH];
-	macp_garagePlacementState set ["mouseBtnEH", _mouseBtnEH];
-	macp_garagePlacementState set ["mouseZEH", _mouseZEH];
-};
+private _keyUpEH = _mainDisplay displayAddEventHandler ["KeyUp", {
+	params ["_display", "_key", "_shift", "_ctrl", "_alt"];
+	if (isNil "macp_garagePlacementState") exitWith {false;};
+	macp_garagePlacementState set ["shiftHeld", _shift];
+	macp_garagePlacementState set ["altHeld", _alt];
+	false;
+}];
+
+private _mouseBtnEH = _mainDisplay displayAddEventHandler ["MouseButtonDown", {
+	params ["_display", "_button"];
+	if (isNil "macp_garagePlacementState") exitWith {false;};
+	//Right-click cancels placement
+	if (_button isEqualTo 1) exitWith
+	{
+		[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
+		true;
+	};
+	false;
+}];
+
+private _mouseZEH = _mainDisplay displayAddEventHandler ["MouseZChanged", {
+	params ["_display", "_scroll"];
+	if (isNil "macp_garagePlacementState") exitWith {false;};
+
+	private _shift = macp_garagePlacementState getOrDefault ["shiftHeld", false];
+	private _alt = macp_garagePlacementState getOrDefault ["altHeld", false];
+
+	if (_alt) then
+	{
+		private _step = 2.0;
+		if (_shift) then {_step = 0.5;};
+		private _dist = (macp_garagePlacementState get "distance") + (_scroll * _step);
+		_dist = (_dist max (macp_garagePlacementState get "minDistance")) min (macp_garagePlacementState get "maxDistance");
+		macp_garagePlacementState set ["distance", _dist];
+	} else {
+		private _step = 10;
+		if (_shift) then {_step = 2;};
+		private _yaw = ((macp_garagePlacementState get "yaw") + (_scroll * _step)) % 360;
+		macp_garagePlacementState set ["yaw", _yaw];
+	};
+	true;
+}];
+
+macp_garagePlacementState set ["keyDownEH", _keyDownEH];
+macp_garagePlacementState set ["keyUpEH", _keyUpEH];
+macp_garagePlacementState set ["mouseBtnEH", _mouseBtnEH];
+macp_garagePlacementState set ["mouseZEH", _mouseZEH];
+

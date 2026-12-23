@@ -55,15 +55,19 @@ _display setVariable ["macp_garageLimit", _limit];
 _display setVariable ["macp_garageAllPlayers", _allPlayersList];
 
 //build header title
-private _baseTitle = if (_garageType isEqualTo "SHARED") then
+private _baseTitle = "MACP - Personal Garage";
+if (_garageType isEqualTo "SHARED") then
 {
-	if (_isAdminMode) then {"MACP - Admin Shared Garage"} else {"MACP - Shared Garage"};
+	if (_isAdminMode) then
+	{
+		_baseTitle = "MACP - Admin Shared Garage";
+	} else {
+		_baseTitle = "MACP - Shared Garage";
+	};
 } else {
 	if (_isAdminMode) then
 	{
-		"MACP - Admin Garage: " + _ownerDisplayName;
-	} else {
-		"MACP - Personal Garage";
+		_baseTitle = "MACP - Admin Garage: " + _ownerDisplayName;
 	};
 };
 _display setVariable ["macp_garageBaseTitle", _baseTitle];
@@ -103,7 +107,7 @@ _btnRetrieve ctrlAddEventHandler ["ButtonClick", {
 
 	private _vehicleData = +(_garageData get _vehicleId);
 	private _classname = _vehicleData getOrDefault ["classname", ""];
-	if ((_classname isEqualTo "") or {not (isClass (configFile >> "CfgVehicles" >> _classname))}) exitWith
+	if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _classname)))) exitWith
 	{
 		hint "Cannot retrieve this vehicle because its mod/classname is not loaded.";
 	};
@@ -147,8 +151,8 @@ _btnTransfer ctrlAddEventHandler ["ButtonClick", {
 	_sortedPlayers sort true;
 	{
 		_x params ["_sortName", "_pUID", "_pName"];
-		if ((_sourceType isEqualTo "PERSONAL") and {_pUID isEqualTo _sourceUID}) then {continue;};
-		private _idx = _combo lbAdd format ["%1 (%2)", _pName, _pUID];
+		if ((_sourceType isEqualTo "PERSONAL") and (_pUID isEqualTo _sourceUID)) then {continue;};
+		private _idx = _combo lbAdd _pName;
 		_combo lbSetData [_idx, "PERSONAL|" + _pUID];
 	} forEach _sortedPlayers;
 

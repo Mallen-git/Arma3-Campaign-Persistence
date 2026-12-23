@@ -28,14 +28,14 @@ private _isAdminMode = _state get "isAdminMode";
 //auto-cancel if player is incapacitated, dead, in a vehicle, or leaves the garage area
 if (
 	(not (alive player)) or
-	{not (isNull objectParent player)} or
-	{player getVariable ["ACE_isUnconscious", false]}
+	(not (isNull objectParent player)) or
+	(player getVariable ["ACE_isUnconscious", false])
 ) exitWith
 {
 	[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
 };
 
-if ((not _isAdminMode) and {not ([_garageType, player] call macp_core_fnc_isInGarageArea)}) exitWith
+if ((not _isAdminMode) and (not ([_garageType, player] call macp_core_fnc_isInGarageArea))) exitWith
 {
 	[false, "Placement cancelled: you left the garage area."] call macp_core_fnc_endGhostPlacement;
 };
@@ -92,7 +92,7 @@ if (_surfHits isNotEqualTo []) then
 	{
 		_surfNormal = vectorNormalized _hitNormal;
 	};
-	if ((not (isNull _hitObj)) and {(_surfZ - _terrainZ) > 0.25}) then
+	if ((not (isNull _hitObj)) and ((_surfZ - _terrainZ) > 0.25)) then
 	{
 		_onElevatedSurface = true;
 	};
@@ -110,13 +110,13 @@ if (_isShip) then
 	_finalZ = 0;
 	_finalNormal = [0, 0, 1];
 	_placingOnWater = true;
-	if ((not _isOverWater) or {_terrainZ > -0.5}) then
+	if ((not _isOverWater) or (_terrainZ > -0.5)) then
 	{
 		_isValid = false;
 		_blockReason = "Ships and boats must be placed on water";
 	};
 } else {
-	if (_canFloat and {_isOverWater} and {not _onElevatedSurface} and {_surfZ < 0}) then
+	if (_canFloat and _isOverWater and (not _onElevatedSurface) and {_surfZ < 0}) then
 	{
 		_finalZ = 0;
 		_finalNormal = [0, 0, 1];
@@ -133,11 +133,10 @@ if (_isShip) then
 //compute aligned forward vector orthogonal to surface normal
 private _dirVec = [sin _yaw, cos _yaw, 0];
 private _rightVec = _dirVec vectorCrossProduct _finalNormal;
-private _alignedDir = if ((vectorMagnitude _rightVec) > 0.001) then
+private _alignedDir = _dirVec;
+if ((vectorMagnitude _rightVec) > 0.001) then
 {
-	vectorNormalized (_finalNormal vectorCrossProduct (vectorNormalized _rightVec));
-} else {
-	_dirVec;
+	_alignedDir = vectorNormalized (_finalNormal vectorCrossProduct (vectorNormalized _rightVec));
 };
 
 private _placePosASL = [_anchorX, _anchorY, _finalZ];
@@ -149,7 +148,7 @@ _state set ["placeVectorDir", _alignedDir];
 _state set ["placeVectorUp", _finalNormal];
 
 //slope check for non-water placement (max ~25 degrees)
-if (_isValid and {not _placingOnWater} and {(_finalNormal select 2) < 0.906}) then
+if (_isValid and (not _placingOnWater) and ((_finalNormal select 2) < 0.906)) then
 {
 	_isValid = false;
 	_blockReason = "Surface slope is too steep";
@@ -208,7 +207,7 @@ if (_isValid) then
 };
 
 //multi-layer clipping check 2: terrain penetration across footprint corners and midpoints
-if (_isValid and {not _placingOnWater} and {not _onElevatedSurface}) then
+if (_isValid and (not _placingOnWater) and (not _onElevatedSurface)) then
 {
 	private _midX = (_x0 + _x1) * 0.5;
 	private _midY = (_y0 + _y1) * 0.5;
@@ -253,15 +252,15 @@ _state set ["isValid", _isValid];
 _state set ["blockReason", _blockReason];
 
 //update semi-transparent ghost tint and neutral material only when validity state changes
-private _tintState = if (_isValid) then {1} else {0};
+private _tintState = 0;
+if (_isValid) then {_tintState = 1;};
 if (_tintState isNotEqualTo (_state get "lastTintState")) then
 {
 	_state set ["lastTintState", _tintState];
-	private _tintTex = if (_isValid) then
+	private _tintTex = "#(argb,8,8,3)color(0.9,0,0,0.5,ca)";
+	if (_isValid) then
 	{
-		"#(argb,8,8,3)color(0,0.9,0,0.5,ca)";
-	} else {
-		"#(argb,8,8,3)color(0.9,0,0,0.5,ca)";
+		_tintTex = "#(argb,8,8,3)color(0,0.9,0,0.5,ca)";
 	};
 	private _texCount = (_state get "texCount") max (count (getObjectTextures _ghost));
 	_state set ["texCount", _texCount];
@@ -304,11 +303,10 @@ if (not (isNull _hudDisplay)) then
 {
 	private _statusCtrl = _hudDisplay displayCtrl 6301;
 	private _safeDisplayName = (((_state get "displayName") regexReplace ["&/g", "&amp;"]) regexReplace ["</g", "&lt;"]) regexReplace [">/g", "&gt;"];
-	private _statusLine = if (_isValid) then
+	private _statusLine = format ["<t color='#FF5555'>BLOCKED: %1</t>", _blockReason];
+	if (_isValid) then
 	{
-		"<t color='#66EE66'>VALID PLACEMENT - Left Click to Spawn</t>";
-	} else {
-		format ["<t color='#FF5555'>BLOCKED: %1</t>", _blockReason];
+		_statusLine = "<t color='#66EE66'>VALID PLACEMENT - Left Click to Spawn</t>";
 	};
 	private _hudMarkup = format [
 		"<t align='center' size='1.0' color='#FFFFFF'>Placing: %1</t><br/><t align='center' size='0.95'>%2</t><br/><t align='center' size='0.82' color='#CCCCCC'>Scroll / Q-E: Rotate  |  Alt+Scroll / R-F: Distance  |  Shift: Fine  |  Right-Click / Esc: Cancel</t>",

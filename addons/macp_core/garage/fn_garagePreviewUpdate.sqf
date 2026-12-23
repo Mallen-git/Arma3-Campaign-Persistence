@@ -77,7 +77,7 @@ if (isNull _veh) exitWith
 	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow true;
 	_staticCtrl ctrlSetText (getText (_cfg >> "editorPreview"));
-	_hintCtrl ctrlSetText " Static preview fallback";
+	_hintCtrl ctrlSetText " Live 3D preview failed, using static preview fallback";
 };
 
 _veh setVariable ["BIS_enableRandomization", false];
@@ -159,11 +159,9 @@ private _baseDist = (_bRadius * 1.45) max 3.5;
 
 _display setVariable ["macp_garagePreviewTargetAGL", _targetAGL];
 _display setVariable ["macp_garagePreviewBaseDist", _baseDist];
-_display setVariable ["macp_garageOrbitZoom", 1.0];
-_display setVariable ["macp_garageOrbitPitch", 20];
 
 //adjust light attenuation range for vehicle size
-if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
+if ((not (isNil "macp_garagePreviewLight")) and (not (isNull macp_garagePreviewLight))) then
 {
 	macp_garagePreviewLight setLightAttenuation [(_bRadius * 3) max 15, 0, 0, 0];
 };
@@ -173,4 +171,4 @@ _staticCtrl ctrlShow false;
 _rttCtrl ctrlShow true;
 _overlayCtrl ctrlShow true;
 _rttCtrl ctrlSetText format ["#(argb,512,512,1)r2t(macpgaragepreview,%1)", _aspect];
-_hintCtrl ctrlSetText " Drag to rotate  |  Scroll to zoom";
+_hintCtrl ctrlSetText " Live 3D preview";

@@ -17,7 +17,7 @@
 */
 params [["_vehicle", objNull, [objNull]], ["_playerUnit", objNull, [objNull]], ["_garageType", "PERSONAL", [""]]];
 
-if ((isNull _vehicle) or {isNull _playerUnit}) exitWith {[false, "Invalid vehicle or player"];};
+if ((isNull _vehicle) or (isNull _playerUnit)) exitWith {[false, "Invalid vehicle or player"];};
 
 if (not (alive _vehicle)) exitWith {[false, "Cannot store a destroyed vehicle"];};
 
@@ -40,8 +40,7 @@ if (not (isNull objectParent _playerUnit)) exitWith {[false, "You must be on foo
 //distance check accounting for vehicle bounding radius so large aircraft and ships remain accessible
 private _vehRadius = ((boundingBoxReal _vehicle) select 2) * 0.5;
 private _edgeDistance = ((_playerUnit distance _vehicle) - _vehRadius) max 0;
-private _maxStoreRange = if (isNil "macp_garageStoreRange") then {15} else {macp_garageStoreRange};
-if (_edgeDistance > _maxStoreRange) exitWith {[false, "Vehicle is too far away to store"];};
+if (_edgeDistance > macp_garageStoreRange) exitWith {[false, "Vehicle is too far away to store"];};
 
 //crew check (allow AI-crewed UAVs/UGVs as long as no player is inside or controlling them)
 private _crewBlocked = false;
@@ -69,9 +68,9 @@ if (_crewBlocked) exitWith {[false, _crewReason];};
 //slingload / rope check
 if (
 	(not (isNull (getSlingLoad _vehicle))) or
-	{((ropes _vehicle) isNotEqualTo [])} or
-	{not (isNull (ropeAttachedTo _vehicle))} or
-	{((ropeAttachedObjects _vehicle) isNotEqualTo [])}
+	(((ropes _vehicle) isNotEqualTo [])) or
+	(not (isNull (ropeAttachedTo _vehicle))) or
+	(((ropeAttachedObjects _vehicle) isNotEqualTo []))
 ) exitWith
 {
 	[false, "Detach slingloads and ropes before storing"];

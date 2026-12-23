@@ -21,7 +21,6 @@ params [["_requesterUID", "NOTSUPPLIED", [""]], ["_garageType", "PERSONAL", [""]
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_unregisterGarageViewer ran on client, not server");};
 
 if (_requesterUID isEqualTo "NOTSUPPLIED") exitWith {};
-if (isNil "macp_garageOpenViewers") exitWith {};
 
 private _viewerKey = "SHARED";
 if (_garageType isEqualTo "PERSONAL") then

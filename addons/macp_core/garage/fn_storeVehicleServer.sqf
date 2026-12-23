@@ -27,14 +27,6 @@ if (not (_garageType in ["PERSONAL", "SHARED"])) exitWith {diag_log (text "MACP 
 private _requesterUnit = _requesterUID call BIS_fnc_getUnitByUID;
 if (isNull _requesterUnit) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_storeVehicleServer could not find requesting player unit");};
 
-//re-validate eligibility authoritatively on server
-private _check = [_vehicle, _requesterUnit, _garageType] call macp_core_fnc_canStoreVehicle;
-_check params ["_canStore", "_reason"];
-if (not _canStore) exitWith
-{
-	[_reason] remoteExec ["hint", _requesterUnit];
-};
-
 //get target garage and check capacity limit
 private _targetGarage = createHashMap;
 private _limit = 0;
@@ -49,16 +41,16 @@ if (_garageType isEqualTo "PERSONAL") then
 		_targetGarage = "NO_PROFILE";
 	};
 	_targetGarage = _allPlayerProfiles get _requesterUID get "personalGarage";
-	_limit = round (if (isNil "macp_personalGarageLimit") then {0} else {macp_personalGarageLimit});
+	_limit = round macp_personalGarageLimit;
 } else {
 	_targetGarage = macp_currentCampaignDataServer get "sharedGarage";
-	_limit = round (if (isNil "macp_sharedGarageLimit") then {0} else {macp_sharedGarageLimit});
+	_limit = round macp_sharedGarageLimit;
 	_garageLabel = "Shared Garage";
 };
 
 if (_targetGarage isEqualTo "NO_PROFILE") exitWith {};
 
-if ((_limit > 0) and {(count _targetGarage) >= _limit}) exitWith
+if ((_limit > 0) and ((count _targetGarage) >= _limit)) exitWith
 {
 	[format ["%1 is full (%2 / %3 vehicles).", _garageLabel, count _targetGarage, _limit]] remoteExec ["hint", _requesterUnit];
 };
@@ -67,7 +59,7 @@ if ((_limit > 0) and {(count _targetGarage) >= _limit}) exitWith
 _vehicle setVariable ["macp_beingStored", true, true];
 
 //serialize full vehicle state
-private _vehicleData = [_vehicle, name _requesterUnit] call macp_core_fnc_serializeVehicle;
+private _vehicleData = [_vehicle] call macp_core_fnc_serializeVehicle;
 private _classname = _vehicleData get "classname";
 private _displayName = getText (configFile >> "CfgVehicles" >> _classname >> "displayName");
 if (_displayName isEqualTo "") then {_displayName = _classname;};
@@ -89,7 +81,7 @@ _vehicle setVariable ["ace_cargo_loaded", [], true];
 if (_loadedCargo isEqualType []) then
 {
 	{
-		if ((_x isEqualType objNull) and {not (isNull _x)}) then
+		if ((_x isEqualType objNull) and (not (isNull _x))) then
 		{
 			deleteVehicle _x;
 		};

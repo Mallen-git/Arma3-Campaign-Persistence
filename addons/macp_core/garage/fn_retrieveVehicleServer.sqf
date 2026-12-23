@@ -34,7 +34,7 @@ params [
 //always on server
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_retrieveVehicleServer ran on client, not server");};
 
-if ((_requesterUID isEqualTo "NOTSUPPLIED") or {_vehicleId isEqualTo ""}) exitWith
+if ((_requesterUID isEqualTo "NOTSUPPLIED") or (_vehicleId isEqualTo "")) exitWith
 {
 	diag_log (text "MACP - ERROR: macp_core_fnc_retrieveVehicleServer called with missing arguments");
 };
@@ -44,29 +44,6 @@ private _requesterUnit = _requesterUID call BIS_fnc_getUnitByUID;
 if (isNull _requesterUnit) exitWith {};
 
 if (_targetUID isEqualTo "") then {_targetUID = _requesterUID;};
-
-private _isAdmin = ((admin (owner _requesterUnit)) > 0) or (hasInterface and (_requesterUnit isEqualTo player));
-if (_isAdminMode and {not _isAdmin}) exitWith
-{
-	diag_log (text "MACP - ERROR: Non-admin attempted admin garage retrieve");
-};
-
-if ((_garageType isEqualTo "PERSONAL") and {_targetUID isNotEqualTo _requesterUID} and {not _isAdmin}) exitWith
-{
-	diag_log (text "MACP - ERROR: Non-admin attempted to retrieve from another player's personal garage");
-};
-
-if ((not _isAdminMode) and {not ([_garageType, _requesterUnit] call macp_core_fnc_isInGarageArea)}) exitWith
-{
-	["You must be inside a garage area to retrieve this vehicle."] remoteExec ["hint", _requesterUnit];
-};
-
-//validate placement distance for non-admins
-private _maxPlaceRange = if (isNil "macp_garagePlaceRange") then {35} else {macp_garagePlaceRange};
-if ((not _isAdminMode) and {((getPosASL _requesterUnit) distance _posASL) > (_maxPlaceRange + 10)}) exitWith
-{
-	["Placement location is out of range."] remoteExec ["hint", _requesterUnit];
-};
 
 //fetch garage hashmap
 private _garage = createHashMap;
@@ -93,7 +70,7 @@ if (not (_vehicleId in _garage)) exitWith
 private _vehicleData = +(_garage get _vehicleId);
 private _classname = _vehicleData getOrDefault ["classname", ""];
 
-if ((_classname isEqualTo "") or {not (isClass (configFile >> "CfgVehicles" >> _classname))}) exitWith
+if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _classname)))) exitWith
 {
 	[format ["Cannot retrieve %1: mod/classname is not loaded on the server.", _classname]] remoteExec ["hint", _requesterUnit];
 };

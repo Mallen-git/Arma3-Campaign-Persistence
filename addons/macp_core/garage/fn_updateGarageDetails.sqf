@@ -26,7 +26,7 @@ private _btnDelete = _display displayCtrl 6113;
 private _selIdx = lbCurSel _listBox;
 private _garageData = _display getVariable ["macp_garageData", createHashMap];
 
-if ((_selIdx isEqualTo -1) or {(lbSize _listBox) isEqualTo 0}) exitWith
+if ((_selIdx isEqualTo -1) or ((lbSize _listBox) isEqualTo 0)) exitWith
 {
 	_btnRetrieve ctrlEnable false;
 	_btnTransfer ctrlEnable false;
@@ -49,13 +49,18 @@ if ((count _vehicleData) isEqualTo 0) exitWith
 
 private _classname = _vehicleData getOrDefault ["classname", ""];
 private _cfg = configFile >> "CfgVehicles" >> _classname;
-private _isValidClass = (_classname isNotEqualTo "") and {isClass _cfg};
-private _displayName = if (_isValidClass) then
+private _isValidClass = (_classname isNotEqualTo "") and (isClass _cfg);
+private _displayName = "[MISSING MOD] " + _classname;
+
+if (_isValidClass) then
 {
 	private _dn = getText (_cfg >> "displayName");
-	if (_dn isEqualTo "") then {_classname} else {_dn};
-} else {
-	"[MISSING MOD] " + _classname;
+	if (_dn isEqualTo "") then
+	{
+		_displayName = _classname;
+	} else {
+		_displayName = _dn;
+	};
 };
 
 //update button availability
@@ -69,24 +74,20 @@ _btnDelete ctrlEnable true;
 //helper to escape XML special characters before inserting dynamic text into parseText
 private _escapeXml = {
 	params ["_text"];
-	((_text regexReplace ["&/g", "&amp;"]) regexReplace ["</g", "&lt;"]) regexReplace [">/g", "&gt;"]
+	((_text regexReplace ["&/g", "&amp;"]) regexReplace ["</g", "&lt;"]) regexReplace [">/g", "&gt;"];
 };
 
 //helper to colorize a percentage (high = green, mid = yellow, low = red)
 private _colorForPct = {
 	params ["_pct"];
-	if (_pct >= 70) exitWith {"#77DD77"};
-	if (_pct >= 35) exitWith {"#FFD166"};
-	"#FF6B6B"
+	if (_pct >= 70) exitWith {"#77DD77";};
+	if (_pct >= 35) exitWith {"#FFD166";};
+	"#FF6B6B";
 };
 
 //build structured details markup
 private _lines = [];
 _lines pushBack format ["<t size='1.15' color='#FFFFFF'>%1</t> <t size='0.85' color='#999999'>(%2)</t>", [_displayName] call _escapeXml, [_classname] call _escapeXml];
-
-private _storedBy = _vehicleData getOrDefault ["storedBy", "Unknown"];
-private _storedTime = _vehicleData getOrDefault ["storedTime", "Unknown"];
-_lines pushBack format ["<t size='0.85' color='#BBBBBB'>Stored by %1 at %2</t>", [_storedBy] call _escapeXml, [_storedTime] call _escapeXml];
 
 //fuel & overall integrity
 private _fuelPct = round ((_vehicleData getOrDefault ["fuel", 1]) * 100);
@@ -102,6 +103,7 @@ _lines pushBack format [
 //support truck cargo (if applicable)
 private _supportCargo = _vehicleData getOrDefault ["supportCargo", [-1, -1, -1, -1, -1]];
 _supportCargo params ["_fuelCargo", "_ammoCargo", "_repairCargo", "_aceFuelCargo", "_aceRearmSupply"];
+
 private _supportParts = [];
 if (_aceFuelCargo >= 0) then
 {
@@ -128,8 +130,11 @@ private _damagedHPs = [];
 	_x params ["_hpIdx", "_hpName", "_hpDmg"];
 	if (_hpDmg > 0.01) then
 	{
-		private _label = if (_hpName isNotEqualTo "") then {_hpName} else {format ["Part #%1", _hpIdx]};
+		private _label = _hpName;
+		if (_hpName isEqualTo "") then {_label = format ["Part #%1", _hpIdx];};
+
 		private _dmgPct = round (_hpDmg * 100);
+
 		private _hpCol = [100 - _dmgPct] call _colorForPct;
 		_damagedHPs pushBack format ["<t color='%1'>%2: %3%% dmg</t>", _hpCol, [_label] call _escapeXml, _dmgPct];
 	};
@@ -142,6 +147,8 @@ if (_damagedHPs isEqualTo []) then
 	_lines pushBack format ["<t size='0.88' color='#DDDDDD'>Damaged Parts:</t> <t size='0.85'>%1</t>", _damagedHPs joinString ", "];
 };
 
+private _usedMagNames = [];
+
 //pylons breakdown
 private _pylons = _vehicleData getOrDefault ["pylons", []];
 if (_pylons isNotEqualTo []) then
@@ -149,7 +156,9 @@ if (_pylons isNotEqualTo []) then
 	private _pylonLines = [];
 	{
 		_x params ["_pylonIdx", "_turretPath", "_magName", "_ammoCount"];
-		private _ownerLabel = if (_turretPath isEqualTo []) then {"Pilot"} else {format ["Turret %1", _turretPath]};
+		private _ownerLabel = format ["Turret %1", _turretPath];
+		if (_turretPath isEqualTo []) then {_ownerLabel = "Pilot";};
+
 		if (_magName isEqualTo "") then
 		{
 			_pylonLines pushBack format ["P%1 (%2): Empty", _pylonIdx, _ownerLabel];
@@ -157,13 +166,25 @@ if (_pylons isNotEqualTo []) then
 			private _magDisp = getText (configFile >> "CfgMagazines" >> _magName >> "displayName");
 			if (_magDisp isEqualTo "") then {_magDisp = _magName;};
 			_pylonLines pushBack format ["P%1 (%2): %3 (%4)", _pylonIdx, _ownerLabel, [_magDisp] call _escapeXml, _ammoCount];
+			_usedMagNames pushBack [_magName, _turretPath, _ammoCount];
 		};
 	} forEach _pylons;
 	_lines pushBack format ["<t size='0.88' color='#DDDDDD'>Pylons:</t> <t size='0.84' color='#CCCCCC'>%1</t>", _pylonLines joinString " | "];
 };
 
-//turret ammo summary (grouped by magazine class)
 private _turretAmmo = _vehicleData getOrDefault ["turretAmmo", []];
+
+//remove mags shown in the pylon section, no repeats
+{
+	private _idx = _turretAmmo find _x;
+	if (_idx isNotEqualTo -1) then
+	{
+		_turretAmmo set [_idx, objNull];
+	};
+} forEach _usedMagNames;
+_turretAmmo = _turretAmmo - [objNull];
+
+//turret ammo summary (grouped by magazine class)
 if (_turretAmmo isNotEqualTo []) then
 {
 	private _ammoGrouped = createHashMap;
@@ -177,7 +198,9 @@ if (_turretAmmo isNotEqualTo []) then
 	{
 		private _magDisp = getText (configFile >> "CfgMagazines" >> _x >> "displayName");
 		if (_magDisp isEqualTo "") then {_magDisp = _x;};
-		_ammoParts pushBack format ["%1 (%2 rds / %3 mag)", [_magDisp] call _escapeXml, _y select 1, _y select 0];
+		private _trailingS = "s";
+		if ((_y select 0) isEqualTo 1) then {_trailingS = "";};
+		_ammoParts pushBack format ["%1 (%2 rds in %3 mag%4)", [_magDisp] call _escapeXml, _y select 1, _y select 0, _trailingS];
 	} forEach _ammoGrouped;
 	_lines pushBack format ["<t size='0.88' color='#DDDDDD'>Turret Ammo:</t> <t size='0.84' color='#CCCCCC'>%1</t>", _ammoParts joinString ", "];
 };
@@ -189,7 +212,8 @@ private _totalInvCount = (count _containers) + (count _weapons) + (count _mags) 
 if (_totalInvCount isEqualTo 0) then
 {
 	_lines pushBack "<t size='0.88' color='#AAAAAA'>Inventory: Empty</t>";
-} else {
+} else
+{
 	_lines pushBack format [
 		"<t size='0.88' color='#DDDDDD'>Inventory:</t> <t size='0.84' color='#CCCCCC'>%1 Weapons, %2 Magazines, %3 Items, %4 Containers</t>",
 		count _weapons,
@@ -219,7 +243,8 @@ if (_totalInvCount isEqualTo 0) then
 	private _itemSnippets = [];
 	private _shown = 0;
 	{
-		if (_shown >= 12) exitWith {};
+		if (_shown >= 12) then {break;};
+
 		private _itemName = getText (configFile >> "CfgWeapons" >> _x >> "displayName");
 		if (_itemName isEqualTo "") then {_itemName = getText (configFile >> "CfgMagazines" >> _x >> "displayName");};
 		if (_itemName isEqualTo "") then {_itemName = getText (configFile >> "CfgVehicles" >> _x >> "displayName");};
@@ -229,7 +254,7 @@ if (_totalInvCount isEqualTo 0) then
 	} forEach _cargoCounts;
 	if ((count _cargoCounts) > 12) then
 	{
-		_itemSnippets pushBack format ["+%1 more types", (count _cargoCounts) - 12];
+		_itemSnippets pushBack format ["+%1 more items types...", (count _cargoCounts) - 12];
 	};
 	_lines pushBack format ["<t size='0.82' color='#B5B5B5'>  %1</t>", _itemSnippets joinString ", "];
 };

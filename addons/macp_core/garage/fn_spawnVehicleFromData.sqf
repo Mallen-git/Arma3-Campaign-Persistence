@@ -27,7 +27,7 @@ params [
 if (not isServer) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_spawnVehicleFromData ran on client, not server"); objNull;};
 
 private _classname = _vehicleData getOrDefault ["classname", ""];
-if ((_classname isEqualTo "") or {not (isClass (configFile >> "CfgVehicles" >> _classname))}) exitWith
+if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _classname)))) exitWith
 {
 	diag_log (text ("MACP - ERROR: Cannot spawn vehicle, classname missing from config: " + _classname));
 	objNull;
@@ -59,7 +59,7 @@ private _applyCustomization = {
 	private _flatAnims = [];
 	{
 		_x params [["_animName", "", [""]], ["_animPhase", 0, [0]]];
-		if ((_animName isNotEqualTo "") and {isClass (_animSourcesCfg >> _animName)} and {(_animPhase isEqualTo 0) or {_animPhase isEqualTo 1}}) then
+		if ((_animName isNotEqualTo "") and (isClass (_animSourcesCfg >> _animName)) and ((_animPhase isEqualTo 0) or (_animPhase isEqualTo 1))) then
 		{
 			_flatAnims pushBack _animName;
 			_flatAnims pushBack _animPhase;
@@ -104,12 +104,9 @@ private _inventory = _vehicleData getOrDefault ["inventory", [[], [], [], []]];
 
 //clear all default turret magazines before restoring pylons and ammo
 private _defaultMags = magazinesAllTurrets _veh;
-if (not (isNil "_defaultMags")) then
 {
-	{
-		_veh removeMagazineTurret [_x select 0, _x select 1];
-	} forEach _defaultMags;
-};
+	_veh removeMagazineTurret [_x select 0, _x select 1];
+} forEach _defaultMags;
 
 //restore pylon loadouts and ammo counts
 private _pylons = _vehicleData getOrDefault ["pylons", []];
@@ -149,14 +146,10 @@ if (_fuelCargo >= 0) then {_veh setFuelCargo _fuelCargo;};
 if (_ammoCargo >= 0) then {_veh setAmmoCargo _ammoCargo;};
 if (_repairCargo >= 0) then {_veh setRepairCargo _repairCargo;};
 
-//capture damage values (applied after vehicle settles with allowDamage briefly enabled, because Arma 3 ignores setHitPointDamage when allowDamage is false)
-private _damage = _vehicleData getOrDefault ["damage", 0];
-private _hitPoints = _vehicleData getOrDefault ["hitPoints", []];
-
 //restore UAV crew if it was stored crewed
 private _uavData = _vehicleData getOrDefault ["uavData", [false, ""]];
 _uavData params [["_isUAVCrewed", false, [false]], ["_uavSideStr", "", [""]]];
-if (_isUAVCrewed and {unitIsUAV _veh}) then
+if (_isUAVCrewed and (unitIsUAV _veh)) then
 {
 	createVehicleCrew _veh;
 	private _targetSide = sideUnknown;
@@ -167,7 +160,7 @@ if (_isUAVCrewed and {unitIsUAV _veh}) then
 		case "INDEPENDENT": {_targetSide = independent;};
 		case "CIVILIAN": {_targetSide = civilian;};
 	};
-	if ((_targetSide isNotEqualTo sideUnknown) and {(side _veh) isNotEqualTo _targetSide}) then
+	if ((_targetSide isNotEqualTo sideUnknown) and ((side _veh) isNotEqualTo _targetSide)) then
 	{
 		private _grp = createGroup [_targetSide, true];
 		(crew _veh) joinSilent _grp;
@@ -179,6 +172,9 @@ _veh setPosASL _posASL;
 _veh setVectorDirAndUp [_vectorDir, _vectorUp];
 _veh setVelocity [0, 0, 0];
 _veh enableSimulationGlobal true;
+
+private _damage = _vehicleData getOrDefault ["damage", 0];
+private _hitPoints = _vehicleData getOrDefault ["hitPoints", []];
 
 //re-apply customization and apply damage once vehicle init and initial placement frame have completed
 [{
@@ -211,78 +207,70 @@ private _aceCargo = _vehicleData getOrDefault ["aceCargo", []];
 	params ["_veh", "_classname", "_aceCargo", "_aceFuelCargo", "_aceRearmSupply"];
 	if (isNull _veh) exitWith {};
 
-	if ((_aceFuelCargo >= 0) and {not (isNil "ace_refuel_fnc_setFuel")}) then
+	if (_aceFuelCargo >= 0) then
 	{
 		[_veh, _aceFuelCargo] call ace_refuel_fnc_setFuel;
 	};
 
-	if ((_aceRearmSupply >= 0) and {not (isNil "ace_rearm_fnc_setSupplyCount")}) then
+	if (_aceRearmSupply >= 0) then
 	{
 		[_veh, _aceRearmSupply] call ace_rearm_fnc_setSupplyCount;
 	};
 
-	if (not (isNil "ace_cargo_fnc_loadItem")) then
+	//remove any default ACE spare parts added on vehicle init (e.g. default ACE_Wheel / ACE_Track)
+	private _defaultLoaded = _veh getVariable ["ace_cargo_loaded", []];
+	if (_defaultLoaded isEqualType []) then
 	{
-		//remove any default ACE spare parts added on vehicle init (e.g. default ACE_Wheel / ACE_Track)
-		private _defaultLoaded = _veh getVariable ["ace_cargo_loaded", []];
-		if (_defaultLoaded isEqualType []) then
 		{
+			if ((_x isEqualType objNull) and (not (isNull _x))) then
 			{
-				if ((_x isEqualType objNull) and {not (isNull _x)}) then
-				{
-					deleteVehicle _x;
-				};
-			} forEach _defaultLoaded;
-		};
-		_veh setVariable ["ace_cargo_loaded", [], true];
+				deleteVehicle _x;
+			};
+		} forEach _defaultLoaded;
+	};
+	_veh setVariable ["ace_cargo_loaded", [], true];
 
-		//reset cargo space back to config default before loading saved items
-		private _cfg = configFile >> "CfgVehicles" >> _classname;
-		if (isNumber (_cfg >> "ace_cargo_space")) then
+	//reset cargo space back to config default before loading saved items
+	private _cfg = configFile >> "CfgVehicles" >> _classname;
+	if (isNumber (_cfg >> "ace_cargo_space")) then
+	{
+		_veh setVariable ["ace_cargo_space", getNumber (_cfg >> "ace_cargo_space"), true];
+	} else {
+		_veh setVariable ["ace_cargo_space", nil, true];
+	};
+
+	//restore saved ACE Cargo entries
+	{
+		private _entryType = _x param [0, ""];
+		if (_entryType isEqualTo "CLASS") then
 		{
-			_veh setVariable ["ace_cargo_space", getNumber (_cfg >> "ace_cargo_space"), true];
+			private _cargoClass = _x param [1, ""];
+			if ((_cargoClass isNotEqualTo "") and (isClass (configFile >> "CfgVehicles" >> _cargoClass))) then
+			{
+				[_cargoClass, _veh, true] call ace_cargo_fnc_loadItem;
+			};
 		} else {
-			_veh setVariable ["ace_cargo_space", nil, true];
-		};
-
-		//restore saved ACE Cargo entries
-		{
-			private _entryType = _x param [0, ""];
-			if (_entryType isEqualTo "CLASS") then
+			if (_entryType isEqualTo "OBJECT") then
 			{
-				private _cargoClass = _x param [1, ""];
-				if ((_cargoClass isNotEqualTo "") and {isClass (configFile >> "CfgVehicles" >> _cargoClass)}) then
-				{
-					if (not (isNil "ace_cargo_fnc_addCargoItem")) then
-					{
-						[_cargoClass, _veh, 1] call ace_cargo_fnc_addCargoItem;
-					} else {
-						[_cargoClass, _veh, true] call ace_cargo_fnc_loadItem;
-					};
-				};
-			} else {
-				if (_entryType isEqualTo "OBJECT") then
-				{
-					private _objClass = _x param [1, ""];
-					private _objInv = _x param [2, [[], [], [], []]];
-					private _objDamage = _x param [3, 0];
-					private _objFuel = _x param [4, 1];
+				private _objClass = _x param [1, ""];
+				private _objInv = _x param [2, [[], [], [], []]];
+				private _objDamage = _x param [3, 0];
+				private _objFuel = _x param [4, 1];
 
-					if ((_objClass isNotEqualTo "") and {isClass (configFile >> "CfgVehicles" >> _objClass)}) then
+				if ((_objClass isNotEqualTo "") and (isClass (configFile >> "CfgVehicles" >> _objClass))) then
+				{
+					private _cargoObj = createVehicle [_objClass, [0, 0, 1050], [], 0, "CAN_COLLIDE"];
+					if (not (isNull _cargoObj)) then
 					{
-						private _cargoObj = createVehicle [_objClass, [0, 0, 1050], [], 0, "CAN_COLLIDE"];
-						if (not (isNull _cargoObj)) then
-						{
-							[_cargoObj, _objInv] call macp_core_fnc_deserializeInventory;
-							_cargoObj setDamage [_objDamage, false];
-							_cargoObj setFuel _objFuel;
-							[_cargoObj, _veh, true] call ace_cargo_fnc_loadItem;
-						};
+						[_cargoObj, _objInv] call macp_core_fnc_deserializeInventory;
+						_cargoObj setDamage [_objDamage, false];
+						_cargoObj setFuel _objFuel;
+						[_cargoObj, _veh, true] call ace_cargo_fnc_loadItem;
 					};
 				};
 			};
-		} forEach _aceCargo;
-	};
+		};
+	} forEach _aceCargo;
 }, [_veh, _classname, _aceCargo, _aceFuelCargo, _aceRearmSupply], 0.5] call CBA_fnc_waitAndExecute;
 
 //re-enable damage on the vehicle's current owner after physics settle grace period

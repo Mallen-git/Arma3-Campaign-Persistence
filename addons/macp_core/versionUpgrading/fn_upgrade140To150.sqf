@@ -34,15 +34,9 @@ if (_anyNotHashmaps) exitWith {};
 
 //add personalGarage for each player
 {
-	if (not ("personalGarage" in _y)) then
-	{
-		_y set ["personalGarage", createHashMap];
-	};
+	_y set ["personalGarage", createHashMap];
 } forEach _playerList;
 
 //set new version and sharedGarage at root
 _saveFile set ["ver", [1,5,0]];
-if (not ("sharedGarage" in _saveFile)) then
-{
-	_saveFile set ["sharedGarage", createHashMap];
-};
+_saveFile set ["sharedGarage", createHashMap];

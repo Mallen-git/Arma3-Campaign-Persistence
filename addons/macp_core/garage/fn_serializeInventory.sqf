@@ -23,11 +23,6 @@ private _mags = magazinesAmmoCargo _container;
 private _items = itemCargo _container;
 private _everyCont = everyContainer _container;
 
-if (isNil "_weapons") then {_weapons = [];};
-if (isNil "_mags") then {_mags = [];};
-if (isNil "_items") then {_items = [];};
-if (isNil "_everyCont") then {_everyCont = [];};
-
 //containers, mags, and weapons show in _items as well as their own variables, track them to remove duplicates
 private _classnamesToRemove = [];
 
@@ -39,11 +34,6 @@ private _classnamesToRemove = [];
 	private _containerMags = magazinesAmmoCargo _containerObject;
 	private _containerItems = itemCargo _containerObject;
 	private _containerBackpacks = backpackCargo _containerObject;
-
-	if (isNil "_containerWeapons") then {_containerWeapons = [];};
-	if (isNil "_containerMags") then {_containerMags = [];};
-	if (isNil "_containerItems") then {_containerItems = [];};
-	if (isNil "_containerBackpacks") then {_containerBackpacks = [];};
 
 	_containerItems append _containerBackpacks;
 
