@@ -44,6 +44,15 @@ if (_nullAreas isNotEqualTo []) then
 	_areas = _areas - _nullAreas;
 };
 
+switch (_garageType) do {
+	case "PERSONAL": {
+		macp_restrictPersonalGarageAreas = _areas;
+	};
+	case "SHARED": {
+		macp_restrictSharedGarageAreas = _areas;
+	};
+};
+
 if (_areas isEqualTo []) exitWith {true;};
 
 private _result = false;
