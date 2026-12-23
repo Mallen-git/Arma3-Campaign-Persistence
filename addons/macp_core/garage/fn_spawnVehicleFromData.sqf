@@ -42,6 +42,7 @@ if (isNull _veh) exitWith
 };
 
 _veh setVariable ["BIS_enableRandomization", false, true];
+_veh setVehicleLock "LOCKEDPLAYER";
 _veh allowDamage false;
 _veh enableSimulationGlobal false;
 
@@ -222,9 +223,12 @@ private _aceCargo = _vehicleData getOrDefault ["aceCargo", []];
 	if (_defaultLoaded isEqualType []) then
 	{
 		{
-			if ((_x isEqualType objNull) and (not (isNull _x))) then
+			if (_x isEqualType objNull) then
 			{
-				deleteVehicle _x;
+				if (not (isNull _x)) then
+				{
+					deleteVehicle _x;
+				};
 			};
 		} forEach _defaultLoaded;
 	};
@@ -265,7 +269,11 @@ private _aceCargo = _vehicleData getOrDefault ["aceCargo", []];
 						[_cargoObj, _objInv] call macp_core_fnc_deserializeInventory;
 						_cargoObj setDamage [_objDamage, false];
 						_cargoObj setFuel _objFuel;
-						[_cargoObj, _veh, true] call ace_cargo_fnc_loadItem;
+						private _result = [_cargoObj, _veh, true] call ace_cargo_fnc_loadItem;
+						if (not _result) then
+						{
+							deleteVehicle _cargoObj;
+						};
 					};
 				};
 			};
@@ -279,6 +287,7 @@ private _aceCargo = _vehicleData getOrDefault ["aceCargo", []];
 	if (not (isNull _veh)) then
 	{
 		[_veh, true] remoteExecCall ["allowDamage", _veh];
+		[_veh, "DEFAULT"] remoteExecCall ["setVehicleLock", _veh];
 	};
 }, [_veh], 1] call CBA_fnc_waitAndExecute;
 
