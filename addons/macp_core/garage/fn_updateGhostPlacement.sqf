@@ -68,7 +68,7 @@ private _terrainZ = getTerrainHeightASL [_anchorX, _anchorY];
 private _isOverWater = surfaceIsWater [_anchorX, _anchorY];
 
 //raycast downward to detect terrain, pads, hangar floors, bridges, and carrier decks
-private _rayTopZ = ((_playerASL select 2) + 4) max (_terrainZ + 4);
+private _rayTopZ = ((_playerASL select 2) + 1.8) max (_terrainZ + 1.8);
 private _rayBotZ = ((_playerASL select 2) - 25) min (_terrainZ - 2);
 private _surfHits = lineIntersectsSurfaces [
 	[_anchorX, _anchorY, _rayTopZ],
@@ -76,7 +76,7 @@ private _surfHits = lineIntersectsSurfaces [
 	_ghost,
 	player,
 	true,
-	1,
+	5,
 	"GEOM",
 	"FIRE"
 ];
@@ -85,9 +85,11 @@ private _surfZ = _terrainZ;
 private _surfNormal = surfaceNormal [_anchorX, _anchorY];
 private _onElevatedSurface = false;
 
-if (_surfHits isNotEqualTo []) then
+//pick the first upward-facing surface so ceiling/deck undersides straddling _rayTopZ are ignored
+private _validHitIdx = _surfHits findIf { ((_x select 1) select 2) > 0.1 };
+if (_validHitIdx isNotEqualTo -1) then
 {
-	(_surfHits select 0) params ["_hitPos", "_hitNormal", "_hitObj"];
+	(_surfHits select _validHitIdx) params ["_hitPos", "_hitNormal", "_hitObj"];
 	_surfZ = _hitPos select 2;
 	if ((vectorMagnitude _hitNormal) > 0.001) then
 	{
