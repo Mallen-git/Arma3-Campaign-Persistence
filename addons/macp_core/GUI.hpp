@@ -1275,6 +1275,69 @@ class macp_garageConfirmPopup
 	};
 };
 
+class macp_garageConfirmPlacementPopup
+{
+	idd = -1;
+	class ControlsBackground
+	{
+		class BackgroundDisable: ctrlStaticBackgroundDisable {};
+		class BackgroundDisableTiles: ctrlStaticBackgroundDisableTiles {};
+
+		class Background: ctrlStaticBackground
+		{
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs + CTRL_DEFAULT_H;
+			w = 60 * GRID_W;
+			h = 22 * GRID_H;
+		};
+
+		class Header: ctrlStaticTitle
+		{
+			idc = 6401;
+			text = "MACP - Confirm Place";
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs;
+			w = 60 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+
+		class Footer: ctrlStaticFooter
+		{
+			x = CENTER_X - 0.5 * 60 * GRID_W;
+			y = WINDOW_TOPAbs + 20 * GRID_H;
+			w = 60 * GRID_W;
+			h = CTRL_DEFAULT_H + 2 * GRID_H;
+		};
+	};
+	class Controls
+	{
+		class Text: ctrlStaticMulti
+		{
+			idc = 6402;
+			text = "Are you sure you want to place this vehicle? Placement is probably unsafe!!!";
+			x = CENTER_X - 0.5 * 60 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 6 * GRID_H;
+			w = 58 * GRID_W;
+			h = 2 * CTRL_DEFAULT_H;
+		};
+		class Save: ctrlButtonOK
+		{
+			text = "Place";
+			x = CENTER_X - 0.5 * 60 * GRID_W + GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+		class Cancel: ctrlButtonCancel
+		{
+			x = CENTER_X + 0.5 * 60 * GRID_W - 26 * GRID_W;
+			y = WINDOW_TOPAbs + 21 * GRID_H;
+			w = 25 * GRID_W;
+			h = CTRL_DEFAULT_H;
+		};
+	};
+};
+
 class macp_garageTransferPopup
 {
 	idd = -1;

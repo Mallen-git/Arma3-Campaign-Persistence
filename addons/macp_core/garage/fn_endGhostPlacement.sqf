@@ -7,6 +7,7 @@
 	Parameter(s):
 		0: BOOLEAN - (Optional, default false) True to confirm and spawn vehicle, false to cancel
 		1: STRING - (Optional, default "") Optional hint message to display on cancel
+		1: BOOLEAN - (Optional, default false) Skip validity checks and spawn anyway
 
 	Returns:
 		None
@@ -14,7 +15,7 @@
 	Examples:
 		[true, ""] call macp_core_fnc_endGhostPlacement;
 */
-params [["_confirm", false, [false]], ["_cancelMessage", "", [""]]];
+params [["_confirm", false, [false]], ["_cancelMessage", "", [""]], ["_skipValidity", false, [false]]];
 
 if (isNil "macp_garagePlacementState") exitWith {};
 
@@ -64,17 +65,16 @@ if (not (isNull _ghost)) then
 };
 
 //if confirmed and valid, request server to spawn vehicle at placed transform
-if (_confirm and {_state getOrDefault ["isValid", false]}) then
+if ((_confirm and (_state getOrDefault ["isValid", false])) or (_confirm and _skipValidity)) then
 {
 	private _garageType = _state get "garageType";
 	private _targetUID = _state get "targetUID";
 	private _vehicleId = _state get "vehicleId";
-	private _posASL = _state get "placePosASL";
+	private _posWorld = _state get "placePosWorld";
 	private _vectorDir = _state get "placeVectorDir";
 	private _vectorUp = _state get "placeVectorUp";
-	private _isAdminMode = _state get "isAdminMode";
 
-	[getPlayerUID player, _garageType, _targetUID, _vehicleId, _posASL, _vectorDir, _vectorUp, _isAdminMode] remoteExec ["macp_core_fnc_retrieveVehicleServer", 2];
+	[getPlayerUID player, _garageType, _targetUID, _vehicleId, _posWorld, _vectorDir, _vectorUp] remoteExec ["macp_core_fnc_retrieveVehicleServer", 2];
 } else {
 	if (_cancelMessage isNotEqualTo "") then
 	{

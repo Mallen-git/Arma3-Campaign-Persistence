@@ -9,26 +9,24 @@
 		1: STRING - Garage type ("PERSONAL" or "SHARED")
 		2: STRING - Target owner UID (used for PERSONAL garage)
 		3: STRING - Vehicle ID in the garage hashmap
-		4: ARRAY - Position in ASL format [x, y, z]
+		4: ARRAY - World position in ASL format [x, y, z]
 		5: ARRAY - VectorDir [x, y, z]
 		6: ARRAY - VectorUp [x, y, z]
-		7: BOOLEAN - (Optional, default false) Whether retrieved via Admin mode
 
 	Returns:
 		None
 
 	Examples:
-		[getPlayerUID player, "PERSONAL", getPlayerUID player, _vehId, _posASL, _vDir, _vUp, false] remoteExec ["macp_core_fnc_retrieveVehicleServer", 2];
+		[getPlayerUID player, "PERSONAL", getPlayerUID player, _vehId, _posWorld, _vDir, _vUp] remoteExec ["macp_core_fnc_retrieveVehicleServer", 2];
 */
 params [
 	["_requesterUID", "NOTSUPPLIED", [""]],
 	["_garageType", "PERSONAL", [""]],
 	["_targetUID", "", [""]],
 	["_vehicleId", "", [""]],
-	["_posASL", [0, 0, 0], [[]]],
+	["_posWorld", [0, 0, 0], [[]]],
 	["_vectorDir", [0, 1, 0], [[]]],
-	["_vectorUp", [0, 0, 1], [[]]],
-	["_isAdminMode", false, [false]]
+	["_vectorUp", [0, 0, 1], [[]]]
 ];
 
 //always on server
@@ -79,7 +77,7 @@ if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _
 [_dataPath, "DELETETHISENTRY"] call macp_core_fnc_recordDataChange;
 
 //spawn vehicle with full state restoration
-private _spawnedVeh = [_vehicleData, _posASL, _vectorDir, _vectorUp] call macp_core_fnc_spawnVehicleFromData;
+private _spawnedVeh = [_vehicleData, _posWorld, _vectorDir, _vectorUp] call macp_core_fnc_spawnVehicleFromData;
 if (isNull _spawnedVeh) exitWith
 {
 	//rollback if spawn failed

@@ -151,7 +151,7 @@ private _applyLocalPreview = {
 macp_garagePreviewVeh = _veh;
 
 //compute camera framing from real bounding box so any vehicle (drone to transport aircraft) fits cleanly
-(boundingBoxReal _veh) params ["_bMin", "_bMax", "_bRadius"];
+(boundingBoxReal [_veh, "Geometry"]) params ["_bMin", "_bMax", "_bRadius"];
 private _centerOffset = [
 	((_bMin select 0) + (_bMax select 0)) * 0.5,
 	((_bMin select 1) + (_bMax select 1)) * 0.5,

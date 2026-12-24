@@ -27,6 +27,14 @@ if (not (_garageType in ["PERSONAL", "SHARED"])) exitWith {diag_log (text "MACP 
 private _requesterUnit = _requesterUID call BIS_fnc_getUnitByUID;
 if (isNull _requesterUnit) exitWith {diag_log (text "MACP - ERROR: macp_core_fnc_storeVehicleServer could not find requesting player unit");};
 
+//re-validate eligibility authoritatively on server
+private _check = [_vehicle, _requesterUnit, _garageType] call macp_core_fnc_canStoreVehicle;
+_check params ["_canStore", "_reason"];
+if (not _canStore) exitWith
+{
+	[_reason] remoteExec ["hint", _requesterUnit];
+};
+
 //get target garage and check capacity limit
 private _targetGarage = createHashMap;
 private _limit = 0;
@@ -54,8 +62,6 @@ if ((_limit > 0) and ((count _targetGarage) >= _limit)) exitWith
 {
 	[format ["%1 is full (%2 / %3 vehicles).", _garageLabel, count _targetGarage, _limit]] remoteExec ["hint", _requesterUnit];
 };
-
-if (_vehicle getVariable ["macp_beingStored", false]) exitWith {["Vehicle is already being stored"] remoteExec ["hint", _requesterUnit];};
 
 //lock vehicle immediately to prevent concurrent store race conditions
 _vehicle setVariable ["macp_beingStored", true, true];

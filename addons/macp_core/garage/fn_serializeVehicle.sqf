@@ -48,8 +48,8 @@ private _rawPylons = getAllPylonsInfo _vehicle;
 	_pylons pushBack [_pylonIndex, _turretPath, _magName, _ammoCount];
 	if ((_magName isNotEqualTo "") and (_magID isNotEqualTo "")) then
 	{
-		private _magIDSplit = _magID splitString "([ ]/:)";
-		_magID = parseNumber (_magIDSplit select -1);
+		private _magIDSplit = _magID splitString ":";
+		_magID = [parseNumber (_magIDSplit select 0), parseNumber (_magIDSplit select 1)];
 		_pylonMagIDs pushBack _magID;
 	};
 } forEach _rawPylons;
@@ -59,8 +59,9 @@ private _turretAmmo = [];
 private _rawTurretMags = magazinesAllTurrets _vehicle;
 
 {
-	_x params ["_magClass", "_turretPath", "_ammoCount", "_magID"];
-	if (not (_magID in _pylonMagIDs)) then
+	_x params ["_magClass", "_turretPath", "_ammoCount", "_magID", "_creator"];
+	private _check = [_creator, _magID];
+	if (not (_check in _pylonMagIDs)) then
 	{
 		_turretAmmo pushBack [_magClass, _turretPath, _ammoCount];
 	};

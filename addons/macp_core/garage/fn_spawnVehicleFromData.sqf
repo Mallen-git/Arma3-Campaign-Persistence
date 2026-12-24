@@ -6,7 +6,7 @@
 
 	Parameter(s):
 		0: HASHMAP - Serialized vehicle data
-		1: ARRAY - Target position in ASL format [x, y, z]
+		1: ARRAY - Target world position in ASL format [x, y, z]
 		2: ARRAY - Target vectorDir [x, y, z]
 		3: ARRAY - Target vectorUp [x, y, z]
 
@@ -14,11 +14,11 @@
 		OBJECT - The spawned vehicle (or objNull on failure)
 
 	Examples:
-		[_vehicleData, _posASL, _vectorDir, _vectorUp] call macp_core_fnc_spawnVehicleFromData;
+		[_vehicleData, _posWorld, _vectorDir, _vectorUp] call macp_core_fnc_spawnVehicleFromData;
 */
 params [
 	["_vehicleData", createHashMap, [createHashMap]],
-	["_posASL", [0, 0, 0], [[]]],
+	["_posWorld", [0, 0, 0], [[]]],
 	["_vectorDir", [0, 1, 0], [[]]],
 	["_vectorUp", [0, 0, 1], [[]]]
 ];
@@ -169,7 +169,7 @@ if (_isUAVCrewed and (unitIsUAV _veh)) then
 };
 
 //move vehicle into placed transform and enable simulation
-_veh setPosASL _posASL;
+_veh setPosWorld _posWorld;
 _veh setVectorDirAndUp [_vectorDir, _vectorUp];
 _veh setVelocity [0, 0, 0];
 _veh enableSimulationGlobal true;

@@ -34,7 +34,7 @@ if (not (isNull _zeusDisplay)) exitWith
 {
 	_zeusDisplay closeDisplay 2;
 	[{
-		(isNull (findDisplay 312)) and {isNull curatorCamera}
+		(isNull (findDisplay 312)) and (isNull curatorCamera)
 	}, {
 		_this call macp_core_fnc_startGhostPlacement;
 	}, [_garageType, _targetUID, _vehicleId, _vehicleData, _isAdminMode], 2] call CBA_fnc_waitUntilAndExecute;
@@ -45,6 +45,10 @@ if (not (isNil "macp_garagePlacementState")) then
 {
 	[false, ""] call macp_core_fnc_endGhostPlacement;
 };
+
+//check main display is available
+private _mainDisplay = findDisplay 46;
+if (isNull _mainDisplay) exitWith {};
 
 private _classname = _vehicleData getOrDefault ["classname", ""];
 if ((_classname isEqualTo "") or (not (isClass (configFile >> "CfgVehicles" >> _classname)))) exitWith
@@ -57,15 +61,13 @@ private _displayName = getText (_cfg >> "displayName");
 if (_displayName isEqualTo "") then {_displayName = _classname;};
 
 //create local ghost object
-private _ghost = createVehicleLocal [_classname, [0, 0, 5000], [], 0, "CAN_COLLIDE"];
+private _ghost = [_classname, [0, 0, 5000], 0, false, false, true] call BIS_fnc_createSimpleObject;;
 if (isNull _ghost) exitWith
 {
 	hint "Failed to create vehicle placement preview.";
 };
 
-_ghost setVariable ["BIS_enableRandomization", false];
-_ghost enableSimulation false;
-_ghost allowDamage false;
+_ghost setPhysicsCollisionFlag false;
 
 //apply stored animation sources so bounding box and silhouette match the actual vehicle (including slat armor / camo nets)
 private _animations = _vehicleData getOrDefault ["animations", []];
@@ -112,7 +114,9 @@ private _applyGhostAnims = {
 } forEach [0.1, 0.4];
 
 //compute bounding box metrics
-(boundingBoxReal _ghost) params ["_bMin", "_bMax", "_bRadius"];
+(boundingBoxReal [_ghost, "Geometry"]) params ["_bMin", "_bMax", "_bRadius"];
+private _vertOffset = ([_classname] call BIS_fnc_simpleObjectData) select 3;
+
 private _minDist = (_bRadius + 1.5) max 3.5;
 private _cfgMaxRange = macp_garagePlaceRange;
 private _maxDist = _cfgMaxRange max (_minDist + 8);
@@ -141,6 +145,7 @@ macp_garagePlacementState = createHashMapFromArray [
 	["bboxMin", _bMin],
 	["bboxMax", _bMax],
 	["bboxRadius", _bRadius],
+	["vertOffset", _vertOffset],
 	["yaw", getDir player],
 	["distance", _startDist],
 	["minDistance", _minDist],
@@ -149,7 +154,7 @@ macp_garagePlacementState = createHashMapFromArray [
 	["blockReason", "Positioning..."],
 	["lastTintState", -1],
 	["texCount", _texCount],
-	["placePosASL", [0, 0, 0]],
+	["placePosWorld", [0, 0, 0]],
 	["placeVectorDir", [0, 1, 0]],
 	["placeVectorUp", [0, 0, 1]],
 	["shiftHeld", false],
@@ -172,25 +177,41 @@ private _aceActionID = [player, "DefaultAction", {
 	private _startTime = macp_garagePlacementState getOrDefault ["startTime", 0];
 	if ((diag_tickTime - _startTime) < 0.25) exitWith {};
 
+	[true] call macp_core_fnc_updateGhostPlacement;
+	if (isNil "macp_garagePlacementState") exitWith {};
+
 	if (macp_garagePlacementState getOrDefault ["isValid", false]) then
 	{
 		[true, ""] call macp_core_fnc_endGhostPlacement;
 	} else {
-		playSound "addItemFailed";
+		private _shift = macp_garagePlacementState getOrDefault ["shiftHeld", false];
+		private _ctrl = macp_garagePlacementState getOrDefault ["ctrlHeld", false];
+		private _alt = macp_garagePlacementState getOrDefault ["altHeld", false];
+		if (_shift and _ctrl and _alt) then
+		{
+			private _display = findDisplay 46;
+			if (isNull _display) exitWith {playSound "addItemFailed";};
+			private _popUp = _display createDisplay "macp_garageConfirmPlacementPopup";
+			_popup displayAddEventHandler ["Unload", {
+				params ["_popupDisplay", "_exitCode"];
+				if (_exitCode isNotEqualTo 1) exitWith {};
+
+				[true, "", true] call macp_core_fnc_endGhostPlacement;
+			}];
+		} else {
+			playSound "addItemFailed";
+		};
 	};
 }] call ace_common_fnc_addActionEventHandler;
 macp_garagePlacementState set ["aceActionID", _aceActionID];
-
-//bind keyboard & mouse controls on main mission display
-private _mainDisplay = findDisplay 46;
-if (isNull _mainDisplay) exitWith {};
 
 private _keyDownEH = _mainDisplay displayAddEventHandler ["KeyDown", {
 	params ["_display", "_key", "_shift", "_ctrl", "_alt"];
 	if (isNil "macp_garagePlacementState") exitWith {false;};
 
-	macp_garagePlacementState set ["shiftHeld", _shift];
-	macp_garagePlacementState set ["altHeld", _alt];
+	macp_garagePlacementState set ["shiftHeld", _shift or {_key in [42, 54]}];
+	macp_garagePlacementState set ["ctrlHeld", _ctrl or {_key in [29, 157]}];
+	macp_garagePlacementState set ["altHeld", _alt or {_key in [56, 184]}];
 
 	private _handled = false;
 	private _rotStep = if (_shift) then {1} else {5};
@@ -239,8 +260,9 @@ private _keyDownEH = _mainDisplay displayAddEventHandler ["KeyDown", {
 private _keyUpEH = _mainDisplay displayAddEventHandler ["KeyUp", {
 	params ["_display", "_key", "_shift", "_ctrl", "_alt"];
 	if (isNil "macp_garagePlacementState") exitWith {false;};
-	macp_garagePlacementState set ["shiftHeld", _shift];
-	macp_garagePlacementState set ["altHeld", _alt];
+	macp_garagePlacementState set ["shiftHeld", _shift and {not (_key in [42, 54])}];
+	macp_garagePlacementState set ["ctrlHeld", _ctrl and {not (_key in [29, 157])}];
+	macp_garagePlacementState set ["altHeld", _alt and {not (_key in [56, 184])}];
 	false;
 }];
 

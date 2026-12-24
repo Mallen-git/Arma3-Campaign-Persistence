@@ -155,7 +155,8 @@ if (_pylons isNotEqualTo []) then
 	{
 		_x params ["_pylonIdx", "_turretPath", "_magName", "_ammoCount"];
 		private _ownerLabel = format ["Turret %1", _turretPath];
-		if (_turretPath isEqualTo []) then {_ownerLabel = "Pilot";};
+		if (_turretPath isEqualTo [-1]) then {_ownerLabel = "Pilot";};
+		if (_turretPath isEqualTo [0]) then {_ownerLabel = "Gunner";};
 
 		if (_magName isEqualTo "") then
 		{

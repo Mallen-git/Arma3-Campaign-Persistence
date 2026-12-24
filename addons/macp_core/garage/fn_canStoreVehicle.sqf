@@ -38,7 +38,7 @@ if (_vehicle getVariable ["macp_beingStored", false]) exitWith {[false, "Vehicle
 if (not (isNull objectParent _playerUnit)) exitWith {[false, "You must be on foot to store a vehicle"];};
 
 //distance check accounting for vehicle bounding radius so large aircraft and ships remain accessible
-private _vehRadius = ((boundingBoxReal _vehicle) select 2) * 0.5;
+private _vehRadius = ((boundingBoxReal [_vehicle, "Geometry"]) select 2) * 0.5;
 private _edgeDistance = ((_playerUnit distance _vehicle) - _vehRadius) max 0;
 if (_edgeDistance > macp_garageStoreRange) exitWith {[false, "Vehicle is too far away to store"];};
 
