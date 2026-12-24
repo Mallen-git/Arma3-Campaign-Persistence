@@ -30,7 +30,6 @@ if (not (isNil "macp_garagePreviewVeh")) then
 
 private _rttCtrl = _display displayCtrl 6105;
 private _staticCtrl = _display displayCtrl 6106;
-private _overlayCtrl = _display displayCtrl 6107;
 private _hintCtrl = _display displayCtrl 6108;
 
 private _useRTT = _display getVariable ["macp_garageUseRTT", false];
@@ -40,7 +39,6 @@ private _classname = _vehicleData getOrDefault ["classname", ""];
 if (_classname isEqualTo "") exitWith
 {
 	_rttCtrl ctrlShow false;
-	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow false;
 	_hintCtrl ctrlSetText " Select a vehicle to preview";
 };
@@ -49,7 +47,6 @@ private _cfg = configFile >> "CfgVehicles" >> _classname;
 if (not (isClass _cfg)) exitWith
 {
 	_rttCtrl ctrlShow false;
-	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow false;
 	_hintCtrl ctrlSetText " Preview unavailable (mod/classname not loaded)";
 };
@@ -58,7 +55,6 @@ if (not (isClass _cfg)) exitWith
 if (not _useRTT) exitWith
 {
 	_rttCtrl ctrlShow false;
-	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow true;
 
 	private _previewImg = getText (_cfg >> "editorPreview");
@@ -77,7 +73,6 @@ private _veh = createVehicleLocal [_classname, [0, 0, 5000], [], 0, "CAN_COLLIDE
 if (isNull _veh) exitWith
 {
 	_rttCtrl ctrlShow false;
-	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow true;
 	_staticCtrl ctrlSetText (getText (_cfg >> "editorPreview"));
 	_hintCtrl ctrlSetText " Live 3D preview failed, using static preview fallback";
@@ -175,6 +170,5 @@ if (not (isNil "macp_garagePreviewLight")) then
 private _aspect = _display getVariable ["macp_garageRTTAspect", 1.6];
 _staticCtrl ctrlShow false;
 _rttCtrl ctrlShow true;
-_overlayCtrl ctrlShow true;
 _rttCtrl ctrlSetText format ["#(argb,512,512,1)r2t(macpgaragepreview,%1)", _aspect];
 _hintCtrl ctrlSetText " Live 3D preview";

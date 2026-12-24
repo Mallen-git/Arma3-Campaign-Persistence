@@ -58,9 +58,7 @@ private _correctDataChecking = createHashMapFromArray [
 	["animations", ["ARRAY", [], "ANY"]],
 	["aceCargo", ["ARRAY", [], "ANY"]],
 	["supportCargo", ["ARRAY", [5], "SCALAR"]],
-	["uavData", ["ARRAY", [2], "ANY"]],
-	["storedBy", ["STRING"]],
-	["storedTime", ["STRING"]]
+	["uavData", ["ARRAY", [2], "ANY"]]
 ];
 
 //used to make sure each hashmap has the correct items in it

@@ -60,12 +60,31 @@ private _cfg = configFile >> "CfgVehicles" >> _classname;
 private _displayName = getText (_cfg >> "displayName");
 if (_displayName isEqualTo "") then {_displayName = _classname;};
 
+private _thingsToHide = ["clan"];
+//check if class has simpleObject config, if not attempt to fix most issues manually
+if (not (isClass (configFile >> "CfgVehicles" >> _classname >> "SimpleObject"))) then
+{
+	private _turretClasses = "true" configClasses (configFile >> "CfgVehicles" >> _classname >> "Turrets");
+	{
+		private _value = getText (_x >> "selectionFireAnim");
+		if (_value isNotEqualTo "") then {_thingsToHide pushBackUnique _value;};
+	} forEach _turretClasses;
+
+	private _value = getText (configFile >> "CfgVehicles" >> _classname >> "selectionHRotorMove");
+	if (_value isNotEqualTo "") then {_thingsToHide pushBackUnique _value;};
+	_value = getText (configFile >> "CfgVehicles" >> _classname >> "selectionVRotorMove");
+	if (_value isNotEqualTo "") then {_thingsToHide pushBackUnique _value;};
+	_value = getText (configFile >> "CfgVehicles" >> _classname >> "selectionFireAnim");
+	if (_value isNotEqualTo "") then {_thingsToHide pushBackUnique _value;};
+};
+
 //create local ghost object
-private _ghost = [_classname, [0, 0, 5000], 0, false, false, true] call BIS_fnc_createSimpleObject;;
+private _ghost = createSimpleObject [_classname, [0, 0, 5000], true];
 if (isNull _ghost) exitWith
 {
 	hint "Failed to create vehicle placement preview.";
 };
+[_ghost, [_classname, "", 0, 0, [], _thingsToHide]] call BIS_fnc_adjustSimpleObject;
 
 _ghost setPhysicsCollisionFlag false;
 
@@ -115,7 +134,7 @@ private _applyGhostAnims = {
 
 //compute bounding box metrics
 (boundingBoxReal [_ghost, "Geometry"]) params ["_bMin", "_bMax", "_bRadius"];
-private _vertOffset = ([_classname] call BIS_fnc_simpleObjectData) select 3;
+private _vertOffset = (_bMin select 2) * -1;
 
 private _minDist = (_bRadius + 1.5) max 3.5;
 private _cfgMaxRange = macp_garagePlaceRange;
@@ -191,7 +210,16 @@ private _aceActionID = [player, "DefaultAction", {
 		{
 			private _display = findDisplay 46;
 			if (isNull _display) exitWith {playSound "addItemFailed";};
+
 			private _popUp = _display createDisplay "macp_garageConfirmPlacementPopup";
+			if (isNull _popUp) exitWith {playSound "addItemFailed";};
+
+			macp_garagePlacementState set ["shiftHeld", false];
+			macp_garagePlacementState set ["ctrlHeld", false];
+			macp_garagePlacementState set ["altHeld", false];
+
+			macp_garagePlacementState set ["popUpDisplay", _popUp];
+
 			_popup displayAddEventHandler ["Unload", {
 				params ["_popupDisplay", "_exitCode"];
 				if (_exitCode isNotEqualTo 1) exitWith {};
@@ -283,9 +311,9 @@ private _mouseZEH = _mainDisplay displayAddEventHandler ["MouseZChanged", {
 	if (isNil "macp_garagePlacementState") exitWith {false;};
 
 	private _shift = macp_garagePlacementState getOrDefault ["shiftHeld", false];
-	private _alt = macp_garagePlacementState getOrDefault ["altHeld", false];
+	private _ctrl = macp_garagePlacementState getOrDefault ["ctrlHeld", false];
 
-	if (_alt) then
+	if (_ctrl) then
 	{
 		private _step = 2.0;
 		if (_shift) then {_step = 0.5;};

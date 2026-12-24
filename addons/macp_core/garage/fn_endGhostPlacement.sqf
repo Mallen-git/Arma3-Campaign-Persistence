@@ -7,7 +7,7 @@
 	Parameter(s):
 		0: BOOLEAN - (Optional, default false) True to confirm and spawn vehicle, false to cancel
 		1: STRING - (Optional, default "") Optional hint message to display on cancel
-		1: BOOLEAN - (Optional, default false) Skip validity checks and spawn anyway
+		2: BOOLEAN - (Optional, default false) Skip validity checks and spawn anyway
 
 	Returns:
 		None
@@ -27,6 +27,13 @@ private _draw3DEH = _state getOrDefault ["draw3DEH", -1];
 if (_draw3DEH isNotEqualTo -1) then
 {
 	removeMissionEventHandler ["Draw3D", _draw3DEH];
+};
+
+//remove pop up
+private _popUp = _state getOrDefault ["popUpDisplay", displayNull];
+if (_popUp isNotEqualTo displayNull) then
+{
+	_popUp closeDisplay 2;
 };
 
 //remove ACE DefaultAction interceptor

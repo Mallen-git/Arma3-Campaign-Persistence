@@ -22,7 +22,6 @@ if (isNull _display) exitWith {};
 
 private _rttCtrl = _display displayCtrl 6105;
 private _staticCtrl = _display displayCtrl 6106;
-private _overlayCtrl = _display displayCtrl 6107;
 private _hintCtrl = _display displayCtrl 6108;
 
 //check whether client has Picture-in-Picture enabled
@@ -33,7 +32,6 @@ _display setVariable ["macp_garageUseRTT", _useRTT];
 if (not _useRTT) exitWith
 {
 	_rttCtrl ctrlShow false;
-	_overlayCtrl ctrlShow false;
 	_staticCtrl ctrlShow true;
 	_hintCtrl ctrlSetText " Static preview (enable PiP in Video Settings for 3D preview)";
 };
@@ -75,7 +73,6 @@ _display setVariable ["macp_garagePreviewTargetAGL", [0, 0, 5000]];
 _display setVariable ["macp_garagePreviewBaseDist", 8];
 
 _rttCtrl ctrlShow true;
-_overlayCtrl ctrlShow true;
 _staticCtrl ctrlShow false;
 _rttCtrl ctrlSetText format ["#(argb,512,512,1)r2t(macpgaragepreview,%1)", _aspect];
 _hintCtrl ctrlSetText " Live 3D preview";

@@ -95,6 +95,11 @@ if (not _transformChanged) then
 			_transformChanged = true;
 		};
 	};
+	private _popUp = _state getOrDefault ["popUpDisplay", displayNull];
+	if (_popUp isNotEqualTo displayNull) then
+	{
+		_transformChanged = false;
+	};
 };
 
 //cache support filter closure once per placement session
@@ -633,7 +638,7 @@ if (not (isNull _hudDisplay)) then
 			_statusLine = "<t color='#66EE66'>VALID PLACEMENT - Left Click to Spawn</t>";
 		};
 		private _hudMarkup = format [
-			"<t align='center' size='1.0' color='#FFFFFF'>Placing: %1</t><br/><t align='center' size='0.95'>%2</t><br/><t align='center' size='0.82' color='#CCCCCC'>Scroll / Q-E: Rotate  |  Alt+Scroll / R-F: Distance  |  Shift: Fine  |  Right-Click / Esc: Cancel  |  Ctrl+Shift+Alt+Left-Click: Force Place</t>",
+			"<t align='center' size='1.0' color='#FFFFFF'>Placing: %1</t><br/><t align='center' size='0.95'>%2</t><br/><t align='center' size='0.82' color='#CCCCCC'>Scroll / Q-E: Rotate  |  Ctrl+Scroll / R-F: Distance  |  Shift: Fine  |  Right-Click / Esc: Cancel  |  Ctrl+Shift+Alt+Left-Click: Force Place</t>",
 			_safeDisplayName,
 			_statusLine
 		];
