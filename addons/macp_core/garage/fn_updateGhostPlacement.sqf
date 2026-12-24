@@ -32,7 +32,8 @@ if (
 	(not (alive player)) or
 	(not (isNull objectParent player)) or
 	(player getVariable ["ACE_isUnconscious", false]) or
-	(not (isNull (findDisplay 312)))
+	(not (isNull (findDisplay 312))) or
+	(visibleMap)
 ) exitWith
 {
 	[false, "Vehicle placement cancelled."] call macp_core_fnc_endGhostPlacement;
