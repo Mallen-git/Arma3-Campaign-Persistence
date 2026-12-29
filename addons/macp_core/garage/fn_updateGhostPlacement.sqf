@@ -13,7 +13,7 @@
 	Examples:
 		[] call macp_core_fnc_updateGhostPlacement;
 */
-private _forceValidate = if (_this isEqualType false) then {_this} else {_this param [0, false, [false]]};
+private _forceValidate = (not (isNil "_this")) and {(_this isEqualTo true) or {(_this isEqualType []) and {_this isNotEqualTo []} and {(_this # 0) isEqualTo true}}};
 
 if (isNil "macp_garagePlacementState") exitWith {};
 
@@ -189,9 +189,6 @@ if (_transformChanged) then
 		private _anchorXY = [_anchorX, _anchorY];
 		private _terrainZ = getTerrainHeightASL _anchorXY;
 		private _isOverWater = surfaceIsWater _anchorXY;
-
-		//update spatially cached world obstacle broadphase before surface snapping so vegetation/prop metadata is ready
-		[_state, _anchorX, _anchorY, _playerZ max _terrainZ, _now, _forceValidate] call (_state get "refreshStaticCacheFn");
 
 		private _finalZ = 0;
 		private _hasMultiFloor = false;
@@ -481,9 +478,15 @@ if (_transformChanged) then
 	//batch-transform all 8 ASL corners, overhead light, and dynamic/static OBB centers in a single C++ matrixMultiply
 	private _worldMat = [_rightUnit, _alignedDir, _finalNormal, _ghost modelToWorldWorld [0, 0, 0]];
 	private _transformed = (_state get "cornersLightMat") matrixMultiply _worldMat;
+	private _gStatC = _transformed deleteAt 10;
+	private _gDynC = _transformed deleteAt 9;
+	private _gDynHalf = _state get "ghostDynHalf";
+	private _gStatHalf = _state get "ghostStatHalf";
 	_state set ["worldMat", _worldMat];
-	_state set ["ghostStatCenterW", _transformed deleteAt 10];
-	_state set ["ghostDynCenterW", _transformed deleteAt 9];
+	_state set ["ghostStatCenterW", _gStatC];
+	_state set ["ghostDynCenterW", _gDynC];
+	_state set ["ghostDynOBB", [_gDynC, _rightUnit, _alignedDir, _finalNormal, _gDynHalf # 0, _gDynHalf # 1, _gDynHalf # 2]];
+	_state set ["ghostStatOBB", [_gStatC, _rightUnit, _alignedDir, _finalNormal, _gStatHalf # 0, _gStatHalf # 1, _gStatHalf # 2]];
 	_state set ["lightPosWorld", _transformed deleteAt 8];
 	_state set ["vCorners", _transformed];
 
@@ -601,16 +604,22 @@ if (_baseValid and _runValidation) then
 			if (_isValid) then
 			{
 				private _newWaterIdx = -1;
+				private _waterBatch = [];
+				private _waterMap = [];
 				{
 					if (_forEachIndex isEqualTo _lastWaterIdx) then {continue;};
-					private _wh = lineIntersectsSurfaces [[_x # 0, _x # 1, _overheadZ], [_x # 0, _x # 1, 0.05], _ghost, _player, true, 4, "GEOM", "FIRE"];
-					if ((_wh isNotEqualTo []) and {(([_wh, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn) isNotEqualTo [])}) exitWith
+					_waterBatch pushBack [[_x # 0, _x # 1, _overheadZ], [_x # 0, _x # 1, 0.05], _ghost, _player, true, 4, "GEOM", "FIRE"];
+					_waterMap pushBack _forEachIndex;
+				} forEach _waterCheckCols;
+				{
+					if (_x isEqualTo []) then {continue;};
+					if (([_x, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn) isNotEqualTo []) exitWith
 					{
 						_isValid = false;
 						_blockReason = "Blocked by overhead pier, bridge, or deck";
-						_newWaterIdx = _forEachIndex;
+						_newWaterIdx = _waterMap # _forEachIndex;
 					};
-				} forEach _waterCheckCols;
+				} forEach (lineIntersectsSurfaces [_waterBatch]);
 				_state set ["lastFailWaterIdx", _newWaterIdx];
 			};
 			_state set ["waterOverheadDone", true];
@@ -664,23 +673,8 @@ if (_baseValid and _runValidation) then
 				private _isValidSupportObjFn = _state get "isValidSupportObjFn";
 				private _supOrder = (_state get "supportOrders") # (_state get "lastFailSupportIdx");
 
-				{
-					private _pt = _supportWorld # _x;
-					private _px = _pt # 0;
-					private _py = _pt # 1;
-					private _expectedZ = (_pt # 2) + _bottomOffset;
-					private _maxSupZ = _expectedZ + 0.35;
-					private _ptHits = lineIntersectsSurfaces [
-						[_px, _py, _expectedZ + 0.6],
-						[_px, _py, _expectedZ - 0.75],
-						_ghost,
-						_player,
-						true,
-						6,
-						"GEOM",
-						"FIRE",
-						false
-					];
+				private _hitsHaveSupport = {
+					params ["_ptHits", "_maxSupZ"];
 					private _hasSupport = false;
 					{
 						if ((((_x # 1) # 2) > 0.1) and {((_x # 0) # 2) <= _maxSupZ}) then
@@ -689,21 +683,59 @@ if (_baseValid and _runValidation) then
 							if ([_hObj, _supportFilter, _supportCache, _modelMetaFn, _modelMetaCache] call _isValidSupportObjFn) then
 							{
 								private _hPar = _x # 3;
-								if ((isNull _hPar) or {_hPar isEqualTo _hObj} or {[_hPar, _supportFilter, _supportCache, _modelMetaFn, _modelMetaCache] call _isValidSupportObjFn}) exitWith
+								if ((isNull _hPar) or {_hPar isEqualTo _hObj} or {[_hPar, _supportFilter, _supportCache, _modelMetaFn, _modelMetaCache] call _isValidSupportObjFn}) then
 								{
 									_hasSupport = true;
 								};
 							};
-							if (_hasSupport) exitWith {};
 						};
+						if (_hasSupport) exitWith {};
 					} forEach _ptHits;
-					if (not _hasSupport) exitWith
+					_hasSupport;
+				};
+
+				//test last-failed support corner first for single-ray early-out
+				private _firstSupIdx = _supOrder # 0;
+				private _firstPt = _supportWorld # _firstSupIdx;
+				private _firstExpZ = (_firstPt # 2) + _bottomOffset;
+				private _firstHits = lineIntersectsSurfaces [
+					[_firstPt # 0, _firstPt # 1, _firstExpZ + 0.6],
+					[_firstPt # 0, _firstPt # 1, _firstExpZ - 0.75],
+					_ghost,
+					_player,
+					true,
+					6,
+					"GEOM",
+					"FIRE",
+					false
+				];
+				if (not ([_firstHits, _firstExpZ + 0.35] call _hitsHaveSupport)) then
+				{
+					_isValid = false;
+					_blockReason = "Surface does not support full vehicle footprint";
+					_state set ["lastFailSupportIdx", _firstSupIdx - 1];
+				} else {
+					private _supBatch = [];
+					private _supMaxZs = [];
+					private _supIdxs = [];
+					for "_s" from 1 to 3 do
 					{
-						_isValid = false;
-						_blockReason = "Surface does not support full vehicle footprint";
-						_state set ["lastFailSupportIdx", _x - 1];
+						private _cIdx = _supOrder # _s;
+						private _pt = _supportWorld # _cIdx;
+						private _expZ = (_pt # 2) + _bottomOffset;
+						_supBatch pushBack [[_pt # 0, _pt # 1, _expZ + 0.6], [_pt # 0, _pt # 1, _expZ - 0.75], _ghost, _player, true, 6, "GEOM", "FIRE", false];
+						_supMaxZs pushBack (_expZ + 0.35);
+						_supIdxs pushBack _cIdx;
 					};
-				} forEach _supOrder;
+					{
+						if (not ([_x, _supMaxZs # _forEachIndex] call _hitsHaveSupport)) exitWith
+						{
+							_isValid = false;
+							_blockReason = "Surface does not support full vehicle footprint";
+							_state set ["lastFailSupportIdx", (_supIdxs # _forEachIndex) - 1];
+						};
+					} forEach (lineIntersectsSurfaces [_supBatch]);
+				};
 			};
 
 			_state set ["staticCheckDone", true];
@@ -720,8 +752,7 @@ if (_baseValid and _runValidation) then
 		{
 			private _gDynC = _state get "ghostDynCenterW";
 			private _gDynRad = _state get "ghostDynRadius";
-			(_state get "ghostDynHalf") params ["_gdhx", "_gdhy", "_gdhz"];
-			(_state get "worldMat") params ["_gX", "_gY", "_gZ"];
+			private _ghostDynOBB = _state get "ghostDynOBB";
 			private _otherBboxCache = _state get "otherBboxCache";
 			private _objWorldOBBFn = _state get "objWorldOBBFn";
 			private _obbOverlapFn = _state get "obbOverlapFn";
@@ -741,20 +772,34 @@ if (_baseValid and _runValidation) then
 						_obMax = _vMax;
 						_obRadius = _vRadius;
 					};
-					_cachedBox = [_obMin, _obMax, _obRadius];
+					_obMin params ["_ox0", "_oy0", "_oz0"];
+					_obMax params ["_ox1", "_oy1", "_oz1"];
+					private _obCenter = [(_ox0 + _ox1) * 0.5, (_oy0 + _oy1) * 0.5, (_oz0 + _oz1) * 0.5];
+					private _ohx = (_ox1 - _ox0) * 0.5;
+					private _ohy = (_oy1 - _oy0) * 0.5;
+					private _ohz = (_oz1 - _oz0) * 0.5;
+					private _ohxU = (_ohx + 0.2) max 0.03;
+					private _ohyU = (_ohy + 0.2) max 0.03;
+					private _ohzU = (_ohz + 0.2) max 0.03;
+					private _oRadU = sqrt ((_ohxU * _ohxU) + (_ohyU * _ohyU) + (_ohzU * _ohzU));
+					private _mX = (abs _ox0) max (abs _ox1);
+					private _mY = (abs _oy0) max (abs _oy1);
+					private _mZ = (abs _oz0) max (abs _oz1);
+					private _maxCornerPad = ((sqrt ((_mX * _mX) + (_mY * _mY) + (_mZ * _mZ))) + 0.4) max (_obRadius + 1.0);
+					_cachedBox = [_obCenter, [_ohx, _ohy, _ohz], [_ohxU, _ohyU, _ohzU, _oRadU], _maxCornerPad];
 					_otherBboxCache set [_otherType, _cachedBox];
 				};
-				_cachedBox params ["_obMin", "_obMax", "_obRadius"];
-				private _maxD = _gDynRad + _obRadius + 1.0;
+				_cachedBox params ["_obCenter", "_obHalf", "_obUnscaledPad", "_maxCornerPad"];
+				private _scale = (getObjectScale _other) max 1;
+				private _maxD = _gDynRad + (_maxCornerPad * _scale);
 				if ((_gDynC distanceSqr (getPosWorld _other)) > (_maxD * _maxD)) then {continue;};
 
-				private _oOBB = [_other, _obMin, _obMax, 0.2, 0.2] call _objWorldOBBFn;
+				private _oOBB = [_other, _obCenter, _obHalf, _obUnscaledPad, 0.2, 0.2] call _objWorldOBBFn;
 				if (_oOBB isEqualTo []) then {continue;};
-				_oOBB params ["_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad"];
-				private _tightD = _gDynRad + _oRad;
-				if ((_gDynC distanceSqr _oC) > (_tightD * _tightD)) then {continue;};
+				private _tightD = _gDynRad + (_oOBB # 7);
+				if ((_gDynC distanceSqr (_oOBB # 0)) > (_tightD * _tightD)) then {continue;};
 
-				if (([_gDynC, _gX, _gY, _gZ, _gdhx, _gdhy, _gdhz, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz] call _obbOverlapFn) isNotEqualTo []) exitWith
+				if (([_ghostDynOBB, _oOBB] call _obbOverlapFn) isNotEqualTo []) exitWith
 				{
 					_isValid = false;
 					_blockReason = "Blocked by a unit or vehicle inside placement area";
@@ -763,52 +808,109 @@ if (_baseValid and _runValidation) then
 		};
 	};
 
-	//check 4 (general world & terrain obstacles): spatially cached broadphase + exact 3D OBB SAT + merged Tier-2 sub-box ray sweep
+	//check 4 (general world & terrain obstacles): decoupled caches + C++ inAreaArrayIndexes broadphase + lazy OBB SAT + staged parallel Tier-2 sweep
 	if (_isValid) then
 	{
-		//refresh spatial bubble if stale (1.5 s) or on confirm click when anchor hasn't moved
-		if (not _posInputChanged) then
-		{
-			[_state, _anchorX, _anchorY, _playerZ max _surfZ, _now, _forceValidate] call (_state get "refreshStaticCacheFn");
-		};
+		//refresh terrain cache ONLY on >8 m XY drift (never on timer); refresh mission/simple cache on >8 m drift or 1.5 s TTL
+		[_state, _anchorX, _anchorY] call (_state get "refreshTerrainCacheFn");
+		[_state, _anchorX, _anchorY, _playerZ max _surfZ, _now, _forceValidate] call (_state get "refreshMissionCacheFn");
 
-		//if previously blocked by a collapsible object (tree/bush/fence/sign), re-validate immediately if it was felled or hidden
+		//if previously blocked by an object that was deleted, hidden, or felled, re-validate immediately
 		if ((_state get "staticObsDone") and {not (_state get "staticObsValid")}) then
 		{
 			private _lastBlk = _state get "lastBlockStaticObj";
-			if ((not (isNull _lastBlk)) and {(isObjectHidden _lastBlk) or {(_state get "lastBlockStaticCollapse") and {(damage _lastBlk) >= 0.95}}}) then
+			if (
+				((_state get "lastBlockStaticHadObj") and {isNull _lastBlk}) or
+				{(not (isNull _lastBlk)) and {(isObjectHidden _lastBlk) or {(_state get "lastBlockStaticCollapse") and {(damage _lastBlk) >= 0.95}}}}
+			) then
 			{
 				_state set ["staticObsDone", false];
 			};
 		};
 
-		private _missionObjs = _state get "staticMissionObjs";
-		private _needTerrainCheck = _forceValidate or {not (_state get "staticObsDone")};
-		private _needMissionCheck = _missionObjs isNotEqualTo [];
+		private _gStatC = _state get "ghostStatCenterW";
+		private _gStatRad = _state get "ghostStatRadius";
+		private _objWorldOBBFn = _state get "objWorldOBBFn";
 
-		if ((not _needTerrainCheck) and {not (_state get "staticObsValid")}) then
-		{
-			_isValid = false;
-			_blockReason = _state get "staticObsBlockReason";
+		//build live close mission candidate list & transform signature using C++ inAreaArrayIndexes (0 OBB rebuilds when stationary)
+		private _closeMissions = [];
+		private _missionSig = [];
+		private _mSmallObjs = _state get "missionSmallObjs";
+		private _mSmallData = _state get "missionSmallData";
+		private _mLargeData = _state get "missionLargeData";
+
+		private _collectMissionEntry = {
+			params ["_entry", "_bucketId", "_entryIdx"];
+			private _obj = _entry # 0;
+			if ((isNull _obj) or {isObjectHidden _obj} or {not (isNull objectParent _obj)} or {(_entry # 1) and {(damage _obj) >= 0.95}}) exitWith {};
+
+			private _posW = getPosWorld _obj;
+			private _looseMaxD = _gStatRad + (_entry # 7);
+			if ((_gStatC distanceSqr _posW) > (_looseMaxD * _looseMaxD)) exitWith {};
+
+			private _dir = vectorDir _obj;
+			private _up = vectorUp _obj;
+			private _oOBB = _entry # 11;
+			if ((_oOBB isEqualTo []) or {_posW isNotEqualTo (_entry # 8)} or {_dir isNotEqualTo (_entry # 9)} or {_up isNotEqualTo (_entry # 10)}) then
+			{
+				private _meta = _entry # 6;
+				_oOBB = [_obj, _meta # 5, _meta # 6, _meta # 7, 0, 0] call _objWorldOBBFn;
+				_entry set [8, _posW];
+				_entry set [9, _dir];
+				_entry set [10, _up];
+				_entry set [11, _oOBB];
+				_entry set [12, (_entry # 12) + 1];
+				if ((_entry # 2) and {not (_entry # 3)} and {_entry # 4} and {_oOBB isNotEqualTo []}) then
+				{
+					_entry set [13, _obj modelToWorldWorld [0, 0, _meta # 9]];
+				} else {
+					_entry set [13, []];
+				};
+			};
+			if (_oOBB isEqualTo []) exitWith {};
+
+			private _tightD = _gStatRad + (_oOBB # 7);
+			if ((_gStatC distanceSqr (_oOBB # 0)) > (_tightD * _tightD)) exitWith {};
+
+			_missionSig pushBack [_bucketId, _entryIdx, _entry # 12];
+			_closeMissions pushBack _entry;
 		};
 
-		if (_isValid and {_needTerrainCheck or _needMissionCheck}) then
+		if (_mSmallObjs isNotEqualTo []) then
 		{
-			private _gStatC = _state get "ghostStatCenterW";
-			private _gStatRad = _state get "ghostStatRadius";
+			private _mSmallRad = _gStatRad + (_state get "missionSmallMaxRad");
+			{
+				[_mSmallData # _x, 0, _x] call _collectMissionEntry;
+			} forEach (_mSmallObjs inAreaArrayIndexes [_gStatC, _mSmallRad, _mSmallRad, 0, false, _mSmallRad, true]);
+		};
+		if (_mLargeData isNotEqualTo []) then
+		{
+			{
+				[_x, 1, _forEachIndex] call _collectMissionEntry;
+			} forEach _mLargeData;
+		};
+
+		private _needCheck4 = _forceValidate or {not (_state get "staticObsDone")} or {_missionSig isNotEqualTo (_state get "lastMissionSig")};
+
+		if (not _needCheck4) then
+		{
+			if (not (_state get "staticObsValid")) then
+			{
+				_isValid = false;
+				_blockReason = _state get "staticObsBlockReason";
+			};
+		} else {
+			private _ghostStatOBB = _state get "ghostStatOBB";
 			(_state get "ghostStatHalf") params ["_gshx", "_gshy", "_gshz"];
 			(_state get "ghostStatBounds") params ["_gx0", "_gx1", "_gy0", "_gy1", "_zRayLow", "_gz1", "_gMidX", "_gMidY", "_gStatMidZ"];
 			private _worldMat = _state get "worldMat";
 			_worldMat params ["_gX", "_gY", "_gZ"];
 			private _obbOverlapFn = _state get "obbOverlapFn";
-			private _objWorldOBBFn = _state get "objWorldOBBFn";
 			private _modelMetaFn = _state get "modelMetaFn";
 			private _modelMetaCache = _state get "modelMetaCache";
 			private _firstSolidHitFn = _state get "firstSolidHitFn";
 
 			private _hasTier2Overlap = false;
-			private _hasMissionTier2 = false;
-			private _blockedByMission = false;
 			private _ux0 = 1e6;
 			private _ux1 = -1e6;
 			private _uy0 = 1e6;
@@ -819,107 +921,142 @@ if (_baseValid and _runValidation) then
 			private _blockObj = objNull;
 			private _blockCollapse = false;
 
-			//4a) Static terrain objects (cached per transform)
-			if (_needTerrainCheck) then
-			{
-				//Tier 1: compact solid terrain objects & bushes (direct 3D OBB SAT block)
-				{
-					_x params ["_obj", "_canCollapse", "_isVeg", "_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad"];
-					if ((isNull _obj) or {isObjectHidden _obj} or {_canCollapse and {(damage _obj) >= 0.95}}) then {continue;};
-					private _maxD = _gStatRad + _oRad;
-					if ((_gStatC distanceSqr _oC) > (_maxD * _maxD)) then {continue;};
+			//4a) Static terrain objects: C++ inAreaArrayIndexes culling + lazy OBB construction on first proximity
+			private _evalTerrainEntry = {
+				private _entry = _this;
+				private _obj = _entry # 2;
+				if ((isNull _obj) or {isObjectHidden _obj} or {(_entry # 3) and {(damage _obj) >= 0.95}}) exitWith {};
 
-					if (([_gStatC, _gX, _gY, _gZ, _gshx, _gshy, _gshz, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz] call _obbOverlapFn) isNotEqualTo []) exitWith
+				private _oOBB = _entry # 8;
+				if (_oOBB isEqualTo []) then
+				{
+					private _meta = _entry # 7;
+					_oOBB = [_obj, _meta # 5, _meta # 6, _meta # 7, 0, 0] call _objWorldOBBFn;
+					if (_oOBB isEqualTo []) then
 					{
-						_isValid = false;
-						_blockReason = if (_isVeg) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
-						_blockObj = _obj;
-						_blockCollapse = _canCollapse;
+						_entry set [1, -1];
+					} else {
+						private _exactMaxD = _gStatRad + (_oOBB # 7);
+						private _exactMaxDSqr = _exactMaxD * _exactMaxD;
+						private _maxH = ((_oOBB # 4) max (_oOBB # 5)) * 2;
+						private _isTier1 = (_entry # 5) or {not (_entry # 6)} or {_maxH <= 2.4};
+						private _trunkAnchorW = if ((not _isTier1) and {_entry # 4}) then {_obj modelToWorldWorld [0, 0, _meta # 9]} else {[]};
+						_entry set [0, _oOBB # 0];
+						_entry set [1, _exactMaxDSqr];
+						_entry set [8, _oOBB];
+						_entry set [9, _isTier1];
+						_entry set [10, _trunkAnchorW];
 					};
-				} forEach (_state get "staticTerrainTier1");
+				};
+				if ((_oOBB isEqualTo []) or {(_gStatC distanceSqr (_entry # 0)) > (_entry # 1)}) exitWith {};
 
-				//Tier 2: wide/large terrain objects (wide trees, walls, fences, large rocks, buildings/hangars)
-				//collect union of 3D overlap sub-boxes for one merged GEOM/PHYSX ray sweep
-				if (_isValid) then
+				private _satRes = [_ghostStatOBB, _oOBB] call _obbOverlapFn;
+				if (_satRes isEqualTo []) exitWith {};
+
+				if (_entry # 9) exitWith
 				{
+					_isValid = false;
+					_blockReason = if (_entry # 4) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
+					_blockObj = _obj;
+					_blockCollapse = _entry # 3;
+				};
+
+				_satRes params ["_dx", "_dy", "_dz", "_extX", "_extY", "_extZ"];
+				private _oz1 = (_gStatMidZ + (_gshz min (_dz + _extZ))) min (_gz1 - 0.02);
+				if (_oz1 < _zRayLow) exitWith {};
+				private _oz0 = ((_gStatMidZ + ((-_gshz) max (_dz - _extZ))) max _zRayLow) min _oz1;
+				private _ox0 = (_gMidX + ((-_gshx) max (_dx - _extX))) max (_gx0 + 0.02);
+				private _ox1 = (_gMidX + (_gshx min (_dx + _extX))) min (_gx1 - 0.02);
+				private _oy0 = (_gMidY + ((-_gshy) max (_dy - _extY))) max (_gy0 + 0.02);
+				private _oy1 = (_gMidY + (_gshy min (_dy + _extY))) min (_gy1 - 0.02);
+
+				if ((_ox1 - _ox0) < 0.08) then
+				{
+					private _mx = (_ox0 + _ox1) * 0.5;
+					_ox0 = (_mx - 0.05) max (_gx0 + 0.01);
+					_ox1 = (_mx + 0.05) min (_gx1 - 0.01);
+				};
+				if ((_oy1 - _oy0) < 0.08) then
+				{
+					private _my = (_oy0 + _oy1) * 0.5;
+					_oy0 = (_my - 0.05) max (_gy0 + 0.01);
+					_oy1 = (_my + 0.05) min (_gy1 - 0.01);
+				};
+
+				_hasTier2Overlap = true;
+				if (_ox0 < _ux0) then {_ux0 = _ox0;};
+				if (_ox1 > _ux1) then {_ux1 = _ox1;};
+				if (_oy0 < _uy0) then {_uy0 = _oy0;};
+				if (_oy1 > _uy1) then {_uy1 = _oy1;};
+				if (_oz0 < _uz0) then {_uz0 = _oz0;};
+				if (_oz1 > _uz1) then {_uz1 = _oz1;};
+
+				private _trunkAnchorW = _entry # 10;
+				if (_trunkAnchorW isNotEqualTo []) then
+				{
+					private _oZ = _oOBB # 3;
+					private _trunkAtGhost = _trunkAnchorW vectorAdd (_oZ vectorMultiply ((_gStatC vectorDiff _trunkAnchorW) vectorDotProduct _oZ));
+					private _tdW = _trunkAtGhost vectorDiff _gStatC;
+					private _tx = _gMidX + (_tdW vectorDotProduct _gX);
+					private _ty = _gMidY + (_tdW vectorDotProduct _gY);
+					if ((_tx >= (_gx0 - 0.35)) and {_tx <= (_gx1 + 0.35)} and {_ty >= (_gy0 - 0.35)} and {_ty <= (_gy1 + 0.35)}) then
 					{
-						_x params ["_obj", "_canCollapse", "_isVeg", "_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad", "_trunkAnchorW"];
-						if ((isNull _obj) or {isObjectHidden _obj} or {_canCollapse and {(damage _obj) >= 0.95}}) then {continue;};
-						private _maxD = _gStatRad + _oRad;
-						if ((_gStatC distanceSqr _oC) > (_maxD * _maxD)) then {continue;};
-
-						private _satRes = [_gStatC, _gX, _gY, _gZ, _gshx, _gshy, _gshz, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz] call _obbOverlapFn;
-						if (_satRes isEqualTo []) then {continue;};
-						_satRes params ["_dx", "_dy", "_dz", "_extX", "_extY", "_extZ"];
-
-						private _oz1 = (_gStatMidZ + (_gshz min (_dz + _extZ))) min (_gz1 - 0.02);
-						if (_oz1 < _zRayLow) then {continue;};
-						private _oz0 = ((_gStatMidZ + ((-_gshz) max (_dz - _extZ))) max _zRayLow) min _oz1;
-						private _ox0 = (_gMidX + ((-_gshx) max (_dx - _extX))) max (_gx0 + 0.02);
-						private _ox1 = (_gMidX + (_gshx min (_dx + _extX))) min (_gx1 - 0.02);
-						private _oy0 = (_gMidY + ((-_gshy) max (_dy - _extY))) max (_gy0 + 0.02);
-						private _oy1 = (_gMidY + (_gshy min (_dy + _extY))) min (_gy1 - 0.02);
-
-						if ((_ox1 - _ox0) < 0.08) then
-						{
-							private _mx = (_ox0 + _ox1) * 0.5;
-							_ox0 = (_mx - 0.05) max (_gx0 + 0.01);
-							_ox1 = (_mx + 0.05) min (_gx1 - 0.01);
-						};
-						if ((_oy1 - _oy0) < 0.08) then
-						{
-							private _my = (_oy0 + _oy1) * 0.5;
-							_oy0 = (_my - 0.05) max (_gy0 + 0.01);
-							_oy1 = (_my + 0.05) min (_gy1 - 0.01);
-						};
-
-						_hasTier2Overlap = true;
-						if (_ox0 < _ux0) then {_ux0 = _ox0;};
-						if (_ox1 > _ux1) then {_ux1 = _ox1;};
-						if (_oy0 < _uy0) then {_uy0 = _oy0;};
-						if (_oy1 > _uy1) then {_uy1 = _oy1;};
-						if (_oz0 < _uz0) then {_uz0 = _oz0;};
-						if (_oz1 > _uz1) then {_uz1 = _oz1;};
-
-						if (_isVeg and {_trunkAnchorW isNotEqualTo []}) then
-						{
-							private _trunkAtGhost = _trunkAnchorW vectorAdd (_oZ vectorMultiply ((_gStatC vectorDiff _trunkAnchorW) vectorDotProduct _oZ));
-							private _tdW = _trunkAtGhost vectorDiff _gStatC;
-							private _tx = _gMidX + (_tdW vectorDotProduct _gX);
-							private _ty = _gMidY + (_tdW vectorDotProduct _gY);
-							if ((_tx >= (_gx0 - 0.35)) and {_tx <= (_gx1 + 0.35)} and {_ty >= (_gy0 - 0.35)} and {_ty <= (_gy1 + 0.35)}) then
-							{
-								_vegCenterPts pushBack [(_tx max (_gx0 + 0.02)) min (_gx1 - 0.02), (_ty max (_gy0 + 0.02)) min (_gy1 - 0.02)];
-							};
-						};
-					} forEach (_state get "staticTerrainTier2");
+						_vegCenterPts pushBack [(_tx max (_gx0 + 0.02)) min (_gx1 - 0.02), (_ty max (_gy0 + 0.02)) min (_gy1 - 0.02)];
+					};
 				};
 			};
 
-			//4b) Mission/Eden/Zeus/movable static objects (crates, barrels, fortifications, wrecks, placed buildings/props)
-			if (_isValid and _needMissionCheck) then
+			private _tSmallData = _state get "terrainSmallData";
+			if (_tSmallData isNotEqualTo []) then
+			{
+				private _tSmallRad = _gStatRad + (_state get "terrainSmallMaxRad");
+				{
+					private _entry = _tSmallData # _x;
+					if ((_gStatC distanceSqr (_entry # 0)) > (_entry # 1)) then {continue;};
+					_entry call _evalTerrainEntry;
+					if (not _isValid) exitWith {};
+				} forEach ((_state get "terrainSmallPos") inAreaArrayIndexes [_gStatC, _tSmallRad, _tSmallRad, 0, false, _tSmallRad, true]);
+			};
+
+			if (_isValid) then
+			{
+				private _tLargeData = _state get "terrainLargeData";
+				if (_tLargeData isNotEqualTo []) then
+				{
+					if ((count _tLargeData) > 12) then
+					{
+						private _tLargeRad = _gStatRad + (_state get "terrainLargeMaxRad");
+						{
+							private _entry = _tLargeData # _x;
+							if ((_gStatC distanceSqr (_entry # 0)) > (_entry # 1)) then {continue;};
+							_entry call _evalTerrainEntry;
+							if (not _isValid) exitWith {};
+						} forEach ((_state get "terrainLargePos") inAreaArrayIndexes [_gStatC, _tLargeRad, _tLargeRad, 0, false, _tLargeRad, true]);
+					} else {
+						{
+							if ((_gStatC distanceSqr (_x # 0)) > (_x # 1)) then {continue;};
+							_x call _evalTerrainEntry;
+							if (not _isValid) exitWith {};
+						} forEach _tLargeData;
+					};
+				};
+			};
+
+			//4b) Close mission/Eden/Zeus/simple static objects (already sphere-culled & OBB-cached above)
+			if (_isValid and {_closeMissions isNotEqualTo []}) then
 			{
 				{
-					_x params ["_obj", "_canCollapse", "_isVeg", "_isBush", "_hasGeom", "_isWreck", "_bMin", "_bMax"];
-					if ((isNull _obj) or {isObjectHidden _obj} or {not (isNull objectParent _obj)} or {_canCollapse and {(damage _obj) >= 0.95}}) then {continue;};
-
-					private _oOBB = [_obj, _bMin, _bMax, 0, 0] call _objWorldOBBFn;
-					if (_oOBB isEqualTo []) then {continue;};
-					_oOBB params ["_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad"];
-					private _maxD = _gStatRad + _oRad;
-					if ((_gStatC distanceSqr _oC) > (_maxD * _maxD)) then {continue;};
-
-					private _satRes = [_gStatC, _gX, _gY, _gZ, _gshx, _gshy, _gshz, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz] call _obbOverlapFn;
+					private _oOBB = _x # 11;
+					private _satRes = [_ghostStatOBB, _oOBB] call _obbOverlapFn;
 					if (_satRes isEqualTo []) then {continue;};
 
-					private _maxH = (_ohx max _ohy) * 2;
-					if (_isWreck or _isBush or {not _hasGeom} or {_maxH <= 2.4}) exitWith
+					private _maxH = ((_oOBB # 4) max (_oOBB # 5)) * 2;
+					if ((_x # 5) or {_x # 3} or {not (_x # 4)} or {_maxH <= 2.4}) exitWith
 					{
 						_isValid = false;
-						_blockedByMission = true;
-						_blockReason = if (_isVeg) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
-						_blockObj = _obj;
-						_blockCollapse = _canCollapse;
+						_blockReason = if (_x # 2) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
+						_blockObj = _x # 0;
+						_blockCollapse = _x # 1;
 					};
 
 					//large mission object (e.g. Eden hangar, placed wide tree, wall, rock): merge into Tier-2 sub-box ray sweep
@@ -946,7 +1083,6 @@ if (_baseValid and _runValidation) then
 					};
 
 					_hasTier2Overlap = true;
-					_hasMissionTier2 = true;
 					if (_ox0 < _ux0) then {_ux0 = _ox0;};
 					if (_ox1 > _ux1) then {_ux1 = _ox1;};
 					if (_oy0 < _uy0) then {_uy0 = _oy0;};
@@ -954,9 +1090,10 @@ if (_baseValid and _runValidation) then
 					if (_oz0 < _uz0) then {_uz0 = _oz0;};
 					if (_oz1 > _uz1) then {_uz1 = _oz1;};
 
-					if (_isVeg) then
+					private _trunkAnchorW = _x # 13;
+					if (_trunkAnchorW isNotEqualTo []) then
 					{
-						private _trunkAnchorW = _obj modelToWorldWorld [0, 0, _bMin # 2];
+						private _oZ = _oOBB # 3;
 						private _trunkAtGhost = _trunkAnchorW vectorAdd (_oZ vectorMultiply ((_gStatC vectorDiff _trunkAnchorW) vectorDotProduct _oZ));
 						private _tdW = _trunkAtGhost vectorDiff _gStatC;
 						private _tx = _gMidX + (_tdW vectorDotProduct _gX);
@@ -966,169 +1103,232 @@ if (_baseValid and _runValidation) then
 							_vegCenterPts pushBack [(_tx max (_gx0 + 0.02)) min (_gx1 - 0.02), (_ty max (_gy0 + 0.02)) min (_gy1 - 0.02)];
 						};
 					};
-				} forEach _missionObjs;
+				} forEach _closeMissions;
 			};
 
-			//4c) Merged Tier-2 adaptive GEOM/PHYSX ray sweep strictly inside the 3D overlap sub-box
+			//4c) Merged Tier-2 adaptive GEOM/PHYSX ray sweep: two-stage parallel execution (priority early-out -> dense interior fill)
 			if (_isValid and _hasTier2Overlap and {_ux1 > _ux0} and {_uy1 > _uy0}) then
 			{
+				private _runTier2RayBatchFn = _state get "runTier2RayBatchFn";
 				private _subW = _ux1 - _ux0;
 				private _subL = _uy1 - _uy0;
 				private _subH = (_uz1 - _uz0) max 0;
 				private _zLo = _uz0 + ((_subH * 0.08) min 0.12);
-				private _probePtsMat = [];
+				private _stageAMat = [];
 
-				//priority probes directly across any overlapping wide tree's trunk centerline
+				//Stage A: previous blocking ray (clamped to current sub-box) + tree trunk probes + outer/center boundary rays
+				private _lastT2Ray = _state get "lastTier2RayLocal";
+				if (_lastT2Ray isNotEqualTo []) then
+				{
+					(_lastT2Ray # 0) params ["_lx0", "_ly0", "_lz0"];
+					(_lastT2Ray # 1) params ["_lx1", "_ly1", "_lz1"];
+					private _cp0 = [(_lx0 max _ux0) min _ux1, (_ly0 max _uy0) min _uy1, (_lz0 max _uz0) min _uz1];
+					private _cp1 = [(_lx1 max _ux0) min _ux1, (_ly1 max _uy0) min _uy1, (_lz1 max _uz0) min _uz1];
+					if ((_cp0 distanceSqr _cp1) > 0.0016) then
+					{
+						_stageAMat pushBack [_cp0 # 0, _cp0 # 1, _cp0 # 2, 1];
+						_stageAMat pushBack [_cp1 # 0, _cp1 # 1, _cp1 # 2, 1];
+					};
+				};
+
 				{
 					_x params ["_tx", "_ty"];
 					private _ax0 = (_tx - 0.4) max _ux0;
 					private _ax1 = (_tx + 0.4) min _ux1;
 					if ((_ax1 - _ax0) > 0.04) then
 					{
-						_probePtsMat pushBack [_ax0, _ty, _zLo, 1];
-						_probePtsMat pushBack [_ax1, _ty, _zLo, 1];
+						_stageAMat pushBack [_ax0, _ty, _zLo, 1];
+						_stageAMat pushBack [_ax1, _ty, _zLo, 1];
 					};
 					private _ay0 = (_ty - 0.4) max _uy0;
 					private _ay1 = (_ty + 0.4) min _uy1;
 					if ((_ay1 - _ay0) > 0.04) then
 					{
-						_probePtsMat pushBack [_tx, _ay0, _zLo, 1];
-						_probePtsMat pushBack [_tx, _ay1, _zLo, 1];
+						_stageAMat pushBack [_tx, _ay0, _zLo, 1];
+						_stageAMat pushBack [_tx, _ay1, _zLo, 1];
 					};
 					if (_subH > 0.2) then
 					{
-						_probePtsMat pushBack [_tx, _ty, _uz1, 1];
-						_probePtsMat pushBack [_tx, _ty, _uz0, 1];
+						_stageAMat pushBack [_tx, _ty, _uz1, 1];
+						_stageAMat pushBack [_tx, _ty, _uz0, 1];
 					};
 				} forEach _vegCenterPts;
 
-				//dense horizontal grid stepping across shorter axis, spanning full longer axis (plus perpendicular cross-rays)
-				if (_subW <= _subL) then
+				private _stepX = _subW <= _subL;
+				private _shortSpan = if (_stepX) then {_subW} else {_subL};
+				private _longSpan = if (_stepX) then {_subL} else {_subW};
+				private _nLo = ((ceil (_shortSpan / 0.28)) max 2) min 16;
+				private _invLo = 1 / (_nLo - 1);
+				private _midLo = if (_nLo >= 3) then {floor ((_nLo - 1) * 0.5)} else {-1};
+				private _nCross = ((ceil (_longSpan / 1.5)) max 2) min 6;
+				private _invCross = 1 / (_nCross - 1);
+				private _hasHi = _subH > 0.45;
+				private _zHi = if (_hasHi) then {_uz1 - ((_subH * 0.10) min 0.15)} else {0};
+				private _nHi = if (_hasHi) then {((ceil (_shortSpan / 0.70)) max 2) min 8} else {0};
+
+				if (_stepX) then
 				{
-					private _nLo = ((ceil (_subW / 0.28)) max 2) min 16;
-					private _invLo = 1 / (_nLo - 1);
-					for "_i" from 0 to (_nLo - 1) do
+					_stageAMat pushBack [_ux0, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux0, _uy1, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy1, _zLo, 1];
+					if (_midLo > 0) then
 					{
-						private _px = _ux0 + (_subW * (_i * _invLo));
-						_probePtsMat pushBack [_px, _uy0, _zLo, 1];
-						_probePtsMat pushBack [_px, _uy1, _zLo, 1];
+						private _pmx = _ux0 + (_subW * (_midLo * _invLo));
+						_stageAMat pushBack [_pmx, _uy0, _zLo, 1];
+						_stageAMat pushBack [_pmx, _uy1, _zLo, 1];
 					};
-
-					private _nCross = ((ceil (_subL / 1.5)) max 2) min 6;
-					private _invCross = 1 / (_nCross - 1);
-					for "_i" from 0 to (_nCross - 1) do
+					_stageAMat pushBack [_ux0, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux0, _uy1, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy1, _zLo, 1];
+					if (_hasHi) then
 					{
-						private _py = _uy0 + (_subL * (_i * _invCross));
-						_probePtsMat pushBack [_ux0, _py, _zLo, 1];
-						_probePtsMat pushBack [_ux1, _py, _zLo, 1];
-					};
-
-					if (_subH > 0.45) then
-					{
-						private _zHi = _uz1 - ((_subH * 0.10) min 0.15);
-						private _nHi = ((ceil (_subW / 0.70)) max 2) min 8;
-						private _invHi = 1 / (_nHi - 1);
-						for "_i" from 0 to (_nHi - 1) do
-						{
-							private _px = _ux0 + (_subW * (_i * _invHi));
-							_probePtsMat pushBack [_px, _uy0, _zHi, 1];
-							_probePtsMat pushBack [_px, _uy1, _zHi, 1];
-						};
-
-						if (_subH > 1.4) then
-						{
-							private _zMid = (_uz0 + _uz1) * 0.5;
-							for "_i" from 0 to (_nHi - 1) do
-							{
-								private _px = _ux0 + (_subW * (_i * _invHi));
-								_probePtsMat pushBack [_px, _uy0, _zMid, 1];
-								_probePtsMat pushBack [_px, _uy1, _zMid, 1];
-							};
-						};
+						_stageAMat pushBack [_ux0, _uy0, _zHi, 1];
+						_stageAMat pushBack [_ux0, _uy1, _zHi, 1];
+						_stageAMat pushBack [_ux1, _uy0, _zHi, 1];
+						_stageAMat pushBack [_ux1, _uy1, _zHi, 1];
 					};
 				} else {
-					private _nLo = ((ceil (_subL / 0.28)) max 2) min 16;
-					private _invLo = 1 / (_nLo - 1);
-					for "_i" from 0 to (_nLo - 1) do
+					_stageAMat pushBack [_ux0, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux0, _uy1, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy1, _zLo, 1];
+					if (_midLo > 0) then
 					{
-						private _py = _uy0 + (_subL * (_i * _invLo));
-						_probePtsMat pushBack [_ux0, _py, _zLo, 1];
-						_probePtsMat pushBack [_ux1, _py, _zLo, 1];
+						private _pmy = _uy0 + (_subL * (_midLo * _invLo));
+						_stageAMat pushBack [_ux0, _pmy, _zLo, 1];
+						_stageAMat pushBack [_ux1, _pmy, _zLo, 1];
 					};
-
-					private _nCross = ((ceil (_subW / 1.5)) max 2) min 6;
-					private _invCross = 1 / (_nCross - 1);
-					for "_i" from 0 to (_nCross - 1) do
+					_stageAMat pushBack [_ux0, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux0, _uy1, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy0, _zLo, 1];
+					_stageAMat pushBack [_ux1, _uy1, _zLo, 1];
+					if (_hasHi) then
 					{
-						private _px = _ux0 + (_subW * (_i * _invCross));
-						_probePtsMat pushBack [_px, _uy0, _zLo, 1];
-						_probePtsMat pushBack [_px, _uy1, _zLo, 1];
+						_stageAMat pushBack [_ux0, _uy0, _zHi, 1];
+						_stageAMat pushBack [_ux1, _uy0, _zHi, 1];
+						_stageAMat pushBack [_ux0, _uy1, _zHi, 1];
+						_stageAMat pushBack [_ux1, _uy1, _zHi, 1];
 					};
+				};
 
-					if (_subH > 0.45) then
+				private _hitMat = _stageAMat;
+				private _t2Hit = [_stageAMat, _worldMat, _ghost, _firstSolidHitFn, _modelMetaFn, _modelMetaCache] call _runTier2RayBatchFn;
+
+				//Stage B: dense interior fill (skipped completely if Stage A already detected a collision)
+				if (_t2Hit isEqualTo []) then
+				{
+					private _stageBMat = [];
+					if (_stepX) then
 					{
-						private _zHi = _uz1 - ((_subH * 0.10) min 0.15);
-						private _nHi = ((ceil (_subL / 0.70)) max 2) min 8;
-						private _invHi = 1 / (_nHi - 1);
-						for "_i" from 0 to (_nHi - 1) do
+						for "_i" from 1 to (_nLo - 2) do
 						{
-							private _py = _uy0 + (_subL * (_i * _invHi));
-							_probePtsMat pushBack [_ux0, _py, _zHi, 1];
-							_probePtsMat pushBack [_ux1, _py, _zHi, 1];
+							if (_i isEqualTo _midLo) then {continue;};
+							private _px = _ux0 + (_subW * (_i * _invLo));
+							_stageBMat pushBack [_px, _uy0, _zLo, 1];
+							_stageBMat pushBack [_px, _uy1, _zLo, 1];
 						};
-
-						if (_subH > 1.4) then
+						for "_i" from 1 to (_nCross - 2) do
 						{
-							private _zMid = (_uz0 + _uz1) * 0.5;
-							for "_i" from 0 to (_nHi - 1) do
+							private _py = _uy0 + (_subL * (_i * _invCross));
+							_stageBMat pushBack [_ux0, _py, _zLo, 1];
+							_stageBMat pushBack [_ux1, _py, _zLo, 1];
+						};
+						if (_hasHi) then
+						{
+							private _invHi = 1 / (_nHi - 1);
+							for "_i" from 1 to (_nHi - 2) do
+							{
+								private _px = _ux0 + (_subW * (_i * _invHi));
+								_stageBMat pushBack [_px, _uy0, _zHi, 1];
+								_stageBMat pushBack [_px, _uy1, _zHi, 1];
+							};
+							if (_subH > 1.4) then
+							{
+								private _zMid = (_uz0 + _uz1) * 0.5;
+								for "_i" from 0 to (_nHi - 1) do
+								{
+									private _px = _ux0 + (_subW * (_i * _invHi));
+									_stageBMat pushBack [_px, _uy0, _zMid, 1];
+									_stageBMat pushBack [_px, _uy1, _zMid, 1];
+								};
+							};
+						};
+					} else {
+						for "_i" from 1 to (_nLo - 2) do
+						{
+							if (_i isEqualTo _midLo) then {continue;};
+							private _py = _uy0 + (_subL * (_i * _invLo));
+							_stageBMat pushBack [_ux0, _py, _zLo, 1];
+							_stageBMat pushBack [_ux1, _py, _zLo, 1];
+						};
+						for "_i" from 1 to (_nCross - 2) do
+						{
+							private _px = _ux0 + (_subW * (_i * _invCross));
+							_stageBMat pushBack [_px, _uy0, _zLo, 1];
+							_stageBMat pushBack [_px, _uy1, _zLo, 1];
+						};
+						if (_hasHi) then
+						{
+							private _invHi = 1 / (_nHi - 1);
+							for "_i" from 1 to (_nHi - 2) do
 							{
 								private _py = _uy0 + (_subL * (_i * _invHi));
-								_probePtsMat pushBack [_ux0, _py, _zMid, 1];
-								_probePtsMat pushBack [_ux1, _py, _zMid, 1];
+								_stageBMat pushBack [_ux0, _py, _zHi, 1];
+								_stageBMat pushBack [_ux1, _py, _zHi, 1];
 							};
-						};
-					};
-				};
-
-				if (_probePtsMat isNotEqualTo []) then
-				{
-					private _probeW = _probePtsMat matrixMultiply _worldMat;
-					private _probeLast = (count _probeW) - 2;
-					for "_i" from 0 to _probeLast step 2 do
-					{
-						private _hits = lineIntersectsSurfaces [_probeW # _i, _probeW # (_i + 1), _ghost, objNull, true, 4, "GEOM", "PHYSX"];
-						if (_hits isEqualTo []) then {continue;};
-						private _solidHit = [_hits, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn;
-						if (_solidHit isNotEqualTo []) exitWith
-						{
-							_solidHit params ["_hitObj", "_hitIsVeg", "_hitCollapse"];
-							_isValid = false;
-							_blockObj = _hitObj;
-							_blockCollapse = _hitCollapse;
-							if (isNull _hitObj) then
+							if (_subH > 1.4) then
 							{
-								_blockReason = "Clipping with terrain or nearby object";
-							} else {
-								_blockReason = if (_hitIsVeg) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
+								private _zMid = (_uz0 + _uz1) * 0.5;
+								for "_i" from 0 to (_nHi - 1) do
+								{
+									private _py = _uy0 + (_subL * (_i * _invHi));
+									_stageBMat pushBack [_ux0, _py, _zMid, 1];
+									_stageBMat pushBack [_ux1, _py, _zMid, 1];
+								};
 							};
 						};
 					};
+
+					if (_stageBMat isNotEqualTo []) then
+					{
+						_hitMat = _stageBMat;
+						_t2Hit = [_stageBMat, _worldMat, _ghost, _firstSolidHitFn, _modelMetaFn, _modelMetaCache] call _runTier2RayBatchFn;
+					};
+				};
+
+				if (_t2Hit isNotEqualTo []) then
+				{
+					_t2Hit params ["_hitRayIdx", "_solidHit"];
+					_solidHit params ["_hitObj", "_hitIsVeg", "_hitCollapse"];
+					_isValid = false;
+					_blockObj = _hitObj;
+					_blockCollapse = _hitCollapse;
+					if (isNull _hitObj) then
+					{
+						_blockReason = "Clipping with terrain or nearby object";
+					} else {
+						_blockReason = if (_hitIsVeg) then {"Blocked by a tree or bush"} else {"Blocked by a nearby object"};
+					};
+					private _ptIdx = _hitRayIdx * 2;
+					_state set ["lastTier2RayLocal", [(_hitMat # _ptIdx) select [0, 3], (_hitMat # (_ptIdx + 1)) select [0, 3]]];
+				} else {
+					_state set ["lastTier2RayLocal", []];
 				};
 			};
 
-			//cache static terrain result per transform (never cache movable mission-object blocks as static terrain state)
-			if (_needTerrainCheck and {not _blockedByMission} and {_isValid or {not _hasMissionTier2}}) then
-			{
-				_state set ["staticObsDone", true];
-				_state set ["staticObsValid", _isValid];
-				_state set ["staticObsBlockReason", _blockReason];
-				_state set ["lastBlockStaticObj", _blockObj];
-				_state set ["lastBlockStaticCollapse", _blockCollapse];
-			};
+			_state set ["staticObsDone", true];
+			_state set ["staticObsValid", _isValid];
+			_state set ["staticObsBlockReason", _blockReason];
+			_state set ["lastMissionSig", _missionSig];
+			_state set ["lastBlockStaticObj", _blockObj];
+			_state set ["lastBlockStaticHadObj", not (isNull _blockObj)];
+			_state set ["lastBlockStaticCollapse", _blockCollapse];
 		};
 	};
 
-	//check 5 (most expensive, runs last): 3D bounding box 18-ray mesh with last-hit-first rejection and 3 Hz stationary cadence
+	//check 5 (most expensive, runs last): 3D bounding box 18-ray mesh with last-hit-first rejection, parallel batching, and 3 Hz stationary cadence
 	if (_isValid) then
 	{
 		if (_forceValidate or {not (_state get "raysChecked")} or {_now >= (_state get "nextRayCheck")}) then
@@ -1181,18 +1381,24 @@ if (_baseValid and _runValidation) then
 				_blockReason = if (_rayHit # 1) then {"Blocked by a tree or bush"} else {"Clipping with terrain or nearby object"};
 			} else {
 				private _newHitIdx = -1;
+				private _batch = if (_lastHitIdx >= 0) then
 				{
-					if (_forEachIndex isEqualTo _lastHitIdx) then {continue;};
-					private _rh = lineIntersectsSurfaces _x;
-					if (_rh isEqualTo []) then {continue;};
-					private _solidHit = [_rh, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn;
+					private _b = +_rayArgs;
+					_b deleteAt _lastHitIdx;
+					_b;
+				} else {
+					_rayArgs;
+				};
+				{
+					if (_x isEqualTo []) then {continue;};
+					private _solidHit = [_x, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn;
 					if (_solidHit isNotEqualTo []) exitWith
 					{
 						_isValid = false;
 						_blockReason = if (_solidHit # 1) then {"Blocked by a tree or bush"} else {"Clipping with terrain or nearby object"};
-						_newHitIdx = _forEachIndex;
+						_newHitIdx = if ((_lastHitIdx >= 0) and {_forEachIndex >= _lastHitIdx}) then {_forEachIndex + 1} else {_forEachIndex};
 					};
-				} forEach _rayArgs;
+				} forEach (lineIntersectsSurfaces [_batch]);
 				_state set ["lastHitRayIdx", _newHitIdx];
 			};
 

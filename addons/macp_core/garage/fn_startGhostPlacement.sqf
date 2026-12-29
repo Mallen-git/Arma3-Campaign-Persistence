@@ -268,22 +268,26 @@ private _staticSkipClassFilter = {
 	);
 };
 
-//uncached per-.p3d model metadata inspector (invoked at most once per unique model path via modelMetaCache)
-//returns [] to ignore model, or [isVeg, isBush, hasGeom, canCollapse, nonSupport, bMin, bMax, bRad]
+//reuse immutable asset caches across placement sessions (no object references stored)
+if (isNil "macp_garageSupportCache") then {macp_garageSupportCache = createHashMap;};
+if (isNil "macp_garageSkipClassCache") then {macp_garageSkipClassCache = createHashMap;};
+if (isNil "macp_garageModelMetaCache") then {macp_garageModelMetaCache = createHashMap;};
+if (isNil "macp_garageOtherBboxCache") then {macp_garageOtherBboxCache = createHashMap;};
+
+//uncached per-.p3d model metadata inspector (invoked at most once per unique model path via macp_garageModelMetaCache)
+//returns [] to ignore model, or [isVeg, isBush, hasGeom, canCollapse, nonSupport, bCenter, bHalf, bUnscaled, bMaxCornerDist, bMinZ]
 private _modelMetaFn = {
 	params ["_obj", "_modelPath"];
 	private _propClass = "";
 	private _propMap = "";
 	private _propDamage = "";
 	{
-		private _k = toLower (trim (_x # 0));
-		private _v = toLower (trim (_x # 1));
-		switch (_k) do
+		switch (toLower (trim (_x # 0))) do
 		{
-			case "class": {_propClass = _v;};
-			case "map": {_propMap = _v;};
+			case "class": {_propClass = toLower (trim (_x # 1));};
+			case "map": {_propMap = toLower (trim (_x # 1));};
 			case "damage";
-			case "dammage": {_propDamage = _v;};
+			case "dammage": {_propDamage = toLower (trim (_x # 1));};
 		};
 	} forEach (namedProperties _obj);
 
@@ -354,30 +358,62 @@ private _modelMetaFn = {
 
 	if (_bRad <= 0.05) exitWith {[];};
 
-	private _canCollapse = _isVeg or {_propDamage in ["tree", "wall", "tent"]};
-	private _nonSupport = _isVeg or {_propDamage in ["tree", "tent"]};
-	[_isVeg, _isBush, _hasGeom, _canCollapse, _nonSupport, _bMin, _bMax, _bRad];
-};
-
-//builds world-space OBB [oC, oX, oY, oZ, ohx, ohy, ohz, oRad] for any object with automatic rotation & scale handling
-private _objWorldOBBFn = {
-	params ["_obj", "_bMin", "_bMax", ["_padH", 0], ["_padV", 0]];
 	_bMin params ["_x0", "_y0", "_z0"];
 	_bMax params ["_x1", "_y1", "_z1"];
-	private _cx = (_x0 + _x1) * 0.5;
-	private _cy = (_y0 + _y1) * 0.5;
-	private _cz = (_z0 + _z1) * 0.5;
-	private _oC = _obj modelToWorldWorld [_cx, _cy, _cz];
-	private _ex = (_obj modelToWorldWorld [_cx + 1, _cy, _cz]) vectorDiff _oC;
-	private _ey = (_obj modelToWorldWorld [_cx, _cy + 1, _cz]) vectorDiff _oC;
-	private _ez = (_obj modelToWorldWorld [_cx, _cy, _cz + 1]) vectorDiff _oC;
-	private _sx = vectorMagnitude _ex;
-	private _sy = vectorMagnitude _ey;
-	private _sz = vectorMagnitude _ez;
-	if ((_sx < 0.0001) or {_sy < 0.0001} or {_sz < 0.0001}) exitWith {[];};
-	private _ohx = (((_x1 - _x0) * 0.5 * _sx) + _padH) max 0.03;
-	private _ohy = (((_y1 - _y0) * 0.5 * _sy) + _padH) max 0.03;
-	private _ohz = (((_z1 - _z0) * 0.5 * _sz) + _padV) max 0.03;
+	private _bCenter = [(_x0 + _x1) * 0.5, (_y0 + _y1) * 0.5, (_z0 + _z1) * 0.5];
+	private _hx = (_x1 - _x0) * 0.5;
+	private _hy = (_y1 - _y0) * 0.5;
+	private _hz = (_z1 - _z0) * 0.5;
+	private _ohxU = _hx max 0.03;
+	private _ohyU = _hy max 0.03;
+	private _ohzU = _hz max 0.03;
+	private _oRadU = sqrt ((_ohxU * _ohxU) + (_ohyU * _ohyU) + (_ohzU * _ohzU));
+	private _maxX = (abs _x0) max (abs _x1);
+	private _maxY = (abs _y0) max (abs _y1);
+	private _maxZ = (abs _z0) max (abs _z1);
+	private _bMaxCornerDist = sqrt ((_maxX * _maxX) + (_maxY * _maxY) + (_maxZ * _maxZ));
+
+	private _canCollapse = _isVeg or {_propDamage in ["tree", "wall", "tent"]};
+	private _nonSupport = _isVeg or {_propDamage in ["tree", "tent"]};
+	[
+		_isVeg,
+		_isBush,
+		_hasGeom,
+		_canCollapse,
+		_nonSupport,
+		_bCenter,
+		[_hx, _hy, _hz],
+		[_ohxU, _ohyU, _ohzU, _oRadU],
+		_bMaxCornerDist,
+		_z0
+	];
+};
+
+//builds world-space OBB [oC, oX, oY, oZ, ohx, ohy, ohz, oRad] using native orientation vectors + single center transform
+private _objWorldOBBFn = {
+	params ["_obj", "_bCenter", "_bHalf", "_bUnscaled", ["_padH", 0], ["_padV", 0]];
+	private _ex = vectorSide _obj;
+	private _ey = vectorDir _obj;
+	private _ez = vectorUp _obj;
+	private _sx2 = vectorMagnitudeSqr _ex;
+	private _sy2 = vectorMagnitudeSqr _ey;
+	private _sz2 = vectorMagnitudeSqr _ez;
+	if ((_sx2 < 1e-8) or {_sy2 < 1e-8} or {_sz2 < 1e-8}) exitWith {[];};
+
+	private _oC = _obj modelToWorldWorld _bCenter;
+
+	//unscaled fast path: avoid sqrt, divisions, and normalized vector allocations
+	if ((abs (_sx2 - 1) < 0.002) and {abs (_sy2 - 1) < 0.002} and {abs (_sz2 - 1) < 0.002}) exitWith
+	{
+		[_oC, _ex, _ey, _ez, _bUnscaled # 0, _bUnscaled # 1, _bUnscaled # 2, _bUnscaled # 3];
+	};
+
+	private _sx = sqrt _sx2;
+	private _sy = sqrt _sy2;
+	private _sz = sqrt _sz2;
+	private _ohx = (((_bHalf # 0) * _sx) + _padH) max 0.03;
+	private _ohy = (((_bHalf # 1) * _sy) + _padH) max 0.03;
+	private _ohz = (((_bHalf # 2) * _sz) + _padV) max 0.03;
 	private _oRad = sqrt ((_ohx * _ohx) + (_ohy * _ohy) + (_ohz * _ohz));
 	[
 		_oC,
@@ -389,9 +425,10 @@ private _objWorldOBBFn = {
 };
 
 //exact 3D OBB-vs-OBB Separating Axis Theorem (15 axes with progressive early-out)
-//returns [] if separated, or [dx, dy, dz, extX, extY, extZ] (other box projected into ghost local frame) if overlapping
+//accepts [ghostOBB, otherOBB]; returns [] if separated, or [dx, dy, dz, extX, extY, extZ] if overlapping
 private _obbOverlapFn = {
-	params ["_gC", "_gX", "_gY", "_gZ", "_ghx", "_ghy", "_ghz", "_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz"];
+	(_this # 0) params ["_gC", "_gX", "_gY", "_gZ", "_ghx", "_ghy", "_ghz"];
+	(_this # 1) params ["_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz"];
 
 	private _dW = _oC vectorDiff _gC;
 	private _dx = _dW vectorDotProduct _gX;
@@ -461,19 +498,17 @@ private _isValidSupportObjFn = {
 		};
 		if (not _clsOk) then {_ok = false;};
 	};
-	if (_ok) then
+	if (not _ok) exitWith {false;};
+	private _modelPath = (getModelInfo _obj) # 1;
+	if (_modelPath isNotEqualTo "") then
 	{
-		private _modelPath = (getModelInfo _obj) # 1;
-		if (_modelPath isNotEqualTo "") then
+		private _meta = _modelMetaCache get _modelPath;
+		if (isNil "_meta") then
 		{
-			private _meta = _modelMetaCache get _modelPath;
-			if (isNil "_meta") then
-			{
-				_meta = [_obj, _modelPath] call _modelMetaFn;
-				_modelMetaCache set [_modelPath, _meta];
-			};
-			if ((_meta isNotEqualTo []) and {(_meta # 4) or {(_meta # 3) and {(damage _obj) >= 0.95}}}) then {_ok = false;};
+			_meta = [_obj, _modelPath] call _modelMetaFn;
+			_modelMetaCache set [_modelPath, _meta];
 		};
+		if ((_meta isNotEqualTo []) and {(_meta # 4) or {(_meta # 3) and {(damage _obj) >= 0.95}}}) then {_ok = false;};
 	};
 	_ok;
 };
@@ -511,14 +546,12 @@ private _firstSolidHitFn = {
 			_canCollapse = _hMeta # 3;
 		};
 
-		private _skipCollapsed = false;
 		if (_canCollapse and {(damage _hitObj) >= 0.95}) then
 		{
 			private _hType = typeOf _hitObj;
 			private _isWreck = (_hType isNotEqualTo "") and {(_hitObj isKindOf "LandVehicle") or {_hitObj isKindOf "Air"} or {_hitObj isKindOf "Ship"} or {_hitObj isKindOf "Wreck"}};
-			if (not _isWreck) then {_skipCollapsed = true;};
+			if (not _isWreck) then {continue;};
 		};
-		if (_skipCollapsed) then {continue;};
 
 		_res = [_hitObj, _isVeg, _canCollapse];
 		break;
@@ -526,13 +559,138 @@ private _firstSolidHitFn = {
 	_res;
 };
 
-//spatially cached world obstacle broadphase (terrain objects + mission objects + simple objects)
-//refreshes only when anchor drifts > 8 m, TTL (1.5 s) expires, or confirm click forces a fresh scan
-private _refreshStaticCacheFn = {
+//executes a batch of local Tier-2 GEOM/PHYSX ray pairs using parallel lineIntersectsSurfaces
+//returns [] if clear, or [rayIndex, [hitObj, hitIsVeg, hitCollapse]]
+private _runTier2RayBatchFn = {
+	params ["_ptsMat", "_worldMat", "_ghost", "_firstSolidHitFn", "_modelMetaFn", "_modelMetaCache"];
+	if (_ptsMat isEqualTo []) exitWith {[];};
+	private _probeW = _ptsMat matrixMultiply _worldMat;
+	private _probeLast = (count _probeW) - 2;
+	private _queries = [];
+	for "_i" from 0 to _probeLast step 2 do
+	{
+		_queries pushBack [_probeW # _i, _probeW # (_i + 1), _ghost, objNull, true, 4, "GEOM", "PHYSX"];
+	};
+	private _res = [];
+	{
+		if (_x isEqualTo []) then {continue;};
+		private _solidHit = [_x, _modelMetaFn, _modelMetaCache] call _firstSolidHitFn;
+		if (_solidHit isNotEqualTo []) exitWith
+		{
+			_res = [_forEachIndex, _solidHit];
+		};
+	} forEach (lineIntersectsSurfaces [_queries]);
+	_res;
+};
+
+//spatially cached map-baked terrain obstacle broadphase (refreshes ONLY when anchor drifts > 8 m; map terrain objects never move)
+//reuses session-persistent terrainObjCache and defers OBB construction until an object actually comes near the ghost
+private _refreshTerrainCacheFn = {
+	params ["_state", "_anchorX", "_anchorY"];
+
+	private _cachePos = _state get "terrainCachePos";
+	private _cdx = _anchorX - (_cachePos # 0);
+	private _cdy = _anchorY - (_cachePos # 1);
+	if (((_cdx * _cdx) + (_cdy * _cdy)) <= 64) exitWith {false;};
+
+	_state set ["terrainCachePos", [_anchorX, _anchorY]];
+	_state set ["staticObsDone", false];
+
+	private _queryRad = _state get "staticQueryRadius";
+	private _gStatRad = _state get "ghostStatRadius";
+	private _modelMetaFn = _state get "modelMetaFn";
+	private _modelMetaCache = _state get "modelMetaCache";
+	private _terrainObjCache = _state get "terrainObjCache";
+
+	private _smallPos = [];
+	private _smallData = [];
+	private _smallMaxRad = 0;
+	private _largePos = [];
+	private _largeData = [];
+	private _largeMaxRad = 0;
+
+	{
+		private _obj = _x;
+		if ((isNull _obj) or {isObjectHidden _obj}) then {continue;};
+
+		private _key = getObjectID _obj;
+		if (_key isEqualTo "") then {_key = str _obj;};
+		private _entry = _terrainObjCache get _key;
+
+		if (isNil "_entry") then
+		{
+			if (((getObjectType _obj) isNotEqualTo 1) or {(getPhysicsCollisionFlag _obj) isEqualTo [false]}) then
+			{
+				_terrainObjCache set [_key, false];
+				continue;
+			};
+
+			private _modelPath = (getModelInfo _obj) # 1;
+			if (_modelPath isEqualTo "") then
+			{
+				_terrainObjCache set [_key, false];
+				continue;
+			};
+
+			private _meta = _modelMetaCache get _modelPath;
+			if (isNil "_meta") then
+			{
+				_meta = [_obj, _modelPath] call _modelMetaFn;
+				_modelMetaCache set [_modelPath, _meta];
+			};
+			if (_meta isEqualTo []) then
+			{
+				_terrainObjCache set [_key, false];
+				continue;
+			};
+
+			private _canCollapse = _meta # 3;
+			private _posW = getPosWorld _obj;
+			private _scale = getObjectScale _obj;
+			private _looseRad = if ((abs (_scale - 1)) < 0.002) then
+			{
+				(_meta # 8) + 0.15
+			} else {
+				((_meta # 8) * ((_scale max 0.1) * 1.25)) + 0.2
+			};
+			private _maxD = _gStatRad + _looseRad;
+
+			//entry: [centerW, maxDSqr, obj, canCollapse, isVeg, isBush, hasGeom, meta, obb, isTier1, trunkAnchorW, looseRad, posW]
+			_entry = [_posW, _maxD * _maxD, _obj, _canCollapse, _meta # 0, _meta # 1, _meta # 2, _meta, [], false, [], _looseRad, _posW];
+			_terrainObjCache set [_key, _entry];
+		};
+
+		if (_entry isEqualTo false) then {continue;};
+		if ((_entry # 3) and {(damage _obj) >= 0.95}) then {continue;};
+
+		private _looseRad = _entry # 11;
+		if (_looseRad <= 6.0) then
+		{
+			_smallPos pushBack (_entry # 12);
+			_smallData pushBack _entry;
+			if (_looseRad > _smallMaxRad) then {_smallMaxRad = _looseRad;};
+		} else {
+			_largePos pushBack (_entry # 12);
+			_largeData pushBack _entry;
+			if (_looseRad > _largeMaxRad) then {_largeMaxRad = _looseRad;};
+		};
+	} forEach (nearestTerrainObjects [[_anchorX, _anchorY], [], _queryRad, false, true]);
+
+	_state set ["terrainSmallPos", _smallPos];
+	_state set ["terrainSmallData", _smallData];
+	_state set ["terrainSmallMaxRad", _smallMaxRad];
+	_state set ["terrainLargePos", _largePos];
+	_state set ["terrainLargeData", _largeData];
+	_state set ["terrainLargeMaxRad", _largeMaxRad];
+	true;
+};
+
+//spatially cached mission/Eden/Zeus/simple object broadphase (decoupled from terrain cache; preserves cached OBBs when unchanged)
+private _refreshMissionCacheFn = {
 	params ["_state", "_anchorX", "_anchorY", "_refZ", "_now", "_forceRefresh"];
 
-	private _cachePos = _state get "staticCachePos";
-	private _cacheElapsed = _now - (_state get "staticCacheTime");
+	private _cachePos = _state get "missionCachePos";
+	private _cacheElapsed = _now - (_state get "missionCacheTime");
 	private _cdx = _anchorX - (_cachePos # 0);
 	private _cdy = _anchorY - (_cachePos # 1);
 	private _cdz = _refZ - (_cachePos # 2);
@@ -541,91 +699,33 @@ private _refreshStaticCacheFn = {
 
 	if ((not _movedFar) and {not _stale}) exitWith {false;};
 
-	_state set ["staticCachePos", [_anchorX, _anchorY, _refZ]];
-	_state set ["staticCacheTime", _now];
-	_state set ["staticObsDone", false];
+	_state set ["missionCachePos", [_anchorX, _anchorY, _refZ]];
+	_state set ["missionCacheTime", _now];
 
 	private _ghost = _state get "ghost";
 	private _ghostLight = _state get "ghostLight";
 	private _player = player;
 	private _queryRad = _state get "staticQueryRadius";
-	private _queryRadSqr = _queryRad * _queryRad;
-	private _anchorXY = [_anchorX, _anchorY];
-	private _anchorAGL = ASLToAGL [_anchorX, _anchorY, _refZ];
+	private _anchorASL = [_anchorX, _anchorY, _refZ];
+	private _anchorAGL = ASLToAGL _anchorASL;
 
 	private _skipClassFilter = _state get "staticSkipClassFilter";
 	private _skipClassCache = _state get "staticSkipClassCache";
-	private _modelMetaFn = _state get "modelMetaFn";
-	private _modelMetaCache = _state get "modelMetaCache";
-	private _objWorldOBBFn = _state get "objWorldOBBFn";
 
-	private _terrainTier1 = [];
-	private _terrainTier2 = [];
-	private _missionObjs = [];
-	private _seen = createHashMap;
-
-	//1) Map-baked terrain objects (trees, bushes, rocks, fences, walls, signs, poles, clutter, buildings)
-	{
-		private _obj = _x;
-		if ((isNull _obj) or {isObjectHidden _obj}) then {continue;};
-		if ((getObjectType _obj) isNotEqualTo 1) then {continue;};
-		if ((getPhysicsCollisionFlag _obj) isEqualTo [false]) then {continue;};
-
-		_seen set [str _obj, true];
-
-		private _modelPath = (getModelInfo _obj) # 1;
-		if (_modelPath isEqualTo "") then {continue;};
-
-		private _meta = _modelMetaCache get _modelPath;
-		if (isNil "_meta") then
-		{
-			_meta = [_obj, _modelPath] call _modelMetaFn;
-			_modelMetaCache set [_modelPath, _meta];
-		};
-		if (_meta isEqualTo []) then {continue;};
-
-		_meta params ["_isVeg", "_isBush", "_hasGeom", "_canCollapse", "", "_bMin", "_bMax"];
-		if (_canCollapse and {(damage _obj) >= 0.95}) then {continue;};
-
-		private _obb = [_obj, _bMin, _bMax, 0, 0] call _objWorldOBBFn;
-		if (_obb isEqualTo []) then {continue;};
-		_obb params ["_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad"];
-
-		private _maxH = (_ohx max _ohy) * 2;
-		if (_isBush or {not _hasGeom} or {_maxH <= 2.4}) then
-		{
-			_terrainTier1 pushBack [_obj, _canCollapse, _isVeg, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz, _oRad];
-		} else {
-			private _trunkAnchorW = if (_isVeg) then {_obj modelToWorldWorld [0, 0, _bMin # 2]} else {[]};
-			_terrainTier2 pushBack [_obj, _canCollapse, _isVeg, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz, _oRad, _trunkAnchorW];
-		};
-	} forEach (nearestTerrainObjects [_anchorXY, [], _queryRad, false, true]);
-
-	//2) Mission/Eden/Zeus/dynamic static objects (crates, barrels, fortifications, wrecks, placed buildings/props) + Simple Objects
-	private _candidates = _anchorAGL nearObjects _queryRad;
-	private _simpleNearby = (allSimpleObjects []) select {
-		(not (isNull _x)) and {_x isNotEqualTo _ghost} and {(_x distanceSqr _anchorAGL) <= _queryRadSqr}
-	};
-	if (_simpleNearby isNotEqualTo []) then
-	{
-		_candidates append _simpleNearby;
-	};
-
+	//1) Mission/Eden/Zeus entity objects (using "All" skips insects, footprints, particles, lights, and untyped terrain clutter in C++)
+	private _filteredObjs = [];
 	{
 		private _obj = _x;
 		if ((isNull _obj) or {_obj isEqualTo _ghost} or {_obj isEqualTo _ghostLight} or {_obj isEqualTo _player}) then {continue;};
 		if ((isObjectHidden _obj) or {not (isNull objectParent _obj)}) then {continue;};
-		if ((getPhysicsCollisionFlag _obj) isEqualTo [false]) then {continue;};
 
 		private _objType = getObjectType _obj;
 		if (_objType in [2, 4, 16, 32]) then {continue;};
-
-		private _objKey = str _obj;
-		if (_objKey in _seen) then {continue;};
-		_seen set [_objKey, true];
+		//map-baked terrain buildings and simple objects are handled by terrainCache and allSimpleObjects below
+		if ((_objType isEqualTo 1) and {((getObjectID _obj) isNotEqualTo "") or {isSimpleObject _obj}}) then {continue;};
+		if ((getPhysicsCollisionFlag _obj) isEqualTo [false]) then {continue;};
 
 		private _oType = typeOf _obj;
-		private _isWreck = false;
 		if (_oType isNotEqualTo "") then
 		{
 			private _skipCls = _skipClassCache get _oType;
@@ -638,47 +738,110 @@ private _refreshStaticCacheFn = {
 
 			//living units & vehicles are validated live at high cadence in Check 3; corpses do not block
 			if (_obj isKindOf "CAManBase") then {continue;};
-			private _isVeh = (_obj isKindOf "LandVehicle") or {_obj isKindOf "Air"} or {_obj isKindOf "Ship"};
-			if (_isVeh and {alive _obj}) then {continue;};
-			_isWreck = _isVeh or {_obj isKindOf "Wreck"};
+			if (((_obj isKindOf "LandVehicle") or {_obj isKindOf "Air"} or {_obj isKindOf "Ship"}) and {alive _obj}) then {continue;};
 		};
 
-		private _modelPath = (getModelInfo _obj) # 1;
-		if (_modelPath isEqualTo "") then {continue;};
+		_filteredObjs pushBack _obj;
+	} forEach (_anchorAGL nearObjects ["All", _queryRad]);
 
-		private _meta = _modelMetaCache get _modelPath;
-		if (isNil "_meta") then
+	//2) Simple Objects filtered in native C++ in 3D PositionWorld space via inAreaArray
+	private _allSimple = allSimpleObjects [];
+	if (_allSimple isNotEqualTo []) then
+	{
 		{
-			_meta = [_obj, _modelPath] call _modelMetaFn;
-			_modelMetaCache set [_modelPath, _meta];
-		};
-		if (_meta isEqualTo []) then {continue;};
+			private _obj = _x;
+			if ((isNull _obj) or {_obj isEqualTo _ghost} or {isObjectHidden _obj}) then {continue;};
+			if ((getPhysicsCollisionFlag _obj) isEqualTo [false]) then {continue;};
 
-		_meta params ["_isVeg", "_isBush", "_hasGeom", "_canCollapse", "", "_bMin", "_bMax"];
-		private _collapseCheck = _canCollapse and {not _isWreck};
-		if (_collapseCheck and {(damage _obj) >= 0.95}) then {continue;};
-
-		if (_objType isEqualTo 1) then
-		{
-			private _obb = [_obj, _bMin, _bMax, 0, 0] call _objWorldOBBFn;
-			if (_obb isEqualTo []) then {continue;};
-			_obb params ["_oC", "_oX", "_oY", "_oZ", "_ohx", "_ohy", "_ohz", "_oRad"];
-			private _maxH = (_ohx max _ohy) * 2;
-			if (_isBush or {not _hasGeom} or {_maxH <= 2.4}) then
+			private _oType = typeOf _obj;
+			if (_oType isNotEqualTo "") then
 			{
-				_terrainTier1 pushBack [_obj, _collapseCheck, _isVeg, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz, _oRad];
-			} else {
-				private _trunkAnchorW = if (_isVeg) then {_obj modelToWorldWorld [0, 0, _bMin # 2]} else {[]};
-				_terrainTier2 pushBack [_obj, _collapseCheck, _isVeg, _oC, _oX, _oY, _oZ, _ohx, _ohy, _ohz, _oRad, _trunkAnchorW];
+				private _skipCls = _skipClassCache get _oType;
+				if (isNil "_skipCls") then
+				{
+					_skipCls = _obj call _skipClassFilter;
+					_skipClassCache set [_oType, _skipCls];
+				};
+				if (_skipCls) then {continue;};
+				if (_obj isKindOf "CAManBase") then {continue;};
 			};
-		} else {
-			_missionObjs pushBack [_obj, _collapseCheck, _isVeg, _isBush, _hasGeom, _isWreck, _bMin, _bMax];
-		};
-	} forEach _candidates;
 
-	_state set ["staticTerrainTier1", _terrainTier1];
-	_state set ["staticTerrainTier2", _terrainTier2];
-	_state set ["staticMissionObjs", _missionObjs];
+			_filteredObjs pushBack _obj;
+		} forEach (_allSimple inAreaArray [_anchorASL, _queryRad, _queryRad, 0, false, _queryRad, true]);
+	};
+
+	//fast skip: when the nearby mission/simple object list has not changed, keep existing OBB caches and avoid invalidating Check 4
+	if ((not _movedFar) and {not _forceRefresh} and {_filteredObjs isEqualTo (_state get "prevMissionObjList")}) exitWith {false;};
+
+	_state set ["prevMissionObjList", _filteredObjs];
+	_state set ["staticObsDone", false];
+
+	private _modelMetaFn = _state get "modelMetaFn";
+	private _modelMetaCache = _state get "modelMetaCache";
+	private _prevEntryMap = _state get "missionEntryMap";
+	private _newEntryMap = createHashMap;
+
+	private _smallObjs = [];
+	private _smallData = [];
+	private _smallMaxRad = 0;
+	private _largeData = [];
+
+	{
+		private _obj = _x;
+		private _objKey = str _obj;
+		private _entry = _prevEntryMap get _objKey;
+
+		//verify exact object identity before reusing cached OBB entry
+		if ((not (isNil "_entry")) and {(_entry # 0) isEqualTo _obj}) then
+		{
+			if ((_entry # 1) and {(damage _obj) >= 0.95}) then {continue;};
+			_newEntryMap set [_objKey, _entry];
+		} else {
+			private _modelPath = (getModelInfo _obj) # 1;
+			if (_modelPath isEqualTo "") then {continue;};
+
+			private _meta = _modelMetaCache get _modelPath;
+			if (isNil "_meta") then
+			{
+				_meta = [_obj, _modelPath] call _modelMetaFn;
+				_modelMetaCache set [_modelPath, _meta];
+			};
+			if (_meta isEqualTo []) then {continue;};
+
+			private _oType = typeOf _obj;
+			private _isWreck = (_oType isNotEqualTo "") and {(_obj isKindOf "LandVehicle") or {_obj isKindOf "Air"} or {_obj isKindOf "Ship"} or {_obj isKindOf "Wreck"}};
+			private _collapseCheck = (_meta # 3) and {not _isWreck};
+			if (_collapseCheck and {(damage _obj) >= 0.95}) then {continue;};
+
+			private _scale = getObjectScale _obj;
+			private _looseRad = if ((abs (_scale - 1)) < 0.002) then
+			{
+				(_meta # 8) + 0.15
+			} else {
+				((_meta # 8) * ((_scale max 0.1) * 1.25)) + 0.2
+			};
+
+			//entry: [obj, collapseCheck, isVeg, isBush, hasGeom, isWreck, meta, looseRad, cachedPosW, cachedDir, cachedUp, cachedOBB, ver, trunkAnchorW]
+			_entry = [_obj, _collapseCheck, _meta # 0, _meta # 1, _meta # 2, _isWreck, _meta, _looseRad, [], [], [], [], 0, []];
+			_newEntryMap set [_objKey, _entry];
+		};
+
+		private _looseRad = _entry # 7;
+		if (_looseRad <= 6.0) then
+		{
+			_smallObjs pushBack _obj;
+			_smallData pushBack _entry;
+			if (_looseRad > _smallMaxRad) then {_smallMaxRad = _looseRad;};
+		} else {
+			_largeData pushBack _entry;
+		};
+	} forEach _filteredObjs;
+
+	_state set ["missionEntryMap", _newEntryMap];
+	_state set ["missionSmallObjs", _smallObjs];
+	_state set ["missionSmallData", _smallData];
+	_state set ["missionSmallMaxRad", _smallMaxRad];
+	_state set ["missionLargeData", _largeData];
 	true;
 };
 
@@ -711,6 +874,8 @@ macp_garagePlacementState = createHashMapFromArray [
 	["ghostStatBounds", _ghostStatBounds],
 	["ghostDynCenterW", [0, 0, 0]],
 	["ghostStatCenterW", [0, 0, 0]],
+	["ghostDynOBB", []],
+	["ghostStatOBB", []],
 	["nearSearchRadius", _nearSearchRadius],
 	["staticQueryRadius", _staticQueryRadius],
 	["nearClasses", ["CAManBase", "LandVehicle", "Air", "Ship"]],
@@ -722,26 +887,42 @@ macp_garagePlacementState = createHashMapFromArray [
 	["losLift", _losLift],
 	["vertOffset", _vertOffset],
 	["supportFilter", _supportFilter],
-	["supportCache", createHashMap],
+	["supportCache", macp_garageSupportCache],
 	["staticSkipClassFilter", _staticSkipClassFilter],
-	["staticSkipClassCache", createHashMap],
+	["staticSkipClassCache", macp_garageSkipClassCache],
 	["modelMetaFn", _modelMetaFn],
-	["modelMetaCache", createHashMap],
+	["modelMetaCache", macp_garageModelMetaCache],
 	["objWorldOBBFn", _objWorldOBBFn],
 	["obbOverlapFn", _obbOverlapFn],
 	["isValidSupportObjFn", _isValidSupportObjFn],
 	["firstSolidHitFn", _firstSolidHitFn],
-	["refreshStaticCacheFn", _refreshStaticCacheFn],
-	["otherBboxCache", createHashMap],
-	["staticCachePos", [1e6, 1e6, 1e6]],
-	["staticCacheTime", -10],
-	["staticTerrainTier1", []],
-	["staticTerrainTier2", []],
-	["staticMissionObjs", []],
+	["runTier2RayBatchFn", _runTier2RayBatchFn],
+	["refreshTerrainCacheFn", _refreshTerrainCacheFn],
+	["refreshMissionCacheFn", _refreshMissionCacheFn],
+	["otherBboxCache", macp_garageOtherBboxCache],
+	["terrainCachePos", [1e6, 1e6]],
+	["terrainObjCache", createHashMap],
+	["terrainSmallPos", []],
+	["terrainSmallData", []],
+	["terrainSmallMaxRad", 0],
+	["terrainLargePos", []],
+	["terrainLargeData", []],
+	["terrainLargeMaxRad", 0],
+	["missionCachePos", [1e6, 1e6, 1e6]],
+	["missionCacheTime", -10],
+	["prevMissionObjList", []],
+	["missionEntryMap", createHashMap],
+	["missionSmallObjs", []],
+	["missionSmallData", []],
+	["missionSmallMaxRad", 0],
+	["missionLargeData", []],
+	["lastMissionSig", []],
+	["lastTier2RayLocal", []],
 	["staticObsDone", false],
 	["staticObsValid", true],
 	["staticObsBlockReason", ""],
 	["lastBlockStaticObj", objNull],
+	["lastBlockStaticHadObj", false],
 	["lastBlockStaticCollapse", false],
 	["hudValidText", _hudValidText],
 	["hudBlockedPrefix", _hudBlockedPrefix],
@@ -820,10 +1001,8 @@ macp_garagePlacementState = createHashMapFromArray [
 	["startTime", diag_tickTime]
 ];
 
-//register Draw3D update loop
-private _draw3DEH = addMissionEventHandler ["Draw3D", {
-	false call macp_core_fnc_updateGhostPlacement;
-}];
+//register Draw3D update loop directly without per-frame wrapper closure
+private _draw3DEH = addMissionEventHandler ["Draw3D", macp_core_fnc_updateGhostPlacement];
 macp_garagePlacementState set ["draw3DEH", _draw3DEH];
 
 //intercept Left-Click via ACE DefaultAction so the player never fires their weapon while placing
