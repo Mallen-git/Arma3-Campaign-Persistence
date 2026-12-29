@@ -47,30 +47,32 @@ _display setVariable ["macp_garageRTTAspect", _aspect];
 
 //create local RTT camera positioned above player so lighting and LODs never distance-cull
 private _playerASL = getPosASL player;
-private _camBaseAGL = ASLToAGL [_playerASL select 0, _playerASL select 1, (_playerASL select 2) + 800];
+private _camBaseASL = [_playerASL select 0, _playerASL select 1, (_playerASL select 2) + 800];
+private _camBaseAGL = ASLToAGL _camBaseASL;
 macp_garagePreviewCam = "camera" camCreate _camBaseAGL;
 macp_garagePreviewCam cameraEffect ["Internal", "back", "macpgaragepreview"];
+"macpgaragepreview" setPiPEffect [0];
 macp_garagePreviewCam camSetFov 0.65;
 macp_garagePreviewCam camCommit 0;
 
-//create local lightpoint so previews remain visible even during night missions
+//create local lightpoint with exposure-adaptive night intensity so previews stay well-lit without blowing out
 macp_garagePreviewLight = "#lightpoint" createVehicleLocal (_camBaseAGL vectorAdd [0, 0, 5]);
+macp_garagePreviewLight setPosASL (_camBaseASL vectorAdd [0, 0, 5]);
 macp_garagePreviewLight setLightColor [1, 1, 1];
+macp_garagePreviewLight setLightAmbient [0.3, 0.32, 0.35];
 macp_garagePreviewLight setLightUseFlare false;
-macp_garagePreviewLight setLightDayLight false;
-if (sunOrMoon > 0.45) then
-{
-	macp_garagePreviewLight setLightAmbient [0.35, 0.35, 0.35];
-	macp_garagePreviewLight setLightBrightness 0.5;
-} else {
-	macp_garagePreviewLight setLightAmbient [0.9, 0.92, 1.0];
-	macp_garagePreviewLight setLightBrightness 3.0;
-};
+macp_garagePreviewLight setLightIR false;
+macp_garagePreviewLight setLightDayLight true;
+macp_garagePreviewLight setLightAttenuation [15, 1, 0.25, 0.05, 22.5, 37.5];
+macp_garagePreviewLight setLightIntensity 0;
 
-//initialize orbit state
+//initialize orbit and lighting state
 _display setVariable ["macp_garageOrbitYaw", 35];
-_display setVariable ["macp_garagePreviewTargetAGL", [0, 0, 5000]];
+_display setVariable ["macp_garagePreviewTargetASL", _camBaseASL];
+_display setVariable ["macp_garagePreviewTargetAGL", _camBaseAGL];
 _display setVariable ["macp_garagePreviewBaseDist", 8];
+_display setVariable ["macp_garageNextLightUpdate", 0];
+_display setVariable ["macp_garageLastLightIntensity", -1];
 
 _rttCtrl ctrlShow true;
 _staticCtrl ctrlShow false;
@@ -96,7 +98,8 @@ private _pfhID = [{
 
 	private _pitch = 20;
 	private _baseDist = _display getVariable ["macp_garagePreviewBaseDist", 8];
-	private _targetAGL = _display getVariable ["macp_garagePreviewTargetAGL", [0, 0, 5000]];
+	private _targetASL = _display getVariable ["macp_garagePreviewTargetASL", [0, 0, 5000]];
+	private _targetAGL = _display getVariable ["macp_garagePreviewTargetAGL", ASLToAGL _targetASL];
 
 	private _dist = _baseDist max 2.2;
 	private _camOffset = [
@@ -104,7 +107,7 @@ private _pfhID = [{
 		(cos _yaw) * (cos _pitch) * _dist,
 		(sin _pitch) * _dist
 	];
-	private _camPosAGL = _targetAGL vectorAdd _camOffset;
+	private _camPosAGL = ASLToAGL (_targetASL vectorAdd _camOffset);
 
 	macp_garagePreviewCam camSetPos _camPosAGL;
 	macp_garagePreviewCam camSetTarget _targetAGL;
@@ -112,7 +115,34 @@ private _pfhID = [{
 
 	if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
 	{
-		macp_garagePreviewLight setPos (_targetAGL vectorAdd [(_camOffset select 0) * 0.6, (_camOffset select 1) * 0.6, (_baseDist * 0.9) max 4]);
+		macp_garagePreviewLight setPosASL (_targetASL vectorAdd [(_camOffset select 0) * 0.6, (_camOffset select 1) * 0.6, (_baseDist * 0.9) max 4]);
+
+		//periodically match fill-light intensity to current camera eye accommodation (aperture^2) and darkness
+		private _now = diag_tickTime;
+		if (_now >= (_display getVariable ["macp_garageNextLightUpdate", 0])) then
+		{
+			_display setVariable ["macp_garageNextLightUpdate", _now + 0.25];
+
+			private _nightFactor = ((1 - sunOrMoon) max 0) min 1;
+			private _intensity = 0;
+			if (_nightFactor > 0.01) then
+			{
+				private _aperture = (apertureParams) # 0;
+				if ((not (finite _aperture)) or {_aperture <= 0}) then {_aperture = 1;};
+				_intensity = (((_aperture * _aperture) * 3.5 * _nightFactor) max 0.5) min 100000;
+			};
+
+			private _lastIntensity = _display getVariable ["macp_garageLastLightIntensity", -1];
+			if (
+				(_lastIntensity < 0) or
+				{(_intensity isEqualTo 0) isNotEqualTo (_lastIntensity isEqualTo 0)} or
+				{(abs (_intensity - _lastIntensity)) > (_lastIntensity * 0.05)}
+			) then
+			{
+				_display setVariable ["macp_garageLastLightIntensity", _intensity];
+				macp_garagePreviewLight setLightIntensity _intensity;
+			};
+		};
 	};
 }, 0, [_display]] call CBA_fnc_addPerFrameHandler;
 

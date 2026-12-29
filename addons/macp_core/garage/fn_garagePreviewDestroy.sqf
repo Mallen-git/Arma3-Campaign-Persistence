@@ -47,7 +47,7 @@ if (not (isNil "macp_garagePreviewCam")) then
 {
 	if (not (isNull macp_garagePreviewCam)) then
 	{
-		macp_garagePreviewCam cameraEffect ["terminate", "back"];
+		macp_garagePreviewCam cameraEffect ["terminate", "back", "macpgaragepreview"];
 		camDestroy macp_garagePreviewCam;
 	};
 };

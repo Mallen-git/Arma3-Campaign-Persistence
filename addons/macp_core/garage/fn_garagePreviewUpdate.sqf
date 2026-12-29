@@ -38,6 +38,11 @@ private _classname = _vehicleData getOrDefault ["classname", ""];
 //clear preview if nothing selected
 if (_classname isEqualTo "") exitWith
 {
+	if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
+	{
+		macp_garagePreviewLight setLightIntensity 0;
+		_display setVariable ["macp_garageLastLightIntensity", 0];
+	};
 	_rttCtrl ctrlShow false;
 	_staticCtrl ctrlShow false;
 	_hintCtrl ctrlSetText " Select a vehicle to preview";
@@ -46,6 +51,11 @@ if (_classname isEqualTo "") exitWith
 private _cfg = configFile >> "CfgVehicles" >> _classname;
 if (not (isClass _cfg)) exitWith
 {
+	if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
+	{
+		macp_garagePreviewLight setLightIntensity 0;
+		_display setVariable ["macp_garageLastLightIntensity", 0];
+	};
 	_rttCtrl ctrlShow false;
 	_staticCtrl ctrlShow false;
 	_hintCtrl ctrlSetText " Preview unavailable (mod/classname not loaded)";
@@ -72,6 +82,11 @@ private _previewPosASL = [_playerASL select 0, _playerASL select 1, (_playerASL 
 private _veh = createVehicleLocal [_classname, [0, 0, 5000], [], 0, "CAN_COLLIDE"];
 if (isNull _veh) exitWith
 {
+	if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
+	{
+		macp_garagePreviewLight setLightIntensity 0;
+		_display setVariable ["macp_garageLastLightIntensity", 0];
+	};
 	_rttCtrl ctrlShow false;
 	_staticCtrl ctrlShow true;
 	_staticCtrl ctrlSetText (getText (_cfg >> "editorPreview"));
@@ -152,19 +167,23 @@ private _centerOffset = [
 	((_bMin select 1) + (_bMax select 1)) * 0.5,
 	((_bMin select 2) + (_bMax select 2)) * 0.5
 ];
-private _targetAGL = ASLToAGL (_veh modelToWorldWorld _centerOffset);
+private _targetASL = _veh modelToWorldWorld _centerOffset;
+private _targetAGL = ASLToAGL _targetASL;
 private _baseDist = (_bRadius * 1.45) max 3.5;
 
+_display setVariable ["macp_garagePreviewTargetASL", _targetASL];
 _display setVariable ["macp_garagePreviewTargetAGL", _targetAGL];
 _display setVariable ["macp_garagePreviewBaseDist", _baseDist];
 
-//adjust light attenuation range for vehicle size
-if (not (isNil "macp_garagePreviewLight")) then
+//adjust light attenuation range for vehicle size and force immediate intensity refresh
+if ((not (isNil "macp_garagePreviewLight")) and {not (isNull macp_garagePreviewLight)}) then
 {
-	if (not (isNull macp_garagePreviewLight)) then
-	{
-		macp_garagePreviewLight setLightAttenuation [(_bRadius * 3) max 15, 0, 0, 0];
-	};
+	private _attenStart = (_bRadius * 3) max 12;
+	private _attenHardStart = _attenStart * 1.5;
+	private _attenHardEnd = _attenStart * 2.5;
+	macp_garagePreviewLight setLightAttenuation [_attenStart, 1, 0.25, 0.05, _attenHardStart, _attenHardEnd];
+	_display setVariable ["macp_garageNextLightUpdate", 0];
+	_display setVariable ["macp_garageLastLightIntensity", -1];
 };
 
 private _aspect = _display getVariable ["macp_garageRTTAspect", 1.6];

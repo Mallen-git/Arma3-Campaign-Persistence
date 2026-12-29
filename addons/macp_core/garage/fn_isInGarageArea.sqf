@@ -18,54 +18,29 @@ params [["_garageType", "PERSONAL", [""]], ["_unit", objNull, [objNull]]];
 
 if (isNull _unit) exitWith {false;};
 
-private _areaVarName = "macp_restrictPersonalGarageAreas";
-if (_garageType isEqualTo "SHARED") then
-{
-	_areaVarName = "macp_restrictSharedGarageAreas";
-};
+private _isShared = _garageType isEqualTo "SHARED";
+private _areaVarName = if (_isShared) then {"macp_restrictSharedGarageAreas"} else {"macp_restrictPersonalGarageAreas"};
 
 if (isNil _areaVarName) exitWith {true;};
 
-private _areas = [];
+private _areas = if (_isShared) then {macp_restrictSharedGarageAreas} else {macp_restrictPersonalGarageAreas};
 
-switch (_garageType) do {
-	case "PERSONAL": {
-		_areas = macp_restrictPersonalGarageAreas;
-	};
-	case "SHARED": {
-		_areas = macp_restrictSharedGarageAreas;
-	};
-};
-
-//check and remove null modules
-private _nullAreas = _areas select {isNull _x};
-if (_nullAreas isNotEqualTo []) then
+//prune deleted modules only when a null reference is actually present
+if ((_areas findIf {isNull _x}) isNotEqualTo -1) then
 {
-	_areas = _areas - _nullAreas;
-};
-
-switch (_garageType) do {
-	case "PERSONAL": {
-		macp_restrictPersonalGarageAreas = _areas;
-	};
-	case "SHARED": {
+	_areas = _areas select {not (isNull _x)};
+	if (_isShared) then
+	{
 		macp_restrictSharedGarageAreas = _areas;
+	} else {
+		macp_restrictPersonalGarageAreas = _areas;
 	};
 };
 
 if (_areas isEqualTo []) exitWith {true;};
 
-private _result = false;
 private _unitPos = getPosASL _unit;
-{
+(_areas findIf {
 	private _area = _x getVariable ["objectArea", [100, 100, 0, false, 100]];
-	private _areaPos = getPosASL _x;
-	private _arguments = [_areaPos];
-	_arguments append _area;
-	if (_unitPos inArea _arguments) exitWith
-	{
-		_result = true;
-	};
-} forEach _areas;
-
-_result;
+	_unitPos inArea [getPosASL _x, _area # 0, _area # 1, _area # 2, _area # 3, _area param [4, -1]]
+}) isNotEqualTo -1;

@@ -20,6 +20,8 @@ if (isNull _display) exitWith {};
 
 _display closeDisplay 1;
 
+if (not (isNull findDisplay 312)) then {findDisplay 312 closeDisplay 2;};
+
 if (not (isNil "macp_garagePlacementState")) then {[false, ""] call macp_core_fnc_endGhostPlacement;};
 
 [getPlayerUID player, "SHARED", "", true] remoteExec ["macp_core_fnc_requestGarageData", 2];

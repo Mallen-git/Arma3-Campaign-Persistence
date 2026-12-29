@@ -103,6 +103,17 @@ private _applyCustomization = {
 private _inventory = _vehicleData getOrDefault ["inventory", [[], [], [], []]];
 [_veh, _inventory] call macp_core_fnc_deserializeInventory;
 
+//strip default pylon weapons
+{
+	_x params ["_defPylonIdx", "_defPylonName", "_defTurret", "_defMag"];
+	if (_defMag isEqualTo "") then {continue;};
+
+	private _pylonWeapon = getText (configFile >> "CfgMagazines" >> _defMag >> "pylonWeapon");
+	if (_pylonWeapon isEqualTo "") then {continue;};
+
+	_veh removeWeaponTurret [_pylonWeapon, _defTurret];
+} forEach (getAllPylonsInfo _veh);
+
 //clear all default turret magazines before restoring pylons and ammo
 private _defaultMags = magazinesAllTurrets _veh;
 {

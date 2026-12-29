@@ -31,7 +31,7 @@ if (_draw3DEH isNotEqualTo -1) then
 
 //remove pop up
 private _popUp = _state getOrDefault ["popUpDisplay", displayNull];
-if (_popUp isNotEqualTo displayNull) then
+if (not (isNull _popUp)) then
 {
 	_popUp closeDisplay 2;
 };
@@ -39,7 +39,7 @@ if (_popUp isNotEqualTo displayNull) then
 //remove ACE DefaultAction interceptor
 private _aceActionID = _state getOrDefault ["aceActionID", -1];
 private _placingUnit = _state getOrDefault ["placingUnit", player];
-if ((_aceActionID isNotEqualTo -1) and (not (isNull _placingUnit))) then
+if ((_aceActionID isNotEqualTo -1) and {not (isNull _placingUnit)}) then
 {
 	[_placingUnit, "DefaultAction", _aceActionID] call ace_common_fnc_removeActionEventHandler;
 };
@@ -64,6 +64,14 @@ if (not (isNull _mainDisplay)) then
 //hide placement HUD
 "macp_garagePlacementLayer" cutText ["", "PLAIN"];
 
+//delete local ghost placement light
+private _ghostLight = _state getOrDefault ["ghostLight", objNull];
+if (not (isNull _ghostLight)) then
+{
+	detach _ghostLight;
+	deleteVehicle _ghostLight;
+};
+
 //delete local ghost vehicle
 private _ghost = _state getOrDefault ["ghost", objNull];
 if (not (isNull _ghost)) then
@@ -72,7 +80,7 @@ if (not (isNull _ghost)) then
 };
 
 //if confirmed and valid, request server to spawn vehicle at placed transform
-if ((_confirm and (_state getOrDefault ["isValid", false])) or (_confirm and _skipValidity)) then
+if (_confirm and {(_state getOrDefault ["isValid", false]) or _skipValidity}) then
 {
 	private _garageType = _state get "garageType";
 	private _targetUID = _state get "targetUID";
